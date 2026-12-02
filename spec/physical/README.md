@@ -20,10 +20,12 @@ not describe Drink DJ.
 - `documents/requirements_to_implementation_matrix.pdf`: for every requirement
   the tables and columns, the constraint, trigger, view or function that
   enforces it, and its acceptance and rejection tests. Its source is
-  `artifacts/requirements_to_implementation_matrix.md`.
+  `artifacts/requirements_to_implementation_matrix.docx`.
 
 ## PostgreSQL database
 
 The SQL scripts of the database are in the folder `Database` in the root of
 the repository. Its `README.md` describes them and how to run them. The tests
-of `Database/tests/run_tests.sql` are the bullets of the matrix.
+of `Database/tests/*_tests.sql` are the bullets of the matrix, except
+`search_tests.sql`, which checks the search of Drinks (FR10, FR11, FR12, FR14)
+and its time (NFR09).

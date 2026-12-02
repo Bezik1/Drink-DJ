@@ -1,14 +1,14 @@
 {
   "matrix": {
     "file": "spec/requirements/documents/requirements_matrix.pdf",
-    "sha256": "8fdb396bed4d6541b86cf6bcf996b2d3df5c89869a1ad4929a0098b2a4ec67ca"
+    "sha256": "71b1c2d1fa59532db69369a2cd250919e62b12a38f13f610917fe76942936d85"
   },
   "entities": {
     "drink": {
       "name": "Drink",
       "cell": [
         0,
-        0
+        -0.2
       ],
       "from": [
         "R07"
@@ -47,30 +47,30 @@
         },
         {
           "name": "Base spirit",
-          "from": [
-            "R07",
-            "R14"
-          ],
           "values": [
             "vodka",
             "gin",
             "rum",
             "tequila",
             "whisky"
+          ],
+          "from": [
+            "R07",
+            "R14"
           ]
         },
         {
           "name": "Popularity",
           "kind": "derived",
           "from": [
-            "R35"
+            "R44"
           ]
         },
         {
           "name": "Average rating",
           "kind": "derived",
           "from": [
-            "R34"
+            "R43"
           ]
         }
       ]
@@ -79,7 +79,7 @@
       "name": "Drink Version",
       "cell": [
         0,
-        1
+        1.1
       ],
       "weak": true,
       "from": [
@@ -122,26 +122,30 @@
           ]
         },
         {
-          "name": "Total volume",
+          "name": "Strength",
           "kind": "derived",
           "from": [
-            "R09",
-            "R21"
-          ]
-        },
-        {
-          "name": "Total alcohol percentage",
-          "kind": "derived",
-          "from": [
-            "R09",
-            "R22"
+            "R25",
+            "R26",
+            "R27",
+            "R29"
           ]
         },
         {
           "name": "Flavour distribution",
           "kind": "derived",
           "from": [
-            "R24"
+            "R25",
+            "R28",
+            "R29"
+          ]
+        },
+        {
+          "name": "Compatibility score",
+          "kind": "derived",
+          "from": [
+            "R25",
+            "R30"
           ]
         }
       ]
@@ -149,15 +153,15 @@
     "user": {
       "name": "User",
       "cell": [
-        2.2,
-        1
+        2.4,
+        1.1
       ],
       "from": [
         "R01"
       ],
       "attributes": [
         {
-          "name": "Username",
+          "name": "Email",
           "kind": "key",
           "from": [
             "R01",
@@ -165,7 +169,7 @@
           ]
         },
         {
-          "name": "Email",
+          "name": "Username",
           "from": [
             "R01",
             "R02"
@@ -174,7 +178,8 @@
         {
           "name": "Password",
           "from": [
-            "R01"
+            "R01",
+            "R54"
           ]
         },
         {
@@ -195,8 +200,8 @@
     "passkey": {
       "name": "Passkey",
       "cell": [
-        3.0,
-        1
+        3.4,
+        1.1
       ],
       "from": [
         "R04"
@@ -213,7 +218,8 @@
         {
           "name": "Public key",
           "from": [
-            "R04"
+            "R04",
+            "R54"
           ]
         },
         {
@@ -227,72 +233,76 @@
     "album": {
       "name": "Album",
       "cell": [
-        2.2,
-        0
+        2.4,
+        -0.2
       ],
       "from": [
-        "R37"
+        "R46"
       ],
       "attributes": [
         {
           "name": "Identifier",
           "kind": "key",
           "from": [
-            "R37"
+            "R46"
           ]
         },
         {
           "name": "Name",
           "from": [
-            "R37"
+            "R46"
           ]
         },
         {
           "name": "Icon",
           "from": [
-            "R37",
-            "R40"
+            "R46",
+            "R48"
           ]
         },
         {
           "name": "Photo",
           "from": [
-            "R37",
-            "R40"
+            "R46",
+            "R48"
           ]
         },
         {
           "name": "Kind",
-          "from": [
-            "R37",
-            "R39"
-          ],
           "values": [
             "favourites",
             "to check out",
             "your drinks",
             "custom"
+          ],
+          "from": [
+            "R46",
+            "R47"
           ]
         },
         {
           "name": "Public status",
+          "values": [
+            "private",
+            "public"
+          ],
           "from": [
-            "R37",
-            "R45"
+            "R46",
+            "R51"
           ]
         },
         {
           "name": "Date of creation",
           "from": [
-            "R37"
+            "R46"
           ]
         },
         {
           "name": "Number of Drinks",
           "kind": "derived",
           "from": [
-            "R37",
-            "R43"
+            "R46",
+            "R50"
           ]
         }
       ]
@@ -301,7 +311,7 @@
       "name": "Ingredient",
       "cell": [
         0,
-        2.3
+        2.9
       ],
       "from": [
         "R17"
@@ -316,20 +326,35 @@
           ]
         },
         {
-          "name": "Category",
-          "from": [
-            "R17"
-          ],
-          "values": [
-            "alcohol",
-            "addition"
-          ]
-        },
-        {
-          "name": "Alcohol percentage",
+          "name": "Strength",
           "from": [
             "R17",
             "R18"
+          ]
+        },
+        {
+          "name": "Flavour profile",
+          "from": [
+            "R17",
+            "R19"
+          ]
+        },
+        {
+          "name": "Intensity",
+          "from": [
+            "R17",
+            "R20"
+          ]
+        },
+        {
+          "name": "Liquid status",
+          "values": [
+            "liquid",
+            "non liquid"
+          ],
+          "from": [
+            "R17",
+            "R20"
           ]
         }
       ]
@@ -337,72 +362,31 @@
     "flavour_preferences": {
       "name": "Flavour Preferences",
       "cell": [
-        1.1,
-        1.75
+        1.3,
+        2.1
       ],
       "from": [
-        "R26"
+        "R32"
       ],
       "attributes": [
         {
           "name": "Identifier",
           "kind": "key",
           "from": [
-            "R26"
+            "R32"
           ]
         },
         {
-          "name": "Sweetness",
+          "name": "Strength",
           "from": [
-            "R26"
+            "R32"
           ]
         },
         {
-          "name": "Sourness",
+          "name": "Flavour profile",
           "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "Spiciness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "Bitterness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "Fruitiness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "Herbalness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "Smokiness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "Fizziness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "Intensity",
-          "from": [
-            "R26"
+            "R19",
+            "R32"
           ]
         }
       ]
@@ -410,90 +394,90 @@
     "review": {
       "name": "Review",
       "cell": [
-        1.1,
-        1
+        1.3,
+        1.1
       ],
       "from": [
-        "R30"
+        "R40"
       ],
       "attributes": [
         {
           "name": "Identifier",
           "kind": "key",
           "from": [
-            "R30"
+            "R40"
           ]
         },
         {
           "name": "Number of stars",
           "from": [
-            "R30",
-            "R31"
+            "R40",
+            "R41"
           ]
         },
         {
           "name": "Notes",
           "from": [
-            "R30",
-            "R33"
+            "R40",
+            "R41"
           ]
         },
         {
           "name": "Date of creation",
           "from": [
-            "R30"
+            "R40"
           ]
         },
         {
           "name": "Sweetness perception",
-          "from": [
-            "R30",
-            "R31"
-          ],
           "values": [
             "not rated",
             "too little",
             "just right",
             "too much"
+          ],
+          "from": [
+            "R40",
+            "R41"
           ]
         },
         {
           "name": "Sourness perception",
-          "from": [
-            "R30",
-            "R31"
-          ],
           "values": [
             "not rated",
             "too little",
             "just right",
             "too much"
+          ],
+          "from": [
+            "R40",
+            "R41"
           ]
         },
         {
           "name": "Bitterness perception",
-          "from": [
-            "R30",
-            "R31"
-          ],
           "values": [
             "not rated",
             "too little",
             "just right",
             "too much"
+          ],
+          "from": [
+            "R40",
+            "R41"
           ]
         },
         {
           "name": "Strength perception",
-          "from": [
-            "R30",
-            "R31"
-          ],
           "values": [
             "not rated",
             "too little",
             "just right",
             "too much"
+          ],
+          "from": [
+            "R40",
+            "R41"
           ]
         }
       ]
@@ -523,15 +507,15 @@
         "drink_version": "0..N"
       },
       "cell": [
-        1.1,
-        1.38
+        1.3,
+        1.55
       ],
       "free": true
     },
     {
       "name": "is about",
       "from": [
-        "R32"
+        "R42"
       ],
       "ends": {
         "drink_version": "1",
@@ -541,8 +525,8 @@
     {
       "name": "writes",
       "from": [
-        "R30",
-        "R32"
+        "R40",
+        "R42"
       ],
       "ends": {
         "user": "1",
@@ -552,8 +536,8 @@
     {
       "name": "contains",
       "from": [
-        "R19",
-        "R20"
+        "R23",
+        "R24"
       ],
       "ends": {
         "drink_version": "0..N",
@@ -563,13 +547,57 @@
         {
           "name": "Amount",
           "from": [
-            "R19"
+            "R23"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "name": "pairs with",
+      "from": [
+        "R21",
+        "R22"
+      ],
+      "ends": {
+        "ingredient": "0..N",
+        "ingredient:other": "0..N"
+      },
+      "attributes": [
         {
-          "name": "Unit",
+          "name": "Compatibility",
           "from": [
-            "R19"
+            "R21"
+          ]
+        }
+      ],
+      "cell": [
+        -0.6,
+        3.4
+      ]
+    },
+    {
+      "name": "prefers",
+      "from": [
+        "R34"
+      ],
+      "ends": {
+        "drink_version": "0..1",
+        "flavour_preferences": "1"
+      },
+      "cell": [
+        0.5,
+        1.9
+      ],
+      "free": true,
+      "attributes": [
+        {
+          "name": "Score",
+          "kind": "derived",
+          "from": [
+            "R25",
+            "R35",
+            "R36",
+            "R37"
           ]
         }
       ]
@@ -577,56 +605,31 @@
     {
       "name": "prefers",
       "from": [
-        "R28",
-        "R29"
-      ],
-      "ends": {
-        "drink_version": "0..1",
-        "flavour_preferences": "1"
-      },
-      "attributes": [
-        {
-          "name": "Estimated match",
-          "kind": "derived",
-          "from": [
-            "R25"
-          ]
-        }
-      ],
-      "cell": [
-        0.495,
-        1.58
-      ],
-      "free": true
-    },
-    {
-      "name": "prefers",
-      "from": [
-        "R27",
-        "R29"
+        "R33",
+        "R34"
       ],
       "ends": {
         "user": "0..1",
         "flavour_preferences": "1"
       },
       "cell": [
-        1.705,
-        1.58
+        1.9,
+        1.9
       ],
       "free": true
     },
     {
       "name": "likes",
       "from": [
-        "R36"
+        "R45"
       ],
       "ends": {
         "user": "0..N",
         "ingredient": "0..N"
       },
       "cell": [
-        2.2,
-        2.3
+        2.4,
+        2.9
       ]
     },
     {
@@ -643,8 +646,8 @@
     {
       "name": "owns",
       "from": [
-        "R38",
-        "R39"
+        "R47",
+        "R48"
       ],
       "ends": {
         "user": "1",
@@ -654,9 +657,8 @@
     {
       "name": "includes",
       "from": [
-        "R41",
-        "R42",
-        "R44"
+        "R49",
+        "R50"
       ],
       "ends": {
         "album": "0..N",
@@ -666,7 +668,7 @@
         {
           "name": "Date of adding",
           "from": [
-            "R41"
+            "R49"
           ]
         }
       ]
@@ -681,36 +683,48 @@
         "drink_version:base": "0..1"
       },
       "cell": [
-        -0.5,
-        0.45
+        -0.6,
+        0.5
       ]
     }
   ],
   "not_drawn": {
     "R06": "Guest is a person without an account, and no information about a Guest is stored.",
-    "R46": "Visibility of private and public Albums is a rule of access, which uses Public status and the owner, but stores no new data.",
-    "R47": "Deleting the data of a User with its account is a rule of deletion, which Chen notation cannot show.",
-    "R23": "Mocktail is a rule over Total alcohol percentage of a Drink Version (equal to zero), so it is not a separate stored value."
+    "R31": "Mocktail is a rule over Strength of a Drink Version (equal to 0 or not calculated), so it is not a separate stored value.",
+    "R38": "Estimated match is the score of a Drink Version for the Flavour Preferences of the viewing User. It depends on the User, so it is calculated when it is viewed and stores no data.",
+    "R39": "Suggested Ingredients are a search, that calculates scores of Drink Versions with one more Ingredient, and stores no data.",
+    "R52": "Visibility of private and public Albums is a rule of access, which uses Public status and the owner, but stores no new data.",
+    "R53": "Deleting the data of a User with its account is a rule of deletion, which Chen notation cannot show."
   },
   "assumptions": [
-    "R02: Username is the key of User. Email is also unique, which Chen notation cannot show with a second underline.",
-    "R10: Version numbers of a Drink are consecutive from 1, and a new Drink Version gets the highest number plus one.",
+    "R02: Email is the key of User. Username is also unique, which Chen notation cannot show with a second underline.",
+    "R03, R13, R41, R48: Profile image of a User, Message of a Drink Version, Notes of a Review, and Icon and Photo of an Album can be empty.",
+    "R10: Version numbers of a Drink are consecutive from 1, and a new Drink Version gets the highest number plus one, which Chen notation cannot show.",
+    "R11: The base Drink Version belongs to the same Drink and has a lower version number, which Chen notation cannot show.",
     "R12: A new Drink Version continues a branch only from the latest Drink Version of that branch, which Chen notation cannot show.",
-    "R13, R33: Message of a Drink Version and Notes of a Review can be empty.",
-    "R14: Base spirit is empty for a Drink without alcohol.",
+    "R14: Base spirit is empty exactly when the latest Drink Version of the Drink is a mocktail, which Chen notation cannot show.",
     "R15: A Drink Version of a classic Drink has no author, so User is 0..1 in authors.",
-    "R16: A new Drink Version made by another User belongs to the same Drink and does not change its parent.",
-    "R25: Estimated match is calculated, when the Drink Version is saved, from its Ingredients and the Flavour Preferences it prefers.",
-    "R27, R28, R29: Each Flavour Preferences belongs to exactly one User or exactly one Drink Version, never to both, which Chen notation cannot show.",
-    "R32: A User can write many Reviews of one Drink Version, so Review is an entity with its own Identifier instead of the team's M:N relationship reviews.",
-    "R35: Popularity counts the Reviews of all Drink Versions of a Drink and the Albums that contain the Drink.",
-    "R39: Each User has exactly one Album of the kinds favourites, to check out and your drinks, and they cannot be deleted.",
-    "R40: Album without an Icon uses the default icon.",
-    "R42: A Drink is contained in an Album only once, which follows from the M:N relationship includes.",
-    "R44: Album of the kind your drinks contains exactly the Drinks with a Drink Version authored by its owner.",
-    "R07, R30, R37: Identifier is the key of Drink, Review and Album, because no other attribute of them is unique.",
-    "R25: Estimated match belongs to the relationship prefers of a Drink Version, because it compares the Drink Version with the Flavour Preferences it prefers.",
-    "R11: is based on joins a Drink Version with the Drink Version of the same Drink, from which it was made (the team ERD's has_parent). Each Drink Version is based on 0..1 Drink Versions, and 0..N Drink Versions can be based on one.",
-    "R11: The base Drink Version belongs to the same Drink and has a lower version number, which Chen notation cannot show."
+    "R16: A new Drink Version made by another User belongs to the same Drink, is authored by that User and does not change the Drink Version it is based on, which Chen notation cannot show.",
+    "R18, R32: Strength of an Ingredient and of Flavour Preferences is a number from 0 to 1, which Chen notation cannot show.",
+    "R19: Each value of a Flavour profile is a whole number from 0 to 10, which Chen notation cannot show.",
+    "R20: Intensity of an Ingredient is a whole number from 0 to 10, which Chen notation cannot show.",
+    "R21, R22: Compatibility is a number from 0 to 1, stored once for a pair of two different Ingredients, and a pair without a stored Compatibility has 0, which Chen notation cannot show.",
+    "R23: Amount of an Ingredient in a Drink Version is a whole number greater than 0, which Chen notation cannot show.",
+    "R24: An Ingredient is contained in a Drink Version only once, which follows from the M:N relationship contains.",
+    "R26, R27, R29: Strength of a Drink Version is the sum of the Strengths of its liquid Ingredients multiplied by their Amounts, divided by its total liquid amount, which is the sum of the Amounts of its liquid Ingredients, and it is empty when the total liquid amount is 0, which Chen notation cannot show.",
+    "R28, R29: Each value of the Flavour distribution of a Drink Version is the sum of that value of the Flavour profiles of its Ingredients multiplied by their Amounts and Intensities, divided by the sum of their Amounts multiplied by their Intensities, and it is empty when that sum is 0, which Chen notation cannot show.",
+    "R30: Compatibility score of a Drink Version is the sum of the Compatibility of every pair of its different Ingredients, divided by the number of its Ingredients, which Chen notation cannot show.",
+    "R35, R36, R37: Score of a Drink Version depends on the Drink Version and on the Flavour Preferences it prefers, so it is a derived attribute of prefers. It is the Compatibility score multiplied by the sum of the strength score 100 (1 - (s_P - s_D)^2) and the eight flavour scores 100 - (f_P - f_D)^2, which Chen notation cannot show.",
+    "R33, R34: Each Flavour Preferences belongs to exactly one User or exactly one Drink Version, never to both, which Chen notation cannot show.",
+    "R42: A User can write many Reviews of one Drink Version, so Review is an entity with its own Identifier instead of an M:N relationship.",
+    "R43: Average rating of a Drink is the average of the Numbers of stars of the Reviews of its Drink Versions, which Chen notation cannot show.",
+    "R44: Popularity of a Drink is the number of Reviews of its Drink Versions plus the number of Albums, that include it, which Chen notation cannot show.",
+    "R45: A User likes a given Ingredient only once, which follows from the M:N relationship likes.",
+    "R47: Each User has exactly one Album of the kinds favourites, to check out and your drinks, and these Albums cannot be deleted, which Chen notation cannot show.",
+    "R48: An Album without an Icon uses the default icon.",
+    "R50: Number of Drinks of an Album is the number of Drinks it includes, and the Album of the kind your drinks includes exactly the Drinks with a Drink Version authored by its owner, which Chen notation cannot show.",
+    "R51: A new Album is private, and only its owner can share it and withdraw it, which Chen notation cannot show.",
+    "R54: Password stores only a bcrypt hash, and Public key only the public key of a Passkey, which Chen notation cannot show.",
+    "R07, R32, R40, R46: Identifier is the key of Drink, Flavour Preferences, Review and Album, because no other attribute of them is unique."
   ]
 }
