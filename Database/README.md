@@ -1,100 +1,113 @@
 # Drink DJ Database
 
 PostgreSQL scripts of the Drink DJ database. They build the relational model
-(`spec/logical/documents/relational_model_diagram.pdf`) with every rule of
-`spec/logical/documents/relational_model_constraints.pdf`.
+(`spec/logical/documents/relational_model_diagram.pdf`) with the rules of
+`spec/logical/documents/relational_model_constraints.pdf`. For every
+requirement,
+`spec/physical/documents/requirements_to_implementation_matrix.pdf` names the
+structure, that enforces it, and its tests.
 
-Every table, index, function, trigger, view and test starts with a comment
-block, that names the requirements it meets and the constraints of
-`spec/logical/documents/relational_model_constraints.pdf` (C01-C42) it
-enforces or tests:
+They need PostgreSQL 14 or newer.
 
-```sql
---
--- Title:        Flavour_Preferences
--- Description:  Wanted flavour of a User or of a Drink Version: nine levels from 0 to 20.
--- Requirements: R26, R27, R28, R29
--- Constraints:  C06
---
-CREATE TABLE Flavour_Preferences (
-```
+## Files
 
-The full mapping is in
-`spec/physical/documents/requirements_to_implementation_matrix.pdf`.
+The scripts are in four folders: `schemas`, `db_creation`, `triggers` and `tests`.
 
-They need PostgreSQL 14 or newer with the contrib extensions `pgcrypto` and
-`pg_trgm`.
-
-## Tests
-
-`tests/run_tests.sql` runs 153 tests, one for every bullet of "Verification
-Needed" in the matrix. An acceptance test passes, when its statements succeed,
-and a rejection test, when the database refuses them with the expected error:
-
-```sql
-PERFORM accepts('R01', 'register a user, created today', ...);
-PERFORM rejects('R01', 'blank username', 'user_username_not_blank', ...);
-```
-
-| File | Requirements |
+| File | Content |
 | --- | --- |
-| `functional/users_and_passkeys.sql` | R01-R06 |
-| `functional/drinks_and_versions.sql` | R07-R16 |
-| `functional/ingredients.sql` | R17-R25 |
-| `functional/flavour_preferences.sql` | R26-R29 |
-| `functional/reviews_and_likes.sql` | R30-R36 |
-| `functional/albums.sql` | R37-R47 |
-| `non_functional/security.sql` | NFR02, NFR03 |
-| `non_functional/performance.sql` | NFR09 |
+| `schemas/utils.sql` | The schema `utils` with the functions, that calculate the strength, flavour profile, compatibility score and score of a Drink Version, the estimated match and the suggested Ingredients, that search, filter, sort and match Drinks, and the helpers of the triggers. |
+| `db_creation/table_creation.sql` | The types, tables, constraints, indexes and views. |
+| `triggers/triggers.sql` | The trigger functions and triggers. |
+| `db_creation/table_deletion.sql` | Deletes everything, that the scripts above and the tests create. |
+| `schemas/tests.sql` | The schema `tests` with the test procedures and the test data. |
+| `tests/*_tests.sql` | The acceptance and rejection tests of the matrix: `user_tests.sql`, `drink_tests.sql`, `ingredient_tests.sql`, `review_tests.sql` and `album_tests.sql`. |
+| `tests/search_tests.sql` | The tests of the search, the filters, the sorting and the matcher of Drinks (FR10, FR11, FR12, FR14) and of the search time for 10,000 Drinks (NFR09). They are not in the matrix, because they check functional and non-functional requirements. |
 
-The tests print a PASS / FAIL table and roll back all of their data, so they
-can run on a database with or without the sample data.
+Every type, table and view starts with a comment, that names its
+requirements:
+
+```sql
+-- Table: 			Drink_Version
+-- Requirements: 	R08, R09, R10, R11, R12, R13, R15, R16, R53
+CREATE TABLE drink_version (
+```
+
+and every trigger with its purpose, description and requirements.
 
 ## Usage
 
-`install.sql`, `insert_sample_data.sql` and `run_tests.sql` use `psql`
-commands (`\ir`, `\set`, `\if`), so they run only with `psql`, not in the SQL
-editor of DBeaver. Run the commands from the root of the repository.
+Run the scripts in this order, from the root of the repository:
 
-1. Start PostgreSQL. With Homebrew on macOS:
+```bash
+createdb drink_dj
+psql -d drink_dj -f Database/schemas/utils.sql
+psql -d drink_dj -f Database/db_creation/table_creation.sql
+psql -d drink_dj -f Database/triggers/triggers.sql
+psql -d drink_dj -f Database/schemas/tests.sql
+```
 
-   ```bash
-   brew services start postgresql@14
-   pg_isready            # "localhost:5432 - accepting connections"
-   ```
+`schemas/utils.sql` runs first, because the views of `table_creation.sql` use its
+functions. The scripts use no `psql` commands, so they also run in the SQL
+editor of DBeaver.
 
-2. Create the database, fill it and test it:
+## Base spirit of a Drink
 
-   ```bash
-   createdb drink_dj
-   psql -d drink_dj -f Database/install.sql
-   psql -d drink_dj -f Database/data/insert_sample_data.sql
-   psql -d drink_dj -f Database/tests/run_tests.sql   # "All tests passed."
-   ```
+Each base spirit is at most one Ingredient, marked by `ingredient.base_spirit`,
+for example White Rum is `rum`. When a Drink or a new Drink Version is
+committed, the trigger `trg_add_base_spirit_ingredient` adds the Ingredient of
+the base spirit of the Drink to its latest Drink Version with amount 50, when it
+is not there yet. Given in the same transaction, the Ingredient keeps its
+amount. A Drink with a base spirit, whose latest Drink Version does not contain
+this Ingredient, is refused (R55).
 
-3. Look at the data: `psql -d drink_dj -f Database/queries/example_queries.sql`,
-   or in DBeaver (below).
+## Search
+
+```sql
+SELECT * FROM utils.fn_search_drinks(
+	given_text => 'mint',
+	given_base_spirits => ARRAY['rum', 'gin'],
+	given_is_mocktail => false,
+	given_included_ingredients => ARRAY['Lime Juice'],
+	given_excluded_ingredients => ARRAY['Soda Water'],
+	given_sort => 'average_rating'
+);
+
+SELECT * FROM utils.fn_match_drinks(ARRAY['White Rum', 'Lime Juice', 'Mint']);
+```
+
+`utils.fn_search_drinks` finds the Drinks, whose name, base spirit or an
+Ingredient of the latest Drink Version contains the text, filters them and sorts
+them by `popularity` or `average_rating`. Every argument is optional, and
+`SELECT COUNT(*) FROM utils.fn_search_drinks(...)` gives the number of matching
+Drinks before the filters are applied. `utils.fn_match_drinks` returns the
+Drinks, whose all Ingredients are among the given ones. The indexes of
+`table_creation.sql` keep each of them under 1 second for 10,000 Drinks.
+
+Guests read only the views `public_album` and `public_album_entry`, which show
+public Albums and their Drinks, but never the email of the owner.
+
+## Tests
+
+Each test file starts with `CALL tests.prc_start_tests();` and ends with a
+table of the results:
+
+```bash
+psql -d drink_dj -f Database/tests/user_tests.sql
+```
+
+Every test loads the test data of `tests.prc_load_test_data()`, runs its
+statements, checks the deferred constraints as at COMMIT and rolls everything
+back, so the tests leave the database empty. An acceptance test passes, when
+the database accepts its statements and its assertions hold, and a rejection
+test, when the database refuses them with the expected error. Every test
+description is a bullet of "Verification Needed" in the matrix.
 
 ## Deleting the database
 
 ```bash
-dropdb drink_dj
+psql -d drink_dj -f Database/db_creation/table_deletion.sql
 ```
 
-This deletes the database `drink_dj` with all its tables and data, and cannot
-be undone. The PostgreSQL server and other databases stay. `dropdb` fails,
-while a program is connected to the database: disconnect DBeaver first
-(right click on the connection > Disconnect), or force it with
-`dropdb --force drink_dj`.
-
-To build it again from the start, repeat step 2 of Usage. To stop the server,
-run `brew services stop postgresql@14`.
-
-## Acting user
-
-The backend calls `set_acting_user('<username>')` at the start of every
-transaction of a logged-in User. It decides the author of a new Drink Version,
-who may share an Album and which private Albums `Visible_Album` shows. A
-transaction without it is a Guest or an administrator script. It lasts only
-until the end of the transaction, so in DBeaver run it together with the query,
-as the last example of `queries/example_queries.sql` does.
+deletes the tables, views, types, functions, triggers and the schemas `utils`
+and `tests`, but keeps the database. `dropdb drink_dj` deletes the whole
+database and cannot be undone.
