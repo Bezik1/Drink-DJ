@@ -1,0 +1,160 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{RGB}{30, 64, 124}
+
+\title{\textcolor{accent}{\textbf{Mathematical Model for Drink Formulation and Preference Scoring}}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\vspace{-1.5cm}
+
+\section{Sets and Attribute Domains}
+
+Let $\mathcal{U}$ denote the universal set of available ingredients, and let
+\begin{equation}
+\begin{aligned}
+\mathcal{T} = \{&\text{sweetness}, \text{sourness}, \text{spiciness}, \text{bitterness}, \\
+&\text{fruitiness}, \text{herbalness}, \text{smokiness}, \text{fizziness}\}
+\end{aligned}
+\end{equation}
+represent the set of eight discrete flavor dimensions.
+
+\subsection{Ingredient Representation}
+An ingredient $s \in \mathcal{U}$ is modeled as a tuple of intrinsic attributes:
+\begin{equation}
+s = \left( \sigma_s, \, \tau_s, \, \iota_s, \, \ell_s \right)
+\end{equation}
+where:
+\begin{itemize}
+    \item $\sigma_s \in [0, 1] \subset \mathbb{R}$ denotes the alcoholic strength (or concentration) of ingredient $s$.
+    \item $\tau_s = (f_{s,k})_{k \in \mathcal{T}} \in \{0, 1, \dots, 10\}^8 \subset \mathbb{Z}^8$ denotes the vector of discrete flavor values across all $k \in \mathcal{T}$.
+    \item $\iota_s \in \{1, 2, \dots, 10\} \subset \mathbb{Z}$ denotes the overall flavor intensity multiplier of ingredient $s$, scaling how strongly its flavor profile influences the composite drink.
+    \item $\ell_s \in \{0, 1\}$ is a binary indicator variable specifying whether ingredient $s$ is a liquid ($\ell_s = 1$) or non-liquid ($\ell_s = 0$).
+\end{itemize}
+
+\subsection{Ingredient Compatibility Matrix}
+Pairwise compatibility between any two ingredients $s_i, s_j \in \mathcal{U}$ is defined by a symmetric matrix $M \in [0, 1]^{|\mathcal{U}| \times |\mathcal{U}|}$ with entries $M_{i,j} = M(s_i, s_j)$ satisfying:
+\begin{equation}
+M_{i,j} \in [0, 1], \quad M_{i,j} = M_{j,i}, \quad \text{and} \quad M_{i,i} = 0 \quad \forall s_i, s_j \in \mathcal{U}.
+\end{equation}
+
+\subsection{User Preference Representation}
+A user preference profile $P$ is defined over the strength and flavor domains:
+\begin{equation}
+P = \left( \sigma_P, \, \tau_P \right)
+\end{equation}
+where $\sigma_P \in [0, 1] \subset \mathbb{R}$ is the target strength and $\tau_P = (f_{P,k})_{k \in \mathcal{T}} \in \{0, 1, \dots, 10\}^8$ is the target flavor profile vector.
+
+\section{Drink Formulation and Aggregated Properties}
+
+A drink $D$ is defined as a pair $D = (S_D, q_D)$, where $q_D : \mathcal{U} \to \mathbb{Z}_{\ge 0}$ is a recipe quantity function and $S_D = \{s \in \mathcal{U} : q_D(s) > 0\} = \{s_1, s_2, \dots, s_n\} \subseteq \mathcal{U}$ is the finite indexed collection of $n \in \mathbb{Z}_{>0}$ distinct ingredients present in the drink, with positive amount $q_D(s_i) \in \mathbb{Z}_{>0}$ for each $s_i \in S_D$.
+
+\subsection{Volume, Liquid, and Flavor-Weighted Quantities}
+Let $\bot$ denote an uncalculated (\texttt{NULL}) value. The total ingredient amount $A_D$, the total liquid amount $L_D$, and the intensity-weighted flavor denominator $W_D$ of drink $D$ are defined as:
+\begin{align}
+A_D &= \sum_{i=1}^{n} q_D(s_i) \in \mathbb{Z}_{>0}, \\
+L_D &= \begin{cases}
+\displaystyle\sum_{i=1}^{n} q_D(s_i) \ell_{s_i} \in \mathbb{Z}_{>0}, & \text{if } \exists s_i \in S_D : \ell_{s_i} = 1, \\[8pt]
+\bot, & \text{if } \forall s_i \in S_D : \ell_{s_i} = 0,
+\end{cases} \\
+W_D &= \sum_{i=1}^{n} q_D(s_i) \iota_{s_i} \in \mathbb{Z}_{>0}.
+\end{align}
+
+\subsection{Aggregated Strength and Flavor Profile}
+The effective strength $\sigma_D \in [0, 1] \cup \{\bot\}$ and continuous flavor value $f_{D,k} \in [0, 10] \subset \mathbb{R}$ for each flavor dimension $k \in \mathcal{T}$ are computed as weighted averages, where each ingredient's flavor contribution is weighted by both its recipe quantity $q_D(s_i)$ and its intensity multiplier $\iota_{s_i}$:
+\begin{align}
+\sigma_D &= \begin{cases}
+\dfrac{1}{L_D} \displaystyle\sum_{i=1}^{n} \sigma_{s_i} q_D(s_i) \ell_{s_i}, & \text{if } L_D \neq \bot, \\[8pt]
+\bot, & \text{if } L_D = \bot,
+\end{cases} \\
+f_{D,k} &= \frac{1}{W_D} \sum_{i=1}^{n} f_{s_i,k} q_D(s_i) \iota_{s_i} \quad \forall k \in \mathcal{T}.
+\end{align}
+
+\section{Evaluation and Scoring Functions}
+
+\subsection{Ingredient Compatibility Score}
+To prevent trace quantities of ingredients from disproportionately skewing compatibility, each ingredient $s_i \in S_D$ is assigned an effective sensory presence weight:
+\begin{equation}
+v_i = q_D(s_i) \iota_{s_i}.
+\end{equation}
+For $n \ge 2$, the internal ingredient harmony $C_D \in [0, 1]$ is defined as the weighted average of pairwise compatibilities across all distinct ingredient pairs (with $C_D = 1$ for $n = 1$):
+\begin{equation}
+C_D = \frac{\sum_{i=2}^{n} \sum_{j=1}^{i-1} v_i v_j M(s_i, s_j)}{\sum_{i=2}^{n} \sum_{j=1}^{i-1} v_i v_j} = \frac{\sum_{1 \le j < i \le n} v_i v_j M(s_i, s_j)}{\sum_{1 \le j < i \le n} v_i v_j},
+\end{equation}
+which reduces to the unweighted pairwise mean whenever all ingredients have equal sensory weights $v_i$:
+\begin{equation}
+C_D = \frac{2}{n(n-1)} \sum_{i=2}^{n} \sum_{j=1}^{i-1} M(s_i, s_j) = \frac{2}{n(n-1)} \sum_{1 \le j < i \le n} M(s_i, s_j).
+\end{equation}
+
+\subsection{Preference Alignment Sub-Scores}
+When drink $D$ contains no liquid ingredients ($\sigma_D = \bot$), its strength is treated as $0$ during preference evaluation by defining the effective strength $\tilde{\sigma}_D$ as:
+\begin{equation}
+\tilde{\sigma}_D = \begin{cases} \sigma_D, & \text{if } \sigma_D \neq \bot, \\ 0, & \text{if } \sigma_D = \bot. \end{cases}
+\end{equation}
+The alignment between drink $D$ and preference profile $P$ is measured via quadratic penalty functions scaled to a $[0, 100]$ range. The strength preference score $\Phi_{\text{str}}(D, P)$ and individual flavor preference scores $\Phi_k(D, P)$ for each $k \in \mathcal{T}$ are defined as:
+\begin{align}
+\Phi_{\text{str}}(D, P) &= 100 \left( 1 - (\sigma_P - \tilde{\sigma}_D)^2 \right), \\
+\Phi_k(D, P) &= 100 - (f_{P,k} - f_{D,k})^2 \quad \forall k \in \mathcal{T}.
+\end{align}
+
+\subsection{Composite Drink Score}
+The overall utility score $U(D, P)$ of drink $D$ given user preference $P$ is the product of the ingredient compatibility score and the weighted sum of all preference alignment sub-scores, where alcoholic strength is weighted by a factor of $4$ (half the combined weight of the eight flavor dimensions):
+\begin{equation}
+U(D, P) = C_D \cdot \left( 4\,\Phi_{\text{str}}(D, P) + \sum_{k \in \mathcal{T}} \Phi_k(D, P) \right).
+\end{equation}
+
+\subsection{Single-Ingredient Addition Evaluation and Optimization}
+Given a base drink $D = (S_D, q_D)$ with total volume $A_D > 0$ and user preference profile $P$, augmenting the recipe with a candidate ingredient $s^* \in \mathcal{U} \setminus S_D$ in integer quantity $q^* \in \mathbb{Z}_{>0}$ produces an augmented drink $D'(s^*, q^*) = (S_D \cup \{s^*\}, q_{D'})$, where $q_{D'}(s^*) = q^*$ and $q_{D'}(s) = q_D(s)$ for all $s \in S_D$.
+
+\begin{enumerate}
+    \item \textbf{Database Candidate Ranking (Fixed Quantity):} For a fixed caller-supplied integer quantity $q^* \in \mathbb{Z}_{>0}$, candidate ingredients $s^* \in \mathcal{U} \setminus S_D$ are ranked in descending order of their resulting utility score $U\big(D'(s^*, q^*), P\big)$.
+    \item \textbf{Algorithmic Quantity-and-Ingredient Optimization:} To prevent unbounded dilution of the base drink, the exact optimization layer jointly selects the optimal ingredient $s^*$ and integer quantity $q^*$ subject to a relative volume bound:
+    \begin{equation}
+    \max_{s^* \in \mathcal{U} \setminus S_D, \; q^* \in \mathbb{Z}} \; U\big(D'(s^*, q^*), P\big) \quad \text{subject to} \quad 1 \le q^* \le 2 A_D.
+    \end{equation}
+\end{enumerate}
+
+\newpage
+
+\section{Summary of Notation}
+
+\begin{table}[ht!]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Domain} & \textbf{Description} \\
+\midrule
+$s_i$ & $\mathcal{U}$ & $i$-th ingredient in a drink formulation ($i \in \{1, \dots, n\}$) \\
+$\sigma_s, \, \sigma_P$ & $[0, 1] \subset \mathbb{R}$ & Alcoholic strength of ingredient and preference \\
+$\sigma_D$ & $[0, 1] \cup \{\bot\}$ & Aggregated strength of drink $D$ ($\bot$ if solid-only) \\
+$f_{s,k}, \, f_{P,k}$ & $\{0, \dots, 10\} \subset \mathbb{Z}$ & Input value of flavor $k \in \mathcal{T}$ (8 flavor dimensions) \\
+$f_{D,k}$ & $[0, 10] \subset \mathbb{R}$ & Aggregated continuous value of flavor $k$ in drink $D$ \\
+$\iota_s$ & $\{1, \dots, 10\} \subset \mathbb{Z}$ & Flavor intensity multiplier of ingredient $s$ \\
+$\ell_s$ & $\{0, 1\}$ & Liquid indicator ($1$ if liquid, $0$ otherwise) \\
+$q_D(s_i)$ & $\mathbb{Z}_{>0}$ & Quantity (amount) of ingredient $s_i$ in drink $D$ \\
+$v_i$ & $\mathbb{Z}_{>0}$ & Effective sensory presence weight $q_D(s_i) \iota_{s_i}$ \\
+$A_D, \, W_D$ & $\mathbb{Z}_{>0}$ & Total ingredient amount and intensity-weighted flavor sum \\
+$L_D$ & $\mathbb{Z}_{>0} \cup \{\bot\}$ & Total liquid amount ($\bot$ if no liquid ingredients) \\
+$M(s_i, s_j)$ & $[0, 1] \subset \mathbb{R}$ & Pairwise compatibility entry with $M(s_i, s_i) = 0$ \\
+$C_D$ & $[0, 1] \subset \mathbb{R}$ & Weighted normalized ingredient compatibility score \\
+$\Phi_{\text{str}}, \, \Phi_k$ & $[0, 100]$ & Strength and flavor preference alignment scores \\
+$U(D, P)$ & $[0, 1200] \subset \mathbb{R}$ & Composite drink evaluation score \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
