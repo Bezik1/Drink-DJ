@@ -58,15 +58,6 @@
           ]
         },
         {
-          "name": "base_spirit",
-          "type": "Base Spirit",
-          "erd": "Base spirit",
-          "from": [
-            "R07",
-            "R14"
-          ]
-        },
-        {
           "name": "popularity",
           "type": "Decimal",
           "erd": "Popularity",
@@ -588,21 +579,6 @@
       ],
       "from": [
         "R30"
-      ]
-    },
-    "base_spirit": {
-      "name": "Base Spirit",
-      "stereotype": "enumeration",
-      "values": [
-        "vodka",
-        "gin",
-        "rum",
-        "tequila",
-        "whisky"
-      ],
-      "from": [
-        "R07",
-        "R14"
       ]
     },
     "kind": {

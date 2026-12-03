@@ -53,7 +53,7 @@ CALL tests.prc_run_test(
 		SELECT tests.fn_assert(
 			(
 				SELECT array_agg(s.drink_id ORDER BY s.drink_id)
-				FROM utils.fn_search_drinks(given_base_spirits => ARRAY['gin', 'vodka'])
+				FROM utils.fn_search_drinks(given_base_spirits => ARRAY['Gin', 'Vodka'])
 				AS s
 			) = ARRAY[2],
 			'the filter by base spirit finds Gin and Tonic'
@@ -91,6 +91,44 @@ CALL tests.prc_run_test(
 				FROM utils.fn_search_drinks(given_is_mocktail => false)
 			) = 2,
 			'two Drinks are alcoholic'
+		);
+	$test$
+);
+
+
+-- Purpose: 	 Acceptance Test of utils.fn_search_drinks.
+-- Description:  Insert a new Drink_Version of Gin and Tonic, that contains 60
+--				 of White Rum and 40 of Gin, and filter Drinks by base_spirit,
+--				 after which Gin and Tonic is found by White Rum and not by
+--				 Gin. The test passes, when the database accepts it and its
+--				 assertions hold.
+-- Requirements: FR11
+CALL tests.prc_run_test(
+	'FR11',
+	'Acceptance Test',
+	'Insert a new Drink_Version of Gin and Tonic, that contains 60 of White Rum and 40 of Gin, and filter Drinks by base_spirit, after which Gin and Tonic is found by White Rum and not by Gin.',
+	$test$
+		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
+		VALUES (99, 2, 2, 'Rum and Tonic', 'main', 'Rum instead of most of the gin.', 'ania@example.com', 3);
+
+		CALL tests.prc_complete_drink_version(99, 'White Rum', 60);
+
+		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
+		VALUES (95, 99, 'Gin', 40);
+
+		SELECT tests.fn_assert(
+			(
+				SELECT array_agg(s.drink_id || ':' || s.base_spirit ORDER BY s.drink_id)
+				FROM utils.fn_search_drinks(given_base_spirits => ARRAY['White Rum']) s
+			) = ARRAY['1:White Rum', '2:White Rum'],
+			'the filter by White Rum finds Mojito and Gin and Tonic'
+		);
+
+		SELECT tests.fn_assert(
+			NOT EXISTS (
+				SELECT 1 FROM utils.fn_search_drinks(given_base_spirits => ARRAY['Gin'])
+			),
+			'the filter by Gin finds no Drink'
 		);
 	$test$
 );
@@ -254,7 +292,7 @@ CALL tests.prc_run_test(
 
 			started := clock_timestamp();
 			PERFORM * FROM utils.fn_search_drinks(
-				given_base_spirits => ARRAY['rum', 'gin'],
+				given_base_spirits => ARRAY['White Rum', 'Gin'],
 				given_is_mocktail => false,
 				given_included_ingredients => ARRAY['Lime Juice'],
 				given_excluded_ingredients => ARRAY['Soda Water'],

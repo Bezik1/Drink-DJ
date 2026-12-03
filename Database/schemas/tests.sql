@@ -92,16 +92,16 @@ BEGIN
 	UPDATE album SET public_status = 'public'
 	WHERE album_id = 10;
 
-	INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, base_spirit)
+	INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
 	VALUES
-		('Vodka', 0.400, 0, 0, 1, 1, 0, 0, 0, 0, 6, 'liquid', 'vodka'),
-		('Gin', 0.400, 0, 0, 1, 2, 0, 8, 0, 0, 6, 'liquid', 'gin'),
-		('White Rum', 0.375, 3, 0, 1, 0, 1, 0, 0, 0, 5, 'liquid', 'rum'),
-		('Lime Juice', 0.000, 1, 9, 0, 1, 6, 0, 0, 0, 8, 'liquid', NULL),
-		('Simple Syrup', 0.000, 10, 0, 0, 0, 0, 0, 0, 0, 7, 'liquid', NULL),
-		('Tonic Water', 0.000, 3, 0, 0, 5, 1, 1, 0, 9, 5, 'liquid', NULL),
-		('Mint', 0.000, 1, 0, 1, 0, 0, 9, 0, 0, 9, 'non_liquid', NULL),
-		('Soda Water', 0.000, 0, 0, 0, 0, 0, 0, 0, 10, 3, 'liquid', NULL);
+		('Vodka', 0.400, 0, 0, 1, 1, 0, 0, 0, 0, 6, 'liquid'),
+		('Gin', 0.400, 0, 0, 1, 2, 0, 8, 0, 0, 6, 'liquid'),
+		('White Rum', 0.375, 3, 0, 1, 0, 1, 0, 0, 0, 5, 'liquid'),
+		('Lime Juice', 0.000, 1, 9, 0, 1, 6, 0, 0, 0, 8, 'liquid'),
+		('Simple Syrup', 0.000, 10, 0, 0, 0, 0, 0, 0, 0, 7, 'liquid'),
+		('Tonic Water', 0.000, 3, 0, 0, 5, 1, 1, 0, 9, 5, 'liquid'),
+		('Mint', 0.000, 1, 0, 1, 0, 0, 9, 0, 0, 9, 'non_liquid'),
+		('Soda Water', 0.000, 0, 0, 0, 0, 0, 0, 0, 10, 3, 'liquid');
 
 	INSERT INTO ingredient_pair (ingredient_pair_id, first_ingredient_name, second_ingredient_name, compatibility)
 	VALUES

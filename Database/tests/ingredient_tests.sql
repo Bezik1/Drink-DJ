@@ -208,17 +208,17 @@ CALL tests.prc_run_test(
 
 -- Purpose: 	 Acceptance Test of Ingredient.intensity,
 --				 Ingredient.liquid_status.
--- Description:  Insert two new Ingredients, with intensity 0 and liquid, and
+-- Description:  Insert two new Ingredients, with intensity 1 and liquid, and
 --				 with intensity 10 and non_liquid. The test passes, when the
 --				 database accepts it.
 -- Requirements: R17, R20
 CALL tests.prc_run_test(
 	'R17, R20',
 	'Acceptance Test',
-	'Insert two new Ingredients, with intensity 0 and liquid, and with intensity 10 and non_liquid.',
+	'Insert two new Ingredients, with intensity 1 and liquid, and with intensity 10 and non_liquid.',
 	$test$
 		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Water', 0, 0, 0, 2, 1, 1, 1, 1, 0, 0, 'liquid');
+		VALUES ('Water', 0, 0, 0, 2, 1, 1, 1, 1, 0, 1, 'liquid');
 
 		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
 		VALUES ('Chili', 0, 0, 0, 2, 1, 1, 1, 1, 0, 10, 'non_liquid');
@@ -239,6 +239,24 @@ CALL tests.prc_run_test(
 	$test$
 		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
 		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 11, 'liquid');
+	$test$,
+	'check_intensity'
+);
+
+
+-- Purpose: 	 Rejection Test of Ingredient.intensity,
+--				 Ingredient.liquid_status.
+-- Description:  Insert a new Ingredient, with intensity 0. The test passes,
+--				 when the database refuses it with an error, that contains
+--				 check_intensity.
+-- Requirements: R17, R20
+CALL tests.prc_run_test(
+	'R17, R20',
+	'Rejection Test',
+	'Insert a new Ingredient, with intensity 0.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
+		VALUES ('Water', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'liquid');
 	$test$,
 	'check_intensity'
 );
@@ -738,9 +756,9 @@ CALL tests.prc_run_test(
 -- Description:  Read the flavour profile of a Drink_Version, after which it is
 --				 2.92, 2.18, 0.37, 0.24, 1.76, 0.59, 0 and 2.18. The test
 --				 passes, when the database accepts it and its assertions hold.
--- Requirements: R25, R28, R29
+-- Requirements: R25, R28
 CALL tests.prc_run_test(
-	'R25, R28, R29',
+	'R25, R28',
 	'Acceptance Test',
 	'Read the flavour profile of a Drink_Version, after which it is 2.92, 2.18, 0.37, 0.24, 1.76, 0.59, 0 and 2.18.',
 	$test$
@@ -760,31 +778,29 @@ CALL tests.prc_run_test(
 
 -- Purpose: 	 Acceptance Test of Drink_Version_Details.sweetness ...
 --				 fizziness, utils.fn_calculate_flavour.
--- Description:  Insert a new Drink_Version, that contains only an Ingredient
---				 with intensity 0, after which its flavour profile is not
---				 calculated. The test passes, when the database accepts it and
---				 its assertions hold.
--- Requirements: R25, R28, R29
+-- Description:  Insert a new Drink_Version, that contains only Mint, after
+--				 which its flavour profile is the flavour profile of Mint. The
+--				 test passes, when the database accepts it and its assertions
+--				 hold.
+-- Requirements: R25, R28
 CALL tests.prc_run_test(
-	'R25, R28, R29',
+	'R25, R28',
 	'Acceptance Test',
-	'Insert a new Drink_Version, that contains only an Ingredient with intensity 0, after which its flavour profile is not calculated.',
+	'Insert a new Drink_Version, that contains only Mint, after which its flavour profile is the flavour profile of Mint.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Water', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'liquid');
-
 		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
-		VALUES (99, 3, 2, 'Still Water', 'main', 'More mint.', 'celina@example.com', 4);
+		VALUES (99, 3, 2, 'Mint Leaves', 'main', 'More mint.', 'celina@example.com', 4);
 
-		CALL tests.prc_complete_drink_version(99, 'Water');
+		CALL tests.prc_complete_drink_version(99, 'Mint', 6);
 
 		SELECT tests.fn_assert(
 				(
-					SELECT dvd.sweetness IS NULL AND dvd.fizziness IS NULL
+					SELECT (dvd.sweetness, dvd.sourness, dvd.spiciness, dvd.bitterness, dvd.fruitiness, dvd.herbalness, dvd.smokiness, dvd.fizziness)
+						= (1.00, 0.00, 1.00, 0.00, 0.00, 9.00, 0.00, 0.00)
 					FROM drink_version_details dvd
 					WHERE dvd.drink_version_id = 99
 				),
-			'the flavour profile is not calculated'
+			'the flavour profile is the one of Mint'
 		);
 	$test$
 );
@@ -796,9 +812,9 @@ CALL tests.prc_run_test(
 --				 Drink_Version_Details. The test passes, when the database
 --				 refuses it with an error, that contains cannot update view
 --				 "drink_version_details".
--- Requirements: R25, R28, R29
+-- Requirements: R25, R28
 CALL tests.prc_run_test(
-	'R25, R28, R29',
+	'R25, R28',
 	'Rejection Test',
 	'Update the sweetness of a Drink_Version in Drink_Version_Details.',
 	$test$

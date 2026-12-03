@@ -270,23 +270,35 @@ END;
 $fn_get_latest_drink_version_id$ LANGUAGE plpgsql STABLE;
 
 
-CREATE FUNCTION utils.fn_get_drink_base_spirits (
-	given_drink_id	integer
+CREATE FUNCTION utils.fn_get_drink_version_base_spirit (
+	given_drink_version_id	integer
 )
-RETURNS varchar[] AS $fn_get_drink_base_spirits$
-DECLARE
-	latest_drink_version_id integer :=
-		utils.fn_get_latest_drink_version_id(given_drink_id);
+RETURNS varchar AS $fn_get_drink_version_base_spirit$
 BEGIN
 	RETURN (
-		SELECT COALESCE(array_agg(DISTINCT i.base_spirit ORDER BY i.base_spirit)::varchar[], '{}')
+		SELECT i.name
 		FROM version_ingredient vi
 		JOIN ingredient i ON i.name = vi.ingredient_name
-		WHERE vi.drink_version_id = latest_drink_version_id
-		AND i.base_spirit IS NOT NULL
+		WHERE vi.drink_version_id = given_drink_version_id
+		AND i.liquid_status = 'liquid'
+		AND i.strength > 0
+		ORDER BY vi.amount DESC, i.strength DESC, i.name
+		LIMIT 1
 	);
 END;
-$fn_get_drink_base_spirits$ LANGUAGE plpgsql STABLE;
+$fn_get_drink_version_base_spirit$ LANGUAGE plpgsql STABLE;
+
+
+CREATE FUNCTION utils.fn_get_drink_base_spirit (
+	given_drink_id	integer
+)
+RETURNS varchar AS $fn_get_drink_base_spirit$
+BEGIN
+	RETURN utils.fn_get_drink_version_base_spirit(
+		utils.fn_get_latest_drink_version_id(given_drink_id)
+	);
+END;
+$fn_get_drink_base_spirit$ LANGUAGE plpgsql STABLE;
 
 
 CREATE FUNCTION utils.fn_search_drinks (
@@ -300,7 +312,7 @@ CREATE FUNCTION utils.fn_search_drinks (
 RETURNS TABLE (
 	drink_id		integer,
 	name			varchar,
-	base_spirits	varchar[],
+	base_spirit		varchar,
 	popularity		bigint,
 	average_rating	decimal
 ) AS $fn_search_drinks$
@@ -312,20 +324,20 @@ BEGIN
 
 	RETURN QUERY
 	WITH latest AS (
-		SELECT DISTINCT ON (dv.drink_id) dv.drink_id, dv.drink_version_id
-		FROM drink_version dv
-		ORDER BY dv.drink_id, dv.version_number DESC
+		SELECT
+			lv.drink_id,
+			lv.drink_version_id,
+			utils.fn_get_drink_version_base_spirit(lv.drink_version_id)	AS base_spirit
+		FROM (
+			SELECT DISTINCT ON (dv.drink_id) dv.drink_id, dv.drink_version_id
+			FROM drink_version dv
+			ORDER BY dv.drink_id, dv.version_number DESC
+		) lv
 	)
 	SELECT
 		d.drink_id,
 		d.name,
-		(
-			SELECT COALESCE(array_agg(DISTINCT i.base_spirit ORDER BY i.base_spirit)::varchar[], '{}')
-			FROM version_ingredient vi
-			JOIN ingredient i ON i.name = vi.ingredient_name
-			WHERE vi.drink_version_id = l.drink_version_id
-			AND i.base_spirit IS NOT NULL
-		),
+		l.base_spirit,
 		dd.popularity,
 		dd.average_rating
 	FROM drink d
@@ -334,22 +346,16 @@ BEGIN
 	WHERE (
 		given_text IS NULL
 		OR d.name ILIKE '%' || given_text || '%'
+		OR l.base_spirit ILIKE '%' || given_text || '%'
 		OR EXISTS (
 			SELECT 1 FROM version_ingredient vi
-			JOIN ingredient i ON i.name = vi.ingredient_name
 			WHERE vi.drink_version_id = l.drink_version_id
-			AND (vi.ingredient_name ILIKE '%' || given_text || '%'
-				OR i.base_spirit::varchar ILIKE '%' || given_text || '%')
+			AND vi.ingredient_name ILIKE '%' || given_text || '%'
 		)
 	)
 	AND (
 		given_base_spirits IS NULL
-		OR EXISTS (
-			SELECT 1 FROM version_ingredient vi
-			JOIN ingredient i ON i.name = vi.ingredient_name
-			WHERE vi.drink_version_id = l.drink_version_id
-			AND i.base_spirit::varchar = ANY (given_base_spirits)
-		)
+		OR l.base_spirit = ANY (given_base_spirits)
 	)
 	AND (
 		given_is_mocktail IS NULL

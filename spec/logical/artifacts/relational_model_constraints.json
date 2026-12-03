@@ -9,21 +9,6 @@
   "covered": {},
   "constraints": [
     {
-      "id": "C01",
-      "kind": "domain",
-      "tables": [
-        "Drink"
-      ],
-      "columns": [
-        "Drink.base_spirit"
-      ],
-      "text": "Base Spirit value can be equal only to “vodka”, “gin”, “rum”, “tequila”, “whisky” or NULL.",
-      "from": [
-        "R07",
-        "R14"
-      ]
-    },
-    {
       "id": "C02",
       "kind": "domain",
       "tables": [
@@ -87,7 +72,7 @@
       "tables": [
         "Flavour_Preferences"
       ],
-      "text": "sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness and intensity are whole numbers from 0 to 20.",
+      "text": "sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness are whole numbers from 0 to 10, and intensity is a whole number from 1 to 10.",
       "from": [
         "R26"
       ],
@@ -246,11 +231,14 @@
       "kind": "rule",
       "tables": [
         "Drink",
-        "Drink_Version"
+        "Drink_Version",
+        "Version_Ingredient",
+        "Ingredient"
       ],
-      "text": "base_spirit of a Drink is empty exactly when the Drink has no alcohol, that is, when total_alcohol_percentage of its latest Drink Version is 0.",
+      "text": "Base spirit of a Drink is calculated by the view Drink_Details as the name of the liquid Ingredient with strength greater than 0, that has the largest amount in its latest Drink Version, as described by the UML constraint C08. It is not stored, and it is empty, when there is no such Ingredient, for example in a mocktail.",
       "from": [
-        "R14"
+        "R14",
+        "R31"
       ],
       "uml": [
         "C08"

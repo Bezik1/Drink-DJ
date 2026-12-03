@@ -569,76 +569,185 @@ CALL tests.prc_run_test(
 );
 
 
--- Purpose: 	 Acceptance Test of Drink_Details.base_spirits,
---				 utils.fn_get_drink_base_spirits.
--- Description:  Read the base_spirits of Drinks, after which Mojito has rum,
---				 Gin and Tonic has gin and Virgin Mojito, a mocktail, has none.
---				 The test passes, when the database accepts it and its
---				 assertions hold.
--- Requirements: R14, R31
-CALL tests.prc_run_test(
-	'R14, R31',
-	'Acceptance Test',
-	'Read the base_spirits of Drinks, after which Mojito has rum, Gin and Tonic has gin and Virgin Mojito, a mocktail, has none.',
-	$test$
-		SELECT tests.fn_assert(
-				(
-					SELECT array_agg(dd.drink_id || ':' || array_to_string(dd.base_spirits, ',') ORDER BY dd.drink_id)
-					FROM drink_details dd
-				) = ARRAY['1:rum', '2:gin', '3:'],
-			'the base spirits come from the Ingredients'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Acceptance Test of Drink_Details.base_spirits,
---				 utils.fn_get_drink_base_spirits.
--- Description:  Insert a new Drink, whose first Drink_Version contains Vodka,
---				 Gin, White Rum and Lime Juice, after which its base_spirits
---				 are vodka, gin and rum. The test passes, when the database
---				 accepts it and its assertions hold.
--- Requirements: R14, R31
-CALL tests.prc_run_test(
-	'R14, R31',
-	'Acceptance Test',
-	'Insert a new Drink, whose first Drink_Version contains Vodka, Gin, White Rum and Lime Juice, after which its base_spirits are vodka, gin and rum.',
-	$test$
-		INSERT INTO drink (drink_id, name, description, photo)
-		VALUES (99, 'Long Island', 'Rum with lime and sugar.', NULL);
-
-		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
-		VALUES (99, 99, 1, 'Long Island', 'main', NULL, 'celina@example.com', NULL);
-
-		CALL tests.prc_complete_drink_version(99, 'Vodka');
-
-		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
-		VALUES
-			(95, 99, 'Gin', 20),
-			(96, 99, 'White Rum', 20),
-			(97, 99, 'Lime Juice', 25);
-
-		SELECT tests.fn_assert(
-				(
-					SELECT dd.base_spirits FROM drink_details dd
-					WHERE dd.drink_id = 99
-				) = ARRAY['vodka', 'gin', 'rum']::varchar[],
-			'the Drink has three base spirits'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Acceptance Test of Drink_Details.base_spirits,
---				 utils.fn_get_drink_base_spirits.
--- Description:  Insert a new Drink_Version of Mojito, that contains only Lime
---				 Juice, after which Mojito has no base spirits. The test
+-- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
+--				 utils.fn_get_drink_base_spirit.
+-- Description:  Read the base_spirit of every Drink, after which it is White
+--				 Rum, Gin and empty for Virgin Mojito, a mocktail. The test
 --				 passes, when the database accepts it and its assertions hold.
 -- Requirements: R14, R31
 CALL tests.prc_run_test(
 	'R14, R31',
 	'Acceptance Test',
-	'Insert a new Drink_Version of Mojito, that contains only Lime Juice, after which Mojito has no base spirits.',
+	'Read the base_spirit of every Drink, after which it is White Rum, Gin and empty for Virgin Mojito, a mocktail.',
+	$test$
+		SELECT tests.fn_assert(
+				(
+					SELECT dd.base_spirit = 'White Rum' FROM drink_details dd
+					WHERE dd.drink_id = 1
+				) AND (
+					SELECT dd.base_spirit = 'Gin' FROM drink_details dd
+					WHERE dd.drink_id = 2
+				) AND (
+					SELECT dd.base_spirit IS NULL FROM drink_details dd
+					WHERE dd.drink_id = 3
+				),
+			'the base_spirit is calculated from the Ingredients'
+		);
+	$test$
+);
+
+
+-- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
+--				 utils.fn_get_drink_base_spirit.
+-- Description:  Insert a new Drink, whose first Drink_Version contains 50 of
+--				 Vodka, 20 of Gin, 30 of White Rum and 60 of Lime Juice, after
+--				 which its base_spirit is Vodka. The test passes, when the
+--				 database accepts it and its assertions hold.
+-- Requirements: R14, R31
+CALL tests.prc_run_test(
+	'R14, R31',
+	'Acceptance Test',
+	'Insert a new Drink, whose first Drink_Version contains 50 of Vodka, 20 of Gin, 30 of White Rum and 60 of Lime Juice, after which its base_spirit is Vodka.',
+	$test$
+		INSERT INTO drink (drink_id, name, description, photo)
+		VALUES (99, 'Long Island', 'Vodka, gin and rum with lime.', NULL);
+
+		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
+		VALUES (99, 99, 1, 'Long Island', 'main', NULL, 'celina@example.com', NULL);
+
+		CALL tests.prc_complete_drink_version(99, 'Vodka', 50);
+
+		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
+		VALUES
+			(95, 99, 'Gin', 20),
+			(96, 99, 'White Rum', 30),
+			(97, 99, 'Lime Juice', 60);
+
+		SELECT tests.fn_assert(
+				(
+					SELECT dd.base_spirit = 'Vodka' FROM drink_details dd
+					WHERE dd.drink_id = 99
+				),
+			'the alcoholic Ingredient with the largest amount is the base_spirit'
+		);
+	$test$
+);
+
+
+-- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
+--				 utils.fn_get_drink_base_spirit.
+-- Description:  Insert a new Ingredient Cachaca, with strength 0.380, and a
+--				 new Drink, whose first Drink_Version contains 40 of Cachaca
+--				 and 40 of Gin, after which its base_spirit is Gin, because Gin
+--				 has the greater strength. The test passes, when the database
+--				 accepts it and its assertions hold.
+-- Requirements: R14, R31
+CALL tests.prc_run_test(
+	'R14, R31',
+	'Acceptance Test',
+	'Insert a new Ingredient Cachaca, with strength 0.380, and a new Drink, whose first Drink_Version contains 40 of Cachaca and 40 of Gin, after which its base_spirit is Gin, because Gin has the greater strength.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
+		VALUES ('Cachaca', 0.380, 3, 0, 1, 1, 2, 1, 0, 0, 6, 'liquid');
+
+		INSERT INTO drink (drink_id, name, description, photo)
+		VALUES (99, 'Cachaca and Gin', 'Cachaca and gin in equal parts.', NULL);
+
+		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
+		VALUES (99, 99, 1, 'Cachaca and Gin', 'main', NULL, 'celina@example.com', NULL);
+
+		CALL tests.prc_complete_drink_version(99, 'Cachaca', 40);
+
+		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
+		VALUES (95, 99, 'Gin', 40);
+
+		SELECT tests.fn_assert(
+				(
+					SELECT dd.base_spirit = 'Gin' FROM drink_details dd
+					WHERE dd.drink_id = 99
+				),
+			'the stronger Ingredient wins a tie of amounts'
+		);
+	$test$
+);
+
+
+-- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
+--				 utils.fn_get_drink_base_spirit.
+-- Description:  Insert a new Ingredient Rum Raisins, with strength 0.100 and
+--				 the liquid_status non_liquid, and a new Drink_Version of
+--				 Mojito, that contains 60 of Rum Raisins and 40 of White Rum,
+--				 after which its base_spirit is White Rum. The test passes,
+--				 when the database accepts it and its assertions hold.
+-- Requirements: R14, R31
+CALL tests.prc_run_test(
+	'R14, R31',
+	'Acceptance Test',
+	'Insert a new Ingredient Rum Raisins, with strength 0.100 and the liquid_status non_liquid, and a new Drink_Version of Mojito, that contains 60 of Rum Raisins and 40 of White Rum, after which its base_spirit is White Rum.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
+		VALUES ('Rum Raisins', 0.100, 8, 1, 1, 0, 6, 0, 0, 0, 5, 'non_liquid');
+
+		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
+		VALUES (99, 1, 3, 'Raisin Mojito', 'main', 'Rum raisins instead of syrup.', 'ania@example.com', 2);
+
+		CALL tests.prc_complete_drink_version(99, 'White Rum', 40);
+
+		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
+		VALUES (95, 99, 'Rum Raisins', 60);
+
+		SELECT tests.fn_assert(
+				(
+					SELECT dd.base_spirit = 'White Rum' FROM drink_details dd
+					WHERE dd.drink_id = 1
+				),
+			'a non liquid Ingredient is not the base_spirit'
+		);
+	$test$
+);
+
+
+-- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
+--				 utils.fn_get_drink_base_spirit.
+-- Description:  Insert a new Drink_Version of Gin and Tonic, that contains 60
+--				 of White Rum and 40 of Gin, after which the base_spirit of Gin
+--				 and Tonic is White Rum. The test passes, when the database
+--				 accepts it and its assertions hold.
+-- Requirements: R14, R31
+CALL tests.prc_run_test(
+	'R14, R31',
+	'Acceptance Test',
+	'Insert a new Drink_Version of Gin and Tonic, that contains 60 of White Rum and 40 of Gin, after which the base_spirit of Gin and Tonic is White Rum.',
+	$test$
+		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
+		VALUES (99, 2, 2, 'Rum and Tonic', 'main', 'Rum instead of most of the gin.', 'ania@example.com', 3);
+
+		CALL tests.prc_complete_drink_version(99, 'White Rum', 60);
+
+		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
+		VALUES (95, 99, 'Gin', 40);
+
+		SELECT tests.fn_assert(
+				(
+					SELECT dd.base_spirit = 'White Rum' FROM drink_details dd
+					WHERE dd.drink_id = 2
+				),
+			'the latest Drink_Version gives the base_spirit'
+		);
+	$test$
+);
+
+
+-- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
+--				 utils.fn_get_drink_base_spirit.
+-- Description:  Insert a new Drink_Version of Mojito, that contains only Lime
+--				 Juice, after which its base_spirit is empty. The test passes,
+--				 when the database accepts it and its assertions hold.
+-- Requirements: R14, R31
+CALL tests.prc_run_test(
+	'R14, R31',
+	'Acceptance Test',
+	'Insert a new Drink_Version of Mojito, that contains only Lime Juice, after which its base_spirit is empty.',
 	$test$
 		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
 		VALUES (99, 1, 3, 'Mojito Zero', 'main', 'More mint.', 'ania@example.com', 2);
@@ -647,17 +756,17 @@ CALL tests.prc_run_test(
 
 		SELECT tests.fn_assert(
 				(
-					SELECT dd.base_spirits FROM drink_details dd
+					SELECT dd.base_spirit IS NULL FROM drink_details dd
 					WHERE dd.drink_id = 1
-				) = '{}',
-			'the mocktail has no base spirits'
+				),
+			'the mocktail has no base_spirit'
 		);
 	$test$
 );
 
 
--- Purpose: 	 Rejection Test of Drink_Details.base_spirits,
---				 utils.fn_get_drink_base_spirits.
+-- Purpose: 	 Rejection Test of Drink_Details.base_spirit,
+--				 utils.fn_get_drink_base_spirit.
 -- Description:  Insert a new Drink, with a given base_spirit. The test passes,
 --				 when the database refuses it with an error, that contains
 --				 column "base_spirit" of relation "drink" does not exist.
@@ -668,126 +777,48 @@ CALL tests.prc_run_test(
 	'Insert a new Drink, with a given base_spirit.',
 	$test$
 		INSERT INTO drink (drink_id, name, base_spirit)
-		VALUES (99, 'Daiquiri', 'rum');
+		VALUES (99, 'Daiquiri', 'White Rum');
 	$test$,
 	'column "base_spirit" of relation "drink" does not exist'
 );
 
 
--- Purpose: 	 Rejection Test of Drink_Details.base_spirits,
---				 utils.fn_get_drink_base_spirits.
--- Description:  Update the base_spirits of a Drink in Drink_Details. The test
+-- Purpose: 	 Rejection Test of Drink_Details.base_spirit,
+--				 utils.fn_get_drink_base_spirit.
+-- Description:  Insert a new Ingredient, with a given base_spirit. The test
 --				 passes, when the database refuses it with an error, that
---				 contains cannot update column "base_spirits" of view
+--				 contains column "base_spirit" of relation "ingredient" does
+--				 not exist.
+-- Requirements: R14, R31
+CALL tests.prc_run_test(
+	'R14, R31',
+	'Rejection Test',
+	'Insert a new Ingredient, with a given base_spirit.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, base_spirit)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 'tequila');
+	$test$,
+	'column "base_spirit" of relation "ingredient" does not exist'
+);
+
+
+-- Purpose: 	 Rejection Test of Drink_Details.base_spirit,
+--				 utils.fn_get_drink_base_spirit.
+-- Description:  Update the base_spirit of a Drink in Drink_Details. The test
+--				 passes, when the database refuses it with an error, that
+--				 contains cannot update column "base_spirit" of view
 --				 "drink_details".
 -- Requirements: R14, R31
 CALL tests.prc_run_test(
 	'R14, R31',
 	'Rejection Test',
-	'Update the base_spirits of a Drink in Drink_Details.',
+	'Update the base_spirit of a Drink in Drink_Details.',
 	$test$
 		UPDATE drink_details
-		SET base_spirits = ARRAY['gin']
+		SET base_spirit = 'Gin'
 		WHERE drink_id = 1;
 	$test$,
-	'cannot update column "base_spirits" of view "drink_details"'
-);
-
-
--- Purpose: 	 Acceptance Test of Ingredient.base_spirit.
--- Description:  Insert a new Ingredient Tequila, with the base_spirit tequila.
---				 The test passes, when the database accepts it.
--- Requirements: R55
-CALL tests.prc_run_test(
-	'R55',
-	'Acceptance Test',
-	'Insert a new Ingredient Tequila, with the base_spirit tequila.',
-	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, base_spirit)
-		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 'tequila');
-	$test$
-);
-
-
--- Purpose: 	 Acceptance Test of Ingredient.base_spirit.
--- Description:  Insert a new Ingredient Dark Rum, with the base_spirit rum of
---				 White Rum, and a new Drink_Version of Mojito, that contains
---				 Dark Rum instead of White Rum, after which Mojito still has
---				 the base spirit rum. The test passes, when the database
---				 accepts it and its assertions hold.
--- Requirements: R55
-CALL tests.prc_run_test(
-	'R55',
-	'Acceptance Test',
-	'Insert a new Ingredient Dark Rum, with the base_spirit rum of White Rum, and a new Drink_Version of Mojito, that contains Dark Rum instead of White Rum, after which Mojito still has the base spirit rum.',
-	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, base_spirit)
-		VALUES ('Dark Rum', 0.400, 4, 0, 1, 1, 1, 0, 2, 0, 7, 'liquid', 'rum');
-
-		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
-		VALUES (99, 1, 3, 'Dark Mojito', 'main', 'More mint.', 'ania@example.com', 2);
-
-		CALL tests.prc_complete_drink_version(99, 'Dark Rum');
-
-		SELECT tests.fn_assert(
-				(
-					SELECT dd.base_spirits FROM drink_details dd
-					WHERE dd.drink_id = 1
-				) = ARRAY['rum']::varchar[],
-			'Mojito still has the base spirit rum'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Rejection Test of Ingredient.base_spirit.
--- Description:  Insert a new Ingredient, with the base_spirit brandy. The test
---				 passes, when the database refuses it with an error, that
---				 contains invalid input value for enum base_spirit.
--- Requirements: R55
-CALL tests.prc_run_test(
-	'R55',
-	'Rejection Test',
-	'Insert a new Ingredient, with the base_spirit brandy.',
-	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, base_spirit)
-		VALUES ('Brandy', 0.400, 2, 0, 1, 1, 2, 0, 1, 0, 6, 'liquid', 'brandy');
-	$test$,
-	'invalid input value for enum base_spirit'
-);
-
-
--- Purpose: 	 Rejection Test of Ingredient.base_spirit.
--- Description:  Insert a new Ingredient, with the base_spirit tequila and
---				 strength 0. The test passes, when the database refuses it with
---				 an error, that contains check_base_spirit.
--- Requirements: R55
-CALL tests.prc_run_test(
-	'R55',
-	'Rejection Test',
-	'Insert a new Ingredient, with the base_spirit tequila and strength 0.',
-	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, base_spirit)
-		VALUES ('Tequila', 0.000, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 'tequila');
-	$test$,
-	'check_base_spirit'
-);
-
-
--- Purpose: 	 Rejection Test of Ingredient.base_spirit.
--- Description:  Insert a new Ingredient, with the base_spirit tequila and the
---				 liquid status non liquid. The test passes, when the database
---				 refuses it with an error, that contains check_base_spirit.
--- Requirements: R55
-CALL tests.prc_run_test(
-	'R55',
-	'Rejection Test',
-	'Insert a new Ingredient, with the base_spirit tequila and the liquid status non liquid.',
-	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, base_spirit)
-		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'non_liquid', 'tequila');
-	$test$,
-	'check_base_spirit'
+	'cannot update column "base_spirit" of view "drink_details"'
 );
 
 

@@ -10,3 +10,5 @@
 2026.12.02 21:07:06 INFO  no build target found for /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java. Using fallback presentation compiler.
 2026.12.02 21:07:06 INFO  no build target found for /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java. Using fallback presentation compiler.
 2026.12.02 21:09:06 INFO  no build target found for /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java. Using fallback presentation compiler.
+Dec 03, 2026 12:17:52 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace

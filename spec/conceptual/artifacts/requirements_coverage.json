@@ -127,7 +127,7 @@
       "elements": [
         "drink",
         "drink.name",
-        "drink.base_spirit",
+        "ingredient.strength",
         "rel:contains:drink_version/ingredient",
         "ingredient.name"
       ]
@@ -138,7 +138,7 @@
       "status": "covered",
       "text": "The system shall allow filtering drinks by base spirit, by mocktail or alcoholic, and by included or excluded ingredients, and show the number of matching drinks before applying the filters.",
       "elements": [
-        "drink.base_spirit",
+        "ingredient.strength",
         "drink_version.total_alcohol_percentage",
         "rel:contains:drink_version/ingredient",
         "ingredient"

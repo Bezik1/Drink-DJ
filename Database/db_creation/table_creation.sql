@@ -1,14 +1,3 @@
--- Type: 			Base_Spirit
--- Requirements: 	R14, R55
-CREATE TYPE base_spirit AS ENUM (
-	'vodka',
-	'gin',
-	'rum',
-	'tequila',
-	'whisky'
-);
-
-
 -- Type: 			Liquid_Status
 -- Requirements: 	R20, R26, R27
 CREATE TYPE liquid_status AS ENUM (
@@ -191,7 +180,7 @@ CREATE TABLE flavour_preferences (
 
 
 -- Table: 			Ingredient
--- Requirements: 	R14, R17, R18, R19, R20, R55
+-- Requirements: 	R17, R18, R19, R20
 CREATE TABLE ingredient (
 	name			varchar(100),
 	strength		decimal(4, 3)	NOT NULL,
@@ -205,7 +194,6 @@ CREATE TABLE ingredient (
 	fizziness		integer			NOT NULL,
 	intensity		integer			NOT NULL,
 	liquid_status	liquid_status	NOT NULL,
-	base_spirit		base_spirit		DEFAULT NULL,
 
 	CONSTRAINT pk_ingredient PRIMARY KEY (name),
 
@@ -226,11 +214,7 @@ CREATE TABLE ingredient (
 		AND fizziness BETWEEN 0 AND 10
 	),
 	CONSTRAINT check_intensity CHECK (
-		intensity BETWEEN 0 AND 10
-	),
-	CONSTRAINT check_base_spirit CHECK (
-		base_spirit IS NULL
-		OR (strength > 0 AND liquid_status = 'liquid')
+		intensity BETWEEN 1 AND 10
 	)
 );
 
@@ -386,7 +370,6 @@ CREATE TABLE album_entry (
 
 -- Indexes: 		Search, filters and deletion of a User
 -- Requirements: 	NFR06, NFR09
-CREATE INDEX index_ingredient_base_spirit ON ingredient (base_spirit);
 CREATE INDEX index_drink_lower_name ON drink (LOWER(name) varchar_pattern_ops);
 CREATE INDEX index_drink_version_author_email ON drink_version (author_email);
 CREATE INDEX index_drink_version_base_drink_version_id ON drink_version (base_drink_version_id);
@@ -405,18 +388,18 @@ CREATE INDEX index_passkey_user_email ON passkey (user_email);
 CREATE VIEW drink_version_details AS
 SELECT
 	dv.drink_version_id,
-	ROUND(utils.fn_calculate_strength(m.names, m.amounts), 3)						AS strength,
-	COALESCE(utils.fn_calculate_strength(m.names, m.amounts), 0) = 0				AS is_mocktail,
-	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'sweetness'), 2)		AS sweetness,
-	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'sourness'), 2)		AS sourness,
-	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'spiciness'), 2)		AS spiciness,
-	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'bitterness'), 2)		AS bitterness,
-	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'fruitiness'), 2)		AS fruitiness,
-	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'herbalness'), 2)		AS herbalness,
-	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'smokiness'), 2)		AS smokiness,
-	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'fizziness'), 2)		AS fizziness,
-	ROUND(utils.fn_calculate_compatibility_score(m.names), 2)					AS compatibility_score,
-	ROUND(utils.fn_calculate_score(m.names, m.amounts, fp.flavour_preferences_id), 2)	AS score
+	ROUND(utils.fn_calculate_strength(m.names, m.amounts), 3)                          AS strength,
+	COALESCE(utils.fn_calculate_strength(m.names, m.amounts), 0) = 0                   AS is_mocktail,
+	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'sweetness'), 2)               AS sweetness,
+	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'sourness'), 2)                AS sourness,
+	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'spiciness'), 2)               AS spiciness,
+	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'bitterness'), 2)              AS bitterness,
+	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'fruitiness'), 2)              AS fruitiness,
+	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'herbalness'), 2)              AS herbalness,
+	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'smokiness'), 2)               AS smokiness,
+	ROUND(utils.fn_calculate_flavour(m.names, m.amounts, 'fizziness'), 2)                AS fizziness,
+	ROUND(utils.fn_calculate_compatibility_score(m.names), 2)				           AS compatibility_score,
+	ROUND(utils.fn_calculate_score(m.names, m.amounts, fp.flavour_preferences_id), 2)   AS score
 FROM drink_version dv
 CROSS JOIN LATERAL (
 	SELECT
@@ -427,11 +410,11 @@ LEFT JOIN flavour_preferences fp ON fp.drink_version_id = dv.drink_version_id;
 
 
 -- View: 			Drink_Details
--- Requirements: 	R07, R14, R43, R44, R55
+-- Requirements: 	R14, R31, R43, R44
 CREATE VIEW drink_details AS
 SELECT
 	d.drink_id,
-	utils.fn_get_drink_base_spirits(d.drink_id)	AS base_spirits,
+	utils.fn_get_drink_base_spirit(d.drink_id)	AS base_spirit,
 	(
 		SELECT COUNT(*) FROM review r
 		JOIN drink_version dv ON dv.drink_version_id = r.drink_version_id
