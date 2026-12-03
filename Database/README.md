@@ -52,20 +52,21 @@ editor of DBeaver.
 
 ## Base spirit of a Drink
 
-Each base spirit is at most one Ingredient, marked by `ingredient.base_spirit`,
-for example White Rum is `rum`. When a Drink or a new Drink Version is
-committed, the trigger `trg_add_base_spirit_ingredient` adds the Ingredient of
-the base spirit of the Drink to its latest Drink Version with amount 50, when it
-is not there yet. Given in the same transaction, the Ingredient keeps its
-amount. A Drink with a base spirit, whose latest Drink Version does not contain
-this Ingredient, is refused (R55).
+Neither a Drink nor an Ingredient stores a base spirit. The view
+`drink_details` calculates the `base_spirit` of a Drink with
+`utils.fn_get_drink_base_spirit`: it is the name of the alcoholic Ingredient,
+that is liquid and has strength greater than 0, with the largest amount in the
+latest Drink Version, for example White Rum for Mojito. A tie of amounts is
+won by the Ingredient with the greater strength, and then by the first name in
+alphabetical order. A Drink without an alcoholic Ingredient, for example a
+mocktail, has an empty `base_spirit` (R14).
 
 ## Search
 
 ```sql
 SELECT * FROM utils.fn_search_drinks(
 	given_text => 'mint',
-	given_base_spirits => ARRAY['rum', 'gin'],
+	given_base_spirits => ARRAY['White Rum', 'Gin'],
 	given_is_mocktail => false,
 	given_included_ingredients => ARRAY['Lime Juice'],
 	given_excluded_ingredients => ARRAY['Soda Water'],

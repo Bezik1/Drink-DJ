@@ -26,7 +26,6 @@ DROP TYPE IF EXISTS public_status;
 DROP TYPE IF EXISTS album_kind;
 DROP TYPE IF EXISTS perception;
 DROP TYPE IF EXISTS liquid_status;
-DROP TYPE IF EXISTS base_spirit;
 
 
 DROP SCHEMA IF EXISTS utils CASCADE;

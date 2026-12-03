@@ -1,5 +1,11 @@
 {
     "files.watcherExclude": {
         "**/target/**": true
-    }
+    },
+    "files.associations": {
+        "*.sql": "sql"
+    },
+    "mssql.intelliSense.enableIntelliSense": false,
+    "mssql.intelliSense.enableErrorChecking": false,
+    "pgsql.intelliSense.enableIntelliSense": true
 }

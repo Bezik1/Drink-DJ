@@ -16,7 +16,7 @@
 | FR12 | Sorting | The system shall allow sorting drinks by popularity or by average rating. | Should |
 | FR13 | Discovery | The system shall show drinks one by one and allow the user to save each of them to the favourites album or to skip it. | Could |
 | FR14 | Ingredients matcher | The system shall show the drinks, whose all ingredients are among the ingredients given by the user. | Could |
-| FR15 | Drink creation | The system shall allow a user to create a drink with its name, description, photo, base spirit and ingredients with their amounts, and add the ingredient of its base spirit to the drink at once. | Must |
+| FR15 | Drink creation | The system shall allow a user to create a drink with its name, description, photo and ingredients with their amounts, and calculate its base spirit, which is its liquid alcoholic ingredient with the largest amount. | Must |
 | FR16 | Drink versions | The system shall save every change of a drink as a new drink version with the next version number, its name, branch, message, date of creation and the version, from which it was made. | Must |
 | FR17 | Change of another drink | The system shall save a change of a drink authored by another user as a new drink version authored by the user, without changing the original version. | Must |
 | FR18 | Calculated drink values | The system shall calculate the strength, mocktail status, flavour profile and compatibility score of every drink version from its ingredients, their amounts, strengths, flavour profiles, intensities and compatibilities. | Must |

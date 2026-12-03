@@ -42,12 +42,6 @@
           "uml": "drink.date_of_creation"
         },
         {
-          "name": "base_spirit",
-          "type": "VARCHAR(20)",
-          "null": true,
-          "uml": "drink.base_spirit"
-        },
-        {
           "name": "popularity",
           "type": "DECIMAL(10,2)",
           "null": false,

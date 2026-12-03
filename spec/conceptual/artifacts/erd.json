@@ -46,20 +46,6 @@
           ]
         },
         {
-          "name": "Base spirit",
-          "values": [
-            "vodka",
-            "gin",
-            "rum",
-            "tequila",
-            "whisky"
-          ],
-          "from": [
-            "R07",
-            "R14"
-          ]
-        },
-        {
           "name": "Popularity",
           "kind": "derived",
           "from": [
@@ -690,6 +676,7 @@
   ],
   "not_drawn": {
     "R06": "Guest is a person without an account, and no information about a Guest is stored.",
+    "R14": "Base spirit of a Drink is the liquid Ingredient with Strength greater than 0 and the largest Amount in its latest Drink Version. It is calculated, when it is viewed, and stores no data.",
     "R31": "Mocktail is a rule over Strength of a Drink Version (equal to 0 or not calculated), so it is not a separate stored value.",
     "R38": "Estimated match is the score of a Drink Version for the Flavour Preferences of the viewing User. It depends on the User, so it is calculated when it is viewed and stores no data.",
     "R39": "Suggested Ingredients are a search, that calculates scores of Drink Versions with one more Ingredient, and stores no data.",
@@ -702,17 +689,16 @@
     "R10: Version numbers of a Drink are consecutive from 1, and a new Drink Version gets the highest number plus one, which Chen notation cannot show.",
     "R11: The base Drink Version belongs to the same Drink and has a lower version number, which Chen notation cannot show.",
     "R12: A new Drink Version continues a branch only from the latest Drink Version of that branch, which Chen notation cannot show.",
-    "R14: Base spirit is empty exactly when the latest Drink Version of the Drink is a mocktail, which Chen notation cannot show.",
     "R15: A Drink Version of a classic Drink has no author, so User is 0..1 in authors.",
     "R16: A new Drink Version made by another User belongs to the same Drink, is authored by that User and does not change the Drink Version it is based on, which Chen notation cannot show.",
     "R18, R32: Strength of an Ingredient and of Flavour Preferences is a number from 0 to 1, which Chen notation cannot show.",
     "R19: Each value of a Flavour profile is a whole number from 0 to 10, which Chen notation cannot show.",
-    "R20: Intensity of an Ingredient is a whole number from 0 to 10, which Chen notation cannot show.",
+    "R20: Intensity of an Ingredient is a whole number from 1 to 10, which Chen notation cannot show.",
     "R21, R22: Compatibility is a number from 0 to 1, stored once for a pair of two different Ingredients, and a pair without a stored Compatibility has 0, which Chen notation cannot show.",
     "R23: Amount of an Ingredient in a Drink Version is a whole number greater than 0, which Chen notation cannot show.",
     "R24: An Ingredient is contained in a Drink Version only once, which follows from the M:N relationship contains.",
     "R26, R27, R29: Strength of a Drink Version is the sum of the Strengths of its liquid Ingredients multiplied by their Amounts, divided by its total liquid amount, which is the sum of the Amounts of its liquid Ingredients, and it is empty when the total liquid amount is 0, which Chen notation cannot show.",
-    "R28, R29: Each value of the Flavour distribution of a Drink Version is the sum of that value of the Flavour profiles of its Ingredients multiplied by their Amounts and Intensities, divided by the sum of their Amounts multiplied by their Intensities, and it is empty when that sum is 0, which Chen notation cannot show.",
+    "R28: Each value of the Flavour distribution of a Drink Version is the sum of that value of the Flavour profiles of its Ingredients multiplied by their Amounts and Intensities, divided by the sum of their Amounts multiplied by their Intensities, which Chen notation cannot show.",
     "R30: Compatibility score of a Drink Version is the sum of the Compatibility of every pair of its different Ingredients, divided by the number of its Ingredients, which Chen notation cannot show.",
     "R35, R36, R37: Score of a Drink Version depends on the Drink Version and on the Flavour Preferences it prefers, so it is a derived attribute of prefers. It is the Compatibility score multiplied by the sum of the strength score 100 (1 - (s_P - s_D)^2) and the eight flavour scores 100 - (f_P - f_D)^2, which Chen notation cannot show.",
     "R33, R34: Each Flavour Preferences belongs to exactly one User or exactly one Drink Version, never to both, which Chen notation cannot show.",
