@@ -124,7 +124,7 @@ CALL tests.prc_run_test(
 		INSERT INTO review (review_id, user_email, drink_version_id, number_of_stars, notes)
 		VALUES (99, 'ania@example.com', 1, 1, NULL);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT r.sweetness_perception = 'not_rated' AND r.sourness_perception = 'not_rated'
 						AND r.bitterness_perception = 'not_rated' AND r.strength_perception = 'not_rated'
@@ -254,7 +254,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the average_rating of every Drink, after which it is 4.50, 3.00 and empty for a Drink without Reviews.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dd.average_rating = 4.50 FROM drink_details dd
 					WHERE dd.drink_id = 1
@@ -285,7 +285,7 @@ CALL tests.prc_run_test(
 		INSERT INTO review (review_id, user_email, drink_version_id, number_of_stars, notes)
 		VALUES (99, 'celina@example.com', 2, 1, 'Nice.');
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dd.average_rating = 3.33 FROM drink_details dd
 					WHERE dd.drink_id = 1
@@ -325,7 +325,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the popularity of every Drink, after which it is 5, 3 and 2.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT array_agg(dd.popularity ORDER BY dd.drink_id)
 					FROM drink_details dd
@@ -349,7 +349,7 @@ CALL tests.prc_run_test(
 		INSERT INTO album_entry (album_entry_id, album_id, drink_id)
 		VALUES (99, 7, 1);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dd.popularity = 6 FROM drink_details dd
 					WHERE dd.drink_id = 1

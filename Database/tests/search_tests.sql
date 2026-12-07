@@ -1,7 +1,7 @@
 CALL tests.prc_start_tests();
 
 
--- Purpose: 	 Acceptance Test of utils.fn_search_drinks.
+-- Purpose: 	 Acceptance Test of utils.search_drinks.
 -- Description:  Search Drinks by the text mint, tonic and rum, after which the
 --				 Drinks, whose name, base_spirit or an Ingredient of the
 --				 latest Drink_Version contains the text, are found. The test
@@ -12,26 +12,26 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Search Drinks by the text mint, tonic and rum, after which the Drinks, whose name, base_spirit or an Ingredient of the latest Drink_Version contains the text, are found.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id ORDER BY s.drink_id)
-				FROM utils.fn_search_drinks('mint') s
+				FROM utils.search_drinks('mint') s
 			) = ARRAY[1, 3],
 			'the search by an Ingredient finds Mojito and Virgin Mojito'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id ORDER BY s.drink_id)
-				FROM utils.fn_search_drinks('TONIC') s
+				FROM utils.search_drinks('TONIC') s
 			) = ARRAY[2],
 			'the search by a name finds Gin and Tonic'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id ORDER BY s.drink_id)
-				FROM utils.fn_search_drinks('rum') s
+				FROM utils.search_drinks('rum') s
 			) = ARRAY[1],
 			'the search by a base spirit finds Mojito'
 		);
@@ -39,7 +39,7 @@ CALL tests.prc_run_test(
 );
 
 
--- Purpose: 	 Acceptance Test of utils.fn_search_drinks.
+-- Purpose: 	 Acceptance Test of utils.search_drinks.
 -- Description:  Filter Drinks by base_spirit, by mocktail or alcoholic and by
 --				 included and excluded Ingredients, and count them before the
 --				 filters are applied. The test passes, when the database
@@ -50,45 +50,45 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Filter Drinks by base_spirit, by mocktail or alcoholic and by included and excluded Ingredients, and count them before the filters are applied.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id ORDER BY s.drink_id)
-				FROM utils.fn_search_drinks(given_base_spirits => ARRAY['Gin', 'Vodka'])
+				FROM utils.search_drinks(given_base_spirits => ARRAY['Gin', 'Vodka'])
 				AS s
 			) = ARRAY[2],
 			'the filter by base spirit finds Gin and Tonic'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id ORDER BY s.drink_id)
-				FROM utils.fn_search_drinks(given_is_mocktail => true) s
+				FROM utils.search_drinks(given_is_mocktail => true) s
 			) = ARRAY[3],
 			'the filter of mocktails finds Virgin Mojito'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id ORDER BY s.drink_id)
-				FROM utils.fn_search_drinks(
+				FROM utils.search_drinks(
 					given_included_ingredients => ARRAY['Lime Juice', 'Mint']
 				) s
 			) = ARRAY[1, 3],
 			'the included Ingredients find Mojito and Virgin Mojito'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id ORDER BY s.drink_id)
-				FROM utils.fn_search_drinks(given_excluded_ingredients => ARRAY['Mint']) s
+				FROM utils.search_drinks(given_excluded_ingredients => ARRAY['Mint']) s
 			) = ARRAY[2],
 			'the excluded Ingredient leaves Gin and Tonic'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT COUNT(*)
-				FROM utils.fn_search_drinks(given_is_mocktail => false)
+				FROM utils.search_drinks(given_is_mocktail => false)
 			) = 2,
 			'two Drinks are alcoholic'
 		);
@@ -96,7 +96,7 @@ CALL tests.prc_run_test(
 );
 
 
--- Purpose: 	 Acceptance Test of utils.fn_search_drinks.
+-- Purpose: 	 Acceptance Test of utils.search_drinks.
 -- Description:  Insert a new Drink_Version of Gin and Tonic, that contains 60
 --				 of White Rum and 40 of Gin, and filter Drinks by base_spirit,
 --				 after which Gin and Tonic is found by White Rum and not by
@@ -116,17 +116,17 @@ CALL tests.prc_run_test(
 		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
 		VALUES (95, 99, 'Gin', 40);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id || ':' || s.base_spirit ORDER BY s.drink_id)
-				FROM utils.fn_search_drinks(given_base_spirits => ARRAY['White Rum']) s
+				FROM utils.search_drinks(given_base_spirits => ARRAY['White Rum']) s
 			) = ARRAY['1:White Rum', '2:White Rum'],
 			'the filter by White Rum finds Mojito and Gin and Tonic'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			NOT EXISTS (
-				SELECT 1 FROM utils.fn_search_drinks(given_base_spirits => ARRAY['Gin'])
+				SELECT 1 FROM utils.search_drinks(given_base_spirits => ARRAY['Gin'])
 			),
 			'the filter by Gin finds no Drink'
 		);
@@ -134,7 +134,7 @@ CALL tests.prc_run_test(
 );
 
 
--- Purpose: 	 Acceptance Test of utils.fn_search_drinks.
+-- Purpose: 	 Acceptance Test of utils.search_drinks.
 -- Description:  Add three Reviews with 4 stars of Gin and Tonic and sort
 --				 Drinks by popularity and by average_rating. The test passes, when the
 --				 database accepts it and its assertions hold.
@@ -150,18 +150,18 @@ CALL tests.prc_run_test(
 			(98, 'celina@example.com', 3, 4),
 			(99, 'bartek@example.com', 3, 4);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id)
-				FROM utils.fn_search_drinks(given_sort => 'popularity') s
+				FROM utils.search_drinks(given_sort => 'popularity') s
 			) = ARRAY[2, 1, 3],
 			'Gin and Tonic is the most popular'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(s.drink_id)
-				FROM utils.fn_search_drinks(given_sort => 'average_rating') s
+				FROM utils.search_drinks(given_sort => 'average_rating') s
 			) = ARRAY[1, 2, 3],
 			'Mojito has the best average rating'
 		);
@@ -169,7 +169,7 @@ CALL tests.prc_run_test(
 );
 
 
--- Purpose: 	 Rejection Test of utils.fn_search_drinks.
+-- Purpose: 	 Rejection Test of utils.search_drinks.
 -- Description:  Sort Drinks by their name. The test passes, when the database
 --				 refuses it with an error, that contains can be sorted only by
 --				 popularity or average_rating.
@@ -179,13 +179,13 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Sort Drinks by their name.',
 	$test$
-		SELECT * FROM utils.fn_search_drinks(given_sort => 'name');
+		SELECT * FROM utils.search_drinks(given_sort => 'name');
 	$test$,
 	'can be sorted only by popularity or average_rating'
 );
 
 
--- Purpose: 	 Acceptance Test of utils.fn_match_drinks.
+-- Purpose: 	 Acceptance Test of utils.match_drinks.
 -- Description:  Match Drinks to the Ingredients of the user, after which only
 --				 the Drinks, whose all Ingredients of the latest Drink_Version
 --				 are among them, are found. The test passes, when the database
@@ -196,26 +196,26 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Match Drinks to the Ingredients of the user, after which only the Drinks, whose all Ingredients of the latest Drink_Version are among them, are found.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(m.drink_id ORDER BY m.drink_id)
-				FROM utils.fn_match_drinks(ARRAY['Gin', 'Tonic Water', 'Lime Juice', 'Mint']) m
+				FROM utils.match_drinks(ARRAY['Gin', 'Tonic Water', 'Lime Juice', 'Mint']) m
 			) = ARRAY[2],
 			'only Gin and Tonic can be made'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 			(
 				SELECT array_agg(m.drink_id ORDER BY m.drink_id)
-				FROM utils.fn_match_drinks(
+				FROM utils.match_drinks(
 					ARRAY['White Rum', 'Lime Juice', 'Simple Syrup', 'Mint', 'Soda Water']
 				) m
 			) = ARRAY[1, 3],
 			'Mojito and Virgin Mojito can be made'
 		);
 
-		SELECT tests.fn_assert(
-			NOT EXISTS (SELECT 1 FROM utils.fn_match_drinks(ARRAY['Mint'])),
+		SELECT tests.assert(
+			NOT EXISTS (SELECT 1 FROM utils.match_drinks(ARRAY['Mint'])),
 			'no Drink is made only of Mint'
 		);
 	$test$
@@ -286,35 +286,35 @@ CALL tests.prc_run_test(
 			started timestamptz;
 		BEGIN
 			started := clock_timestamp();
-			PERFORM * FROM utils.fn_search_drinks('mint');
-			PERFORM tests.fn_assert(clock_timestamp() - started < interval '1 second',
+			PERFORM * FROM utils.search_drinks('mint');
+			PERFORM tests.assert(clock_timestamp() - started < interval '1 second',
 				'the search by text takes less than 1 second');
 
 			started := clock_timestamp();
-			PERFORM * FROM utils.fn_search_drinks(
+			PERFORM * FROM utils.search_drinks(
 				given_base_spirits => ARRAY['White Rum', 'Gin'],
 				given_is_mocktail => false,
 				given_included_ingredients => ARRAY['Lime Juice'],
 				given_excluded_ingredients => ARRAY['Soda Water'],
 				given_sort => 'average_rating'
 			);
-			PERFORM tests.fn_assert(clock_timestamp() - started < interval '1 second',
+			PERFORM tests.assert(clock_timestamp() - started < interval '1 second',
 				'the filters and the sorting take less than 1 second');
 
 			started := clock_timestamp();
-			PERFORM COUNT(*) FROM utils.fn_search_drinks(given_is_mocktail => true);
-			PERFORM tests.fn_assert(clock_timestamp() - started < interval '1 second',
+			PERFORM COUNT(*) FROM utils.search_drinks(given_is_mocktail => true);
+			PERFORM tests.assert(clock_timestamp() - started < interval '1 second',
 				'the count of the filtered Drinks takes less than 1 second');
 
 			started := clock_timestamp();
-			PERFORM * FROM utils.fn_match_drinks(ARRAY['White Rum', 'Lime Juice', 'Mint']);
-			PERFORM tests.fn_assert(clock_timestamp() - started < interval '1 second',
+			PERFORM * FROM utils.match_drinks(ARRAY['White Rum', 'Lime Juice', 'Mint']);
+			PERFORM tests.assert(clock_timestamp() - started < interval '1 second',
 				'the match of Ingredients takes less than 1 second');
 		END;
 		$timing$;
 
-		SELECT tests.fn_assert(
-			(SELECT COUNT(*) FROM utils.fn_search_drinks()) = 10003,
+		SELECT tests.assert(
+			(SELECT COUNT(*) FROM utils.search_drinks()) = 10003,
 			'all 10,003 Drinks are searched'
 		);
 	$test$

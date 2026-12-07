@@ -6,3 +6,8 @@ xcuserdata/
 DerivedData/
 build/
 .build/
+
+# Metals / Bloop (Scala tooling caches)
+.metals/
+.bloop/
+.bsp/

@@ -1,0 +1,254 @@
+{
+    "tests.prc_start_tests()": {
+        "body": "tests.prc_start_tests()",
+        "scope": "sql",
+        "prefix": [
+            "tests.prc_start_tests",
+            "prc_start_tests"
+        ],
+        "description": "tests.prc_start_tests()\nProcedure, run it with CALL."
+    },
+    "tests.prc_load_test_data()": {
+        "body": "tests.prc_load_test_data()",
+        "scope": "sql",
+        "prefix": [
+            "tests.prc_load_test_data",
+            "prc_load_test_data"
+        ],
+        "description": "tests.prc_load_test_data()\nProcedure, run it with CALL."
+    },
+    "utils.fn_get_album_kind(given_album_id integer)": {
+        "body": "utils.fn_get_album_kind(${1:given_album_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_album_kind",
+            "fn_get_album_kind"
+        ],
+        "description": "utils.fn_get_album_kind(given_album_id integer)\nReturns character varying."
+    },
+    "utils.fn_count_drink_versions(given_drink_id integer)": {
+        "body": "utils.fn_count_drink_versions(${1:given_drink_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_count_drink_versions",
+            "fn_count_drink_versions"
+        ],
+        "description": "utils.fn_count_drink_versions(given_drink_id integer)\nReturns integer."
+    },
+    "utils.fn_get_album_owner_email(given_album_id integer)": {
+        "body": "utils.fn_get_album_owner_email(${1:given_album_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_album_owner_email",
+            "fn_get_album_owner_email"
+        ],
+        "description": "utils.fn_get_album_owner_email(given_album_id integer)\nReturns character varying."
+    },
+    "utils.fn_get_drink_base_spirit(given_drink_id integer)": {
+        "body": "utils.fn_get_drink_base_spirit(${1:given_drink_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_drink_base_spirit",
+            "fn_get_drink_base_spirit"
+        ],
+        "description": "utils.fn_get_drink_base_spirit(given_drink_id integer)\nReturns character varying."
+    },
+    "utils.fn_get_latest_drink_version_id(given_drink_id integer)": {
+        "body": "utils.fn_get_latest_drink_version_id(${1:given_drink_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_latest_drink_version_id",
+            "fn_get_latest_drink_version_id"
+        ],
+        "description": "utils.fn_get_latest_drink_version_id(given_drink_id integer)\nReturns integer."
+    },
+    "utils.fn_match_drinks(given_ingredient_names character varying[])": {
+        "body": "utils.fn_match_drinks(${1:given_ingredient_names})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_match_drinks",
+            "fn_match_drinks"
+        ],
+        "description": "utils.fn_match_drinks(given_ingredient_names character varying[])\nReturns TABLE(drink_id integer, name character varying)."
+    },
+    "utils.fn_get_drink_version_amounts(given_drink_version_id integer)": {
+        "body": "utils.fn_get_drink_version_amounts(${1:given_drink_version_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_drink_version_amounts",
+            "fn_get_drink_version_amounts"
+        ],
+        "description": "utils.fn_get_drink_version_amounts(given_drink_version_id integer)\nReturns integer[]."
+    },
+    "utils.fn_count_user_system_albums(given_user_email character varying)": {
+        "body": "utils.fn_count_user_system_albums(${1:given_user_email})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_count_user_system_albums",
+            "fn_count_user_system_albums"
+        ],
+        "description": "utils.fn_count_user_system_albums(given_user_email character varying)\nReturns integer."
+    },
+    "utils.fn_get_drink_version_base_spirit(given_drink_version_id integer)": {
+        "body": "utils.fn_get_drink_version_base_spirit(${1:given_drink_version_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_drink_version_base_spirit",
+            "fn_get_drink_version_base_spirit"
+        ],
+        "description": "utils.fn_get_drink_version_base_spirit(given_drink_version_id integer)\nReturns character varying."
+    },
+    "utils.fn_count_drink_version_ingredients(given_drink_version_id integer)": {
+        "body": "utils.fn_count_drink_version_ingredients(${1:given_drink_version_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_count_drink_version_ingredients",
+            "fn_count_drink_version_ingredients"
+        ],
+        "description": "utils.fn_count_drink_version_ingredients(given_drink_version_id integer)\nReturns integer."
+    },
+    "tests.fn_assert(given_condition boolean, given_message character varying)": {
+        "body": "tests.fn_assert(${1:given_condition}, ${2:given_message})",
+        "scope": "sql",
+        "prefix": [
+            "tests.fn_assert",
+            "fn_assert"
+        ],
+        "description": "tests.fn_assert(given_condition boolean, given_message character varying)\nReturns void."
+    },
+    "utils.fn_get_drink_version_ingredient_names(given_drink_version_id integer)": {
+        "body": "utils.fn_get_drink_version_ingredient_names(${1:given_drink_version_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_drink_version_ingredient_names",
+            "fn_get_drink_version_ingredient_names"
+        ],
+        "description": "utils.fn_get_drink_version_ingredient_names(given_drink_version_id integer)\nReturns character varying[]."
+    },
+    "utils.fn_get_user_flavour_preferences_id(given_user_email character varying)": {
+        "body": "utils.fn_get_user_flavour_preferences_id(${1:given_user_email})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_user_flavour_preferences_id",
+            "fn_get_user_flavour_preferences_id"
+        ],
+        "description": "utils.fn_get_user_flavour_preferences_id(given_user_email character varying)\nReturns integer."
+    },
+    "utils.fn_calculate_compatibility_score(given_ingredient_names character varying[])": {
+        "body": "utils.fn_calculate_compatibility_score(${1:given_ingredient_names})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_calculate_compatibility_score",
+            "fn_calculate_compatibility_score"
+        ],
+        "description": "utils.fn_calculate_compatibility_score(given_ingredient_names character varying[])\nReturns numeric."
+    },
+    "utils.fn_get_highest_version_number(given_drink_id integer, skipped_drink_version_id integer)": {
+        "body": "utils.fn_get_highest_version_number(${1:given_drink_id}${2:, skipped_drink_version_id => NULL})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_highest_version_number",
+            "fn_get_highest_version_number"
+        ],
+        "description": "utils.fn_get_highest_version_number(given_drink_id integer, skipped_drink_version_id integer DEFAULT NULL::integer)\nReturns integer."
+    },
+    "utils.fn_calculate_strength(given_ingredient_names character varying[], given_amounts integer[])": {
+        "body": "utils.fn_calculate_strength(${1:given_ingredient_names}, ${2:given_amounts})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_calculate_strength",
+            "fn_calculate_strength"
+        ],
+        "description": "utils.fn_calculate_strength(given_ingredient_names character varying[], given_amounts integer[])\nReturns numeric."
+    },
+    "utils.fn_check_if_user_authors_drink(given_user_email character varying, given_drink_id integer)": {
+        "body": "utils.fn_check_if_user_authors_drink(${1:given_user_email}, ${2:given_drink_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_check_if_user_authors_drink",
+            "fn_check_if_user_authors_drink"
+        ],
+        "description": "utils.fn_check_if_user_authors_drink(given_user_email character varying, given_drink_id integer)\nReturns boolean."
+    },
+    "utils.fn_calculate_estimated_match(given_drink_version_id integer, given_user_email character varying)": {
+        "body": "utils.fn_calculate_estimated_match(${1:given_drink_version_id}, ${2:given_user_email})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_calculate_estimated_match",
+            "fn_calculate_estimated_match"
+        ],
+        "description": "utils.fn_calculate_estimated_match(given_drink_version_id integer, given_user_email character varying)\nReturns numeric."
+    },
+    "utils.fn_suggest_ingredients(given_drink_version_id integer, given_user_email character varying, given_amount integer)": {
+        "body": "utils.fn_suggest_ingredients(${1:given_drink_version_id}, ${2:given_user_email}, ${3:given_amount})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_suggest_ingredients",
+            "fn_suggest_ingredients"
+        ],
+        "description": "utils.fn_suggest_ingredients(given_drink_version_id integer, given_user_email character varying, given_amount integer)\nReturns TABLE(ingredient_name character varying, score numeric)."
+    },
+    "utils.fn_calculate_flavour(given_ingredient_names character varying[], given_amounts integer[], given_flavour character varying)": {
+        "body": "utils.fn_calculate_flavour(${1:given_ingredient_names}, ${2:given_amounts}, ${3:given_flavour})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_calculate_flavour",
+            "fn_calculate_flavour"
+        ],
+        "description": "utils.fn_calculate_flavour(given_ingredient_names character varying[], given_amounts integer[], given_flavour character varying)\nReturns numeric."
+    },
+    "tests.prc_complete_user(IN given_email character varying, IN given_flavour_preferences_id integer, IN given_first_album_id integer)": {
+        "body": "tests.prc_complete_user(${1:given_email}, ${2:given_flavour_preferences_id}, ${3:given_first_album_id})",
+        "scope": "sql",
+        "prefix": [
+            "tests.prc_complete_user",
+            "prc_complete_user"
+        ],
+        "description": "tests.prc_complete_user(IN given_email character varying, IN given_flavour_preferences_id integer, IN given_first_album_id integer)\nProcedure, run it with CALL."
+    },
+    "utils.fn_calculate_score(given_ingredient_names character varying[], given_amounts integer[], given_flavour_preferences_id integer)": {
+        "body": "utils.fn_calculate_score(${1:given_ingredient_names}, ${2:given_amounts}, ${3:given_flavour_preferences_id})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_calculate_score",
+            "fn_calculate_score"
+        ],
+        "description": "utils.fn_calculate_score(given_ingredient_names character varying[], given_amounts integer[], given_flavour_preferences_id integer)\nReturns numeric."
+    },
+    "utils.fn_get_latest_branch_drink_version_id(given_drink_id integer, given_branch character varying, skipped_drink_version_id integer)": {
+        "body": "utils.fn_get_latest_branch_drink_version_id(${1:given_drink_id}, ${2:given_branch}${3:, skipped_drink_version_id => NULL})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_get_latest_branch_drink_version_id",
+            "fn_get_latest_branch_drink_version_id"
+        ],
+        "description": "utils.fn_get_latest_branch_drink_version_id(given_drink_id integer, given_branch character varying, skipped_drink_version_id integer DEFAULT NULL::integer)\nReturns integer."
+    },
+    "tests.prc_complete_drink_version(IN given_drink_version_id integer, IN given_ingredient_name character varying, IN given_amount integer)": {
+        "body": "tests.prc_complete_drink_version(${1:given_drink_version_id}${2:, given_ingredient_name => 'White Rum', given_amount => 40})",
+        "scope": "sql",
+        "prefix": [
+            "tests.prc_complete_drink_version",
+            "prc_complete_drink_version"
+        ],
+        "description": "tests.prc_complete_drink_version(IN given_drink_version_id integer, IN given_ingredient_name character varying DEFAULT 'White Rum'::character varying, IN given_amount integer DEFAULT 40)\nProcedure, run it with CALL."
+    },
+    "tests.prc_run_test(IN given_requirements character varying, IN given_test_kind character varying, IN given_description character varying, IN given_statements text, IN expected_error character varying)": {
+        "body": "tests.prc_run_test(${1:given_requirements}, ${2:given_test_kind}, ${3:given_description}, ${4:given_statements}${5:, expected_error => NULL})",
+        "scope": "sql",
+        "prefix": [
+            "tests.prc_run_test",
+            "prc_run_test"
+        ],
+        "description": "tests.prc_run_test(IN given_requirements character varying, IN given_test_kind character varying, IN given_description character varying, IN given_statements text, IN expected_error character varying DEFAULT NULL::character varying)\nProcedure, run it with CALL."
+    },
+    "utils.fn_search_drinks(given_text character varying, given_base_spirits character varying[], given_is_mocktail boolean, given_included_ingredients character varying[], given_excluded_ingredients character varying[], given_sort character varying)": {
+        "body": "utils.fn_search_drinks(${1:given_text => NULL, given_base_spirits => NULL, given_is_mocktail => NULL, given_included_ingredients => NULL, given_excluded_ingredients => NULL, given_sort => 'popularity'})",
+        "scope": "sql",
+        "prefix": [
+            "utils.fn_search_drinks",
+            "fn_search_drinks"
+        ],
+        "description": "utils.fn_search_drinks(given_text character varying DEFAULT NULL::character varying, given_base_spirits character varying[] DEFAULT NULL::character varying[], given_is_mocktail boolean DEFAULT NULL::boolean, given_included_ingredients character varying[] DEFAULT NULL::character varying[], given_excluded_ingredients character varying[] DEFAULT NULL::character varying[], given_sort character varying DEFAULT 'popularity'::character varying)\nReturns TABLE(drink_id integer, name character varying, base_spirit character varying, popularity bigint, average_rating numeric)."
+    }
+}

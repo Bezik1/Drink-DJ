@@ -1,63 +1,41 @@
-# Drink DJ
-Application for drink creation and drink version control system. It allows user to create, review and share their drinks with the community.
+# Drink DJ Backend
 
-## Project Setup
-To properly run this application, you need JDK 21. You can check, what type
-of JDK you have, using: `java -version`.
+Spring Boot API of Drink DJ. It works on the PostgreSQL database of the
+`database` folder (see `database/README.md`), and it does not create or change
+the tables itself. It needs JDK 21 and PostgreSQL 14 or newer. Gradle runs
+through the Gradle Wrapper (`./gradlew`, `gradlew.bat` on Windows), so it does
+not have to be installed.
 
-The project uses Gradle through the Gradle Wrapper (`./gradlew`), so Gradle
-does not have to be installed. The first run downloads it. Run the commands
-from the `Backend` folder.
+## Commands
 
 ```bash
-# Run the application, the API runs on the default port http://localhost:8080
+# Create the database once, from the root of the repository
+createdb drink_dj
+psql -d drink_dj -f database/schemas/utils.sql
+psql -d drink_dj -f database/db/table_creation.sql
+psql -d drink_dj -f database/triggers/triggers.sql
+
+# Run the application from the backend folder, the API runs on http://localhost:8080
+# All four variables must be set, DB_PASSWORD even when it is empty
+DB_URL=jdbc:postgresql://localhost:5432/drink_dj \
+DB_USERNAME=mateuszadamowicz \
+DB_PASSWORD= \
+JWT_SECRET=$(openssl rand -base64 32) \
 ./gradlew bootRun
 
-# Run tests
+# Check, that the application and the database work, the answer is {"status":"UP"}
+# The password is printed in the console at the start (Using generated security password)
+curl -u user:<password> http://localhost:8080/actuator/health
+
+# Run the backend tests, from the backend folder, Docker must be running for Testcontainers
 ./gradlew test
+
+# Add the test procedures of the database once, from the root of the repository
+psql -d drink_dj -f database/schemas/tests.sql
+
+# Run one file of the database tests, it prints a table of the results
+psql -d drink_dj -f database/tests/user_tests.sql
 
 # Build the application, the .jar file is saved in build/libs/
 ./gradlew build
 ```
-
-On Windows use `gradlew.bat` instead of `./gradlew`.
-
-## Database Connection
-The application connects to the PostgreSQL database `drinkdj` on
-`localhost:5432`. The connection is set in
-`src/main/resources/application.properties`:
-
-```properties
-spring.datasource.url=jdbc:postgresql://localhost:5432/drinkdj
-spring.datasource.username=${DB_USERNAME:mateuszadamowicz}
-spring.datasource.password=${DB_PASSWORD:}
-```
-
-The user name and the password are read from the environment variables
-`DB_USERNAME` and `DB_PASSWORD`, so they are not saved in the repository.
-Without them, the application uses the user `mateuszadamowicz` with an empty
-password.
-
-```bash
-DB_USERNAME=postgres DB_PASSWORD=secret ./gradlew bootRun
-```
-
-The database must exist and have its tables before the application starts.
-Create it with the scripts of the `Database` folder (see `Database/README.md`),
-for example:
-
-```bash
-createdb drinkdj
-psql -d drinkdj -f Database/schemas/utils.sql
-psql -d drinkdj -f Database/db_creation/table_creation.sql
-psql -d drinkdj -f Database/triggers/triggers.sql
-```
-
-The SQL scripts own the tables, so Hibernate does not change them
-(`spring.jpa.hibernate.ddl-auto=validate`). It only checks, that the `@Entity`
-classes match the tables, and stops the application, when a table or a column
-is missing.
-
-To check the connection, open http://localhost:8080/actuator/health while the
-application runs. The database is connected, when the answer contains
-`"db":{"status":"UP"}`.

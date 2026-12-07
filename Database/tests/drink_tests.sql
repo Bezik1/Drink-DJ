@@ -113,7 +113,7 @@ CALL tests.prc_run_test(
 		DELETE FROM drink
 		WHERE drink_id = 1;
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				NOT EXISTS (SELECT 1 FROM drink_version WHERE drink_id = 1)
 				AND NOT EXISTS (SELECT 1 FROM version_ingredient WHERE drink_version_id IN (1, 2))
 				AND NOT EXISTS (SELECT 1 FROM review WHERE drink_version_id IN (1, 2)),
@@ -440,7 +440,7 @@ CALL tests.prc_run_test(
 
 		CALL tests.prc_complete_drink_version(99);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dv.message IS NULL AND dv.date_of_creation IS NOT NULL
 					FROM drink_version dv
@@ -486,7 +486,7 @@ CALL tests.prc_run_test(
 
 		CALL tests.prc_complete_drink_version(99);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dv.author_email = 'bartek@example.com' AND dv.name = 'Mojito Less Sweet'
 					FROM drink_version dv
@@ -570,7 +570,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
---				 utils.fn_get_drink_base_spirit.
+--				 utils.get_drink_base_spirit.
 -- Description:  Read the base_spirit of every Drink, after which it is White
 --				 Rum, Gin and empty for Virgin Mojito, a mocktail. The test
 --				 passes, when the database accepts it and its assertions hold.
@@ -580,7 +580,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the base_spirit of every Drink, after which it is White Rum, Gin and empty for Virgin Mojito, a mocktail.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dd.base_spirit = 'White Rum' FROM drink_details dd
 					WHERE dd.drink_id = 1
@@ -598,7 +598,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
---				 utils.fn_get_drink_base_spirit.
+--				 utils.get_drink_base_spirit.
 -- Description:  Insert a new Drink, whose first Drink_Version contains 50 of
 --				 Vodka, 20 of Gin, 30 of White Rum and 60 of Lime Juice, after
 --				 which its base_spirit is Vodka. The test passes, when the
@@ -623,7 +623,7 @@ CALL tests.prc_run_test(
 			(96, 99, 'White Rum', 30),
 			(97, 99, 'Lime Juice', 60);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dd.base_spirit = 'Vodka' FROM drink_details dd
 					WHERE dd.drink_id = 99
@@ -635,7 +635,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
---				 utils.fn_get_drink_base_spirit.
+--				 utils.get_drink_base_spirit.
 -- Description:  Insert a new Ingredient Cachaca, with strength 0.380, and a
 --				 new Drink, whose first Drink_Version contains 40 of Cachaca
 --				 and 40 of Gin, after which its base_spirit is Gin, because Gin
@@ -661,7 +661,7 @@ CALL tests.prc_run_test(
 		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
 		VALUES (95, 99, 'Gin', 40);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dd.base_spirit = 'Gin' FROM drink_details dd
 					WHERE dd.drink_id = 99
@@ -673,7 +673,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
---				 utils.fn_get_drink_base_spirit.
+--				 utils.get_drink_base_spirit.
 -- Description:  Insert a new Ingredient Rum Raisins, with strength 0.100 and
 --				 the liquid_status non_liquid, and a new Drink_Version of
 --				 Mojito, that contains 60 of Rum Raisins and 40 of White Rum,
@@ -696,7 +696,7 @@ CALL tests.prc_run_test(
 		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
 		VALUES (95, 99, 'Rum Raisins', 60);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dd.base_spirit = 'White Rum' FROM drink_details dd
 					WHERE dd.drink_id = 1
@@ -708,7 +708,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
---				 utils.fn_get_drink_base_spirit.
+--				 utils.get_drink_base_spirit.
 -- Description:  Insert a new Drink_Version of Gin and Tonic, that contains 60
 --				 of White Rum and 40 of Gin, after which the base_spirit of Gin
 --				 and Tonic is White Rum. The test passes, when the database
@@ -727,7 +727,7 @@ CALL tests.prc_run_test(
 		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
 		VALUES (95, 99, 'Gin', 40);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dd.base_spirit = 'White Rum' FROM drink_details dd
 					WHERE dd.drink_id = 2
@@ -739,7 +739,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Details.base_spirit,
---				 utils.fn_get_drink_base_spirit.
+--				 utils.get_drink_base_spirit.
 -- Description:  Insert a new Drink_Version of Mojito, that contains only Lime
 --				 Juice, after which its base_spirit is empty. The test passes,
 --				 when the database accepts it and its assertions hold.
@@ -754,7 +754,7 @@ CALL tests.prc_run_test(
 
 		CALL tests.prc_complete_drink_version(99, 'Lime Juice');
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dd.base_spirit IS NULL FROM drink_details dd
 					WHERE dd.drink_id = 1
@@ -766,7 +766,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Rejection Test of Drink_Details.base_spirit,
---				 utils.fn_get_drink_base_spirit.
+--				 utils.get_drink_base_spirit.
 -- Description:  Insert a new Drink, with a given base_spirit. The test passes,
 --				 when the database refuses it with an error, that contains
 --				 column "base_spirit" of relation "drink" does not exist.
@@ -784,7 +784,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Rejection Test of Drink_Details.base_spirit,
---				 utils.fn_get_drink_base_spirit.
+--				 utils.get_drink_base_spirit.
 -- Description:  Insert a new Ingredient, with a given base_spirit. The test
 --				 passes, when the database refuses it with an error, that
 --				 contains column "base_spirit" of relation "ingredient" does
@@ -803,7 +803,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Rejection Test of Drink_Details.base_spirit,
---				 utils.fn_get_drink_base_spirit.
+--				 utils.get_drink_base_spirit.
 -- Description:  Update the base_spirit of a Drink in Drink_Details. The test
 --				 passes, when the database refuses it with an error, that
 --				 contains cannot update column "base_spirit" of view

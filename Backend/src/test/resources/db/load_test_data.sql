@@ -1,0 +1,1 @@
+CALL tests.prc_load_test_data();

@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/postgres/drink_dj
+    username: mateuszadamowicz
+    password:
+
+app:
+  jwt:
+    secret: REPLACE_WITH_OUTPUT_OF_openssl_rand_-base64_32
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace

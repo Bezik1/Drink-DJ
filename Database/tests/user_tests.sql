@@ -103,7 +103,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Log in with the email and with the username of the same User.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT u.email FROM "user" u
 					WHERE u.email = 'ania@example.com' OR u.username = 'ania@example.com'
@@ -111,7 +111,7 @@ CALL tests.prc_run_test(
 			'the login with the email finds the User'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT u.email FROM "user" u
 					WHERE u.email = 'ania' OR u.username = 'ania'
@@ -190,7 +190,7 @@ CALL tests.prc_run_test(
 
 		CALL tests.prc_complete_user('dawid@example.com', 99, 99);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT u.profile_image IS NULL AND u.date_of_account_creation IS NOT NULL
 					FROM "user" u
@@ -564,7 +564,7 @@ CALL tests.prc_run_test(
 		DELETE FROM drink_version
 		WHERE drink_version_id = 2;
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				NOT EXISTS (
 					SELECT 1 FROM flavour_preferences fp
 					WHERE fp.drink_version_id = 2
@@ -791,7 +791,7 @@ CALL tests.prc_run_test(
 		DELETE FROM "user"
 		WHERE email = 'ania@example.com';
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				NOT EXISTS (SELECT 1 FROM passkey WHERE user_email = 'ania@example.com')
 				AND NOT EXISTS (SELECT 1 FROM flavour_preferences WHERE user_email = 'ania@example.com')
 				AND NOT EXISTS (SELECT 1 FROM review WHERE user_email = 'ania@example.com')
@@ -800,7 +800,7 @@ CALL tests.prc_run_test(
 			'the data of the User is deleted'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dv.author_email IS NULL FROM drink_version dv
 					WHERE dv.drink_version_id = 1

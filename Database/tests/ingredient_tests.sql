@@ -349,7 +349,7 @@ CALL tests.prc_run_test(
 		DELETE FROM ingredient
 		WHERE name = 'Vodka';
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				NOT EXISTS (
 					SELECT 1 FROM ingredient_pair ip
 					WHERE 'Vodka' IN (ip.first_ingredient_name, ip.second_ingredient_name)
@@ -669,7 +669,7 @@ CALL tests.prc_run_test(
 
 -- Purpose: 	 Acceptance Test of Drink_Version_Details.strength,
 --				 Drink_Version_Details.is_mocktail,
---				 utils.fn_calculate_strength.
+--				 utils.calculate_strength.
 -- Description:  Read the strength of Drink_Versions, after which an alcoholic
 --				 one has strength 0.121 and a mocktail has strength 0. The test
 --				 passes, when the database accepts it and its assertions hold.
@@ -679,7 +679,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the strength of Drink_Versions, after which an alcoholic one has strength 0.121 and a mocktail has strength 0.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dvd.strength = 0.121 AND NOT dvd.is_mocktail
 					FROM drink_version_details dvd
@@ -688,7 +688,7 @@ CALL tests.prc_run_test(
 			'the strength of the Drink_Version is 0.121'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dvd.strength = 0 AND dvd.is_mocktail
 					FROM drink_version_details dvd
@@ -702,7 +702,7 @@ CALL tests.prc_run_test(
 
 -- Purpose: 	 Acceptance Test of Drink_Version_Details.strength,
 --				 Drink_Version_Details.is_mocktail,
---				 utils.fn_calculate_strength.
+--				 utils.calculate_strength.
 -- Description:  Insert a new Drink_Version, that contains only Mint, after
 --				 which its strength is not calculated and it is a mocktail. The
 --				 test passes, when the database accepts it and its assertions
@@ -718,7 +718,7 @@ CALL tests.prc_run_test(
 
 		CALL tests.prc_complete_drink_version(99, 'Mint');
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dvd.strength IS NULL AND dvd.is_mocktail
 					FROM drink_version_details dvd
@@ -732,7 +732,7 @@ CALL tests.prc_run_test(
 
 -- Purpose: 	 Rejection Test of Drink_Version_Details.strength,
 --				 Drink_Version_Details.is_mocktail,
---				 utils.fn_calculate_strength.
+--				 utils.calculate_strength.
 -- Description:  Update the strength of a Drink_Version in
 --				 Drink_Version_Details. The test passes, when the database
 --				 refuses it with an error, that contains cannot update view
@@ -752,7 +752,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Version_Details.sweetness ...
---				 fizziness, utils.fn_calculate_flavour.
+--				 fizziness, utils.calculate_flavour.
 -- Description:  Read the flavour profile of a Drink_Version, after which it is
 --				 2.92, 2.18, 0.37, 0.24, 1.76, 0.59, 0 and 2.18. The test
 --				 passes, when the database accepts it and its assertions hold.
@@ -762,7 +762,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the flavour profile of a Drink_Version, after which it is 2.92, 2.18, 0.37, 0.24, 1.76, 0.59, 0 and 2.18.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dvd.sweetness = 2.92 AND dvd.sourness = 2.18 AND dvd.spiciness = 0.37
 						AND dvd.bitterness = 0.24 AND dvd.fruitiness = 1.76 AND dvd.herbalness = 0.59
@@ -777,7 +777,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Version_Details.sweetness ...
---				 fizziness, utils.fn_calculate_flavour.
+--				 fizziness, utils.calculate_flavour.
 -- Description:  Insert a new Drink_Version, that contains only Mint, after
 --				 which its flavour profile is the flavour profile of Mint. The
 --				 test passes, when the database accepts it and its assertions
@@ -793,7 +793,7 @@ CALL tests.prc_run_test(
 
 		CALL tests.prc_complete_drink_version(99, 'Mint', 6);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT (dvd.sweetness, dvd.sourness, dvd.spiciness, dvd.bitterness, dvd.fruitiness, dvd.herbalness, dvd.smokiness, dvd.fizziness)
 						= (1.00, 0.00, 1.00, 0.00, 0.00, 9.00, 0.00, 0.00)
@@ -807,7 +807,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Rejection Test of Drink_Version_Details.sweetness ...
---				 fizziness, utils.fn_calculate_flavour.
+--				 fizziness, utils.calculate_flavour.
 -- Description:  Update the sweetness of a Drink_Version in
 --				 Drink_Version_Details. The test passes, when the database
 --				 refuses it with an error, that contains cannot update view
@@ -827,7 +827,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Version_Details.compatibility_score,
---				 utils.fn_calculate_compatibility_score.
+--				 utils.calculate_compatibility_score.
 -- Description:  Read the compatibility_score of a Drink_Version, after which
 --				 it is 1.32. The test passes, when the database accepts it and
 --				 its assertions hold.
@@ -837,7 +837,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the compatibility_score of a Drink_Version, after which it is 1.32.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dvd.compatibility_score = 1.32
 					FROM drink_version_details dvd
@@ -850,7 +850,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Version_Details.compatibility_score,
---				 utils.fn_calculate_compatibility_score.
+--				 utils.calculate_compatibility_score.
 -- Description:  Insert a new Drink_Version, whose two Ingredients have no
 --				 compatibility, after which its compatibility_score is 0. The
 --				 test passes, when the database accepts it and its assertions
@@ -869,7 +869,7 @@ CALL tests.prc_run_test(
 		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
 		VALUES (99, 99, 'Mint', 6);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dvd.compatibility_score = 0
 					FROM drink_version_details dvd
@@ -882,7 +882,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Rejection Test of Drink_Version_Details.compatibility_score,
---				 utils.fn_calculate_compatibility_score.
+--				 utils.calculate_compatibility_score.
 -- Description:  Update the compatibility_score of a Drink_Version in
 --				 Drink_Version_Details. The test passes, when the database
 --				 refuses it with an error, that contains cannot update view
@@ -902,7 +902,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Version_Details.score,
---				 utils.fn_calculate_score.
+--				 utils.calculate_score.
 -- Description:  Read the score of every Drink_Version, after which they are
 --				 1105.20, 1113.90, 609.09 and 723.52. The test passes, when the
 --				 database accepts it and its assertions hold.
@@ -912,7 +912,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the score of every Drink_Version, after which they are 1105.20, 1113.90, 609.09 and 723.52.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT array_agg(dvd.score ORDER BY dvd.drink_version_id)
 					FROM drink_version_details dvd
@@ -924,7 +924,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Acceptance Test of Drink_Version_Details.score,
---				 utils.fn_calculate_score.
+--				 utils.calculate_score.
 -- Description:  Update the Flavour_Preferences of a Drink_Version, after which
 --				 its score changes. The test passes, when the database accepts
 --				 it and its assertions hold.
@@ -938,7 +938,7 @@ CALL tests.prc_run_test(
 		SET strength = 0.400, sweetness = 0
 		WHERE drink_version_id = 1;
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT dvd.score <> 1105.20
 					FROM drink_version_details dvd
@@ -951,7 +951,7 @@ CALL tests.prc_run_test(
 
 
 -- Purpose: 	 Rejection Test of Drink_Version_Details.score,
---				 utils.fn_calculate_score.
+--				 utils.calculate_score.
 -- Description:  Update the score of a Drink_Version in Drink_Version_Details.
 --				 The test passes, when the database refuses it with an error,
 --				 that contains cannot update view "drink_version_details".
@@ -969,7 +969,7 @@ CALL tests.prc_run_test(
 );
 
 
--- Purpose: 	 Acceptance Test of utils.fn_calculate_estimated_match.
+-- Purpose: 	 Acceptance Test of utils.calculate_estimated_match.
 -- Description:  View the estimated match of a Drink_Version for a User, after
 --				 which it is 1098.47. The test passes, when the database
 --				 accepts it and its assertions hold.
@@ -979,15 +979,15 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'View the estimated match of a Drink_Version for a User, after which it is 1098.47.',
 	$test$
-		SELECT tests.fn_assert(
-				utils.fn_calculate_estimated_match(1, 'ania@example.com') = 1098.47,
+		SELECT tests.assert(
+				utils.calculate_estimated_match(1, 'ania@example.com') = 1098.47,
 			'the estimated match is 1098.47'
 		);
 	$test$
 );
 
 
--- Purpose: 	 Acceptance Test of utils.fn_calculate_estimated_match.
+-- Purpose: 	 Acceptance Test of utils.calculate_estimated_match.
 -- Description:  Update the Flavour_Preferences of a User, after which the
 --				 estimated match changes. The test passes, when the database
 --				 accepts it and its assertions hold.
@@ -1001,15 +1001,15 @@ CALL tests.prc_run_test(
 		SET strength = 0.000
 		WHERE user_email = 'ania@example.com';
 
-		SELECT tests.fn_assert(
-				utils.fn_calculate_estimated_match(1, 'ania@example.com') <> 1098.47,
+		SELECT tests.assert(
+				utils.calculate_estimated_match(1, 'ania@example.com') <> 1098.47,
 			'the estimated match changes'
 		);
 	$test$
 );
 
 
--- Purpose: 	 Acceptance Test of utils.fn_calculate_estimated_match.
+-- Purpose: 	 Acceptance Test of utils.calculate_estimated_match.
 -- Description:  View the estimated match for a user_email, that is not in the
 --				 database, after which it is empty. The test passes, when the
 --				 database accepts it and its assertions hold.
@@ -1019,15 +1019,15 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'View the estimated match for a user_email, that is not in the database, after which it is empty.',
 	$test$
-		SELECT tests.fn_assert(
-				utils.fn_calculate_estimated_match(1, 'nobody@example.com') IS NULL,
+		SELECT tests.assert(
+				utils.calculate_estimated_match(1, 'nobody@example.com') IS NULL,
 			'the estimated match is empty'
 		);
 	$test$
 );
 
 
--- Purpose: 	 Acceptance Test of utils.fn_suggest_ingredients.
+-- Purpose: 	 Acceptance Test of utils.suggest_ingredients.
 -- Description:  View the suggested Ingredients of a Drink_Version for a User
 --				 with amount 20, after which they are White Rum, Gin, Vodka and
 --				 Tonic Water. The test passes, when the database accepts it and
@@ -1038,17 +1038,17 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'View the suggested Ingredients of a Drink_Version for a User with amount 20, after which they are White Rum, Gin, Vodka and Tonic Water.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT array_agg(s.ingredient_name::text)
-					FROM utils.fn_suggest_ingredients(4, 'celina@example.com', 20) s
+					FROM utils.suggest_ingredients(4, 'celina@example.com', 20) s
 				) = ARRAY['White Rum', 'Gin', 'Vodka', 'Tonic Water'],
 			'the Ingredients are ordered by the score'
 		);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
-					SELECT s.score FROM utils.fn_suggest_ingredients(4, 'celina@example.com', 20) s
+					SELECT s.score FROM utils.suggest_ingredients(4, 'celina@example.com', 20) s
 					LIMIT 1
 				) = 1087.14,
 			'the best score is 1087.14'

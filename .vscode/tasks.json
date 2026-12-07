@@ -1,0 +1,90 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "drink_dj: run current SQL file",
+            "detail": "Runs the open .sql file with psql on the drink_dj database.",
+            "type": "process",
+            "command": "psql",
+            "args": ["-d", "drink_dj", "-v", "ON_ERROR_STOP=1", "-f", "${file}"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+        },
+        {
+            "label": "drink_dj: create database",
+            "detail": "Creates the empty drink_dj database (fails, if it already exists).",
+            "type": "process",
+            "command": "createdb",
+            "args": ["drink_dj"],
+            "problemMatcher": []
+        },
+        {
+            "label": "drink_dj: set up schema",
+            "detail": "Runs utils.sql, table_creation.sql, triggers.sql and tests.sql in order on drink_dj.",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "drink_dj: utils.sql",
+                "drink_dj: table_creation.sql",
+                "drink_dj: triggers.sql",
+                "drink_dj: tests.sql",
+                "drink_dj: refresh routine snippets"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "drink_dj: delete schema",
+            "detail": "Runs table_deletion.sql on drink_dj, which keeps the database itself.",
+            "type": "process",
+            "command": "psql",
+            "args": ["-d", "drink_dj", "-v", "ON_ERROR_STOP=1", "-f", "database/db/table_deletion.sql"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        },
+        {
+            "label": "drink_dj: refresh routine snippets",
+            "detail": "Writes the IntelliSense snippets of the utils and tests routines of drink_dj to .vscode/drink_dj.code-snippets.",
+            "type": "process",
+            "command": "psql",
+            "args": ["-X", "-q", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-d", "drink_dj", "-o", ".vscode/drink_dj.code-snippets", "-f", ".vscode/drink_dj_snippets.sql"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        },
+        {
+            "label": "drink_dj: utils.sql",
+            "type": "process",
+            "command": "psql",
+            "args": ["-d", "drink_dj", "-v", "ON_ERROR_STOP=1", "-f", "database/schemas/utils.sql"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "hide": true
+        },
+        {
+            "label": "drink_dj: table_creation.sql",
+            "type": "process",
+            "command": "psql",
+            "args": ["-d", "drink_dj", "-v", "ON_ERROR_STOP=1", "-f", "database/db/table_creation.sql"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "hide": true
+        },
+        {
+            "label": "drink_dj: triggers.sql",
+            "type": "process",
+            "command": "psql",
+            "args": ["-d", "drink_dj", "-v", "ON_ERROR_STOP=1", "-f", "database/triggers/triggers.sql"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "hide": true
+        },
+        {
+            "label": "drink_dj: tests.sql",
+            "type": "process",
+            "command": "psql",
+            "args": ["-d", "drink_dj", "-v", "ON_ERROR_STOP=1", "-f", "database/schemas/tests.sql"],
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": [],
+            "hide": true
+        }
+    ]
+}

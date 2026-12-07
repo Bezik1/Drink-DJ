@@ -1,17 +1,17 @@
 CREATE SCHEMA tests;
 
 
-CREATE FUNCTION tests.fn_assert (
+CREATE FUNCTION tests.assert (
 	given_condition		boolean,
 	given_message		varchar
 )
-RETURNS void AS $fn_assert$
+RETURNS void AS $assert$
 BEGIN
 	IF given_condition IS NOT TRUE THEN
 		RAISE EXCEPTION 'Assertion failed: %!', given_message;
 	END IF;
 END;
-$fn_assert$ LANGUAGE plpgsql;
+$assert$ LANGUAGE plpgsql;
 
 
 CREATE PROCEDURE tests.prc_complete_user (
@@ -40,24 +40,50 @@ CREATE PROCEDURE tests.prc_complete_drink_version (
 )
 AS $prc_complete_drink_version$
 BEGIN
-	INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
-	VALUES (
-		(SELECT COALESCE(MAX(vi.version_ingredient_id), 0) + 1 FROM version_ingredient vi),
-		given_drink_version_id, given_ingredient_name, given_amount
-	);
+	INSERT INTO version_ingredient (drink_version_id, ingredient_name, amount)
+	VALUES (given_drink_version_id, given_ingredient_name, given_amount);
 
-	INSERT INTO flavour_preferences (flavour_preferences_id, drink_version_id, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness)
-	VALUES (
-		(SELECT COALESCE(MAX(fp.flavour_preferences_id), 0) + 1 FROM flavour_preferences fp),
-		given_drink_version_id, 0.100, 5, 5, 0, 2, 5, 3, 0, 5
-	);
+	INSERT INTO flavour_preferences (drink_version_id, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness)
+	VALUES (given_drink_version_id, 0.100, 5, 5, 0, 2, 5, 3, 0, 5);
 END;
 $prc_complete_drink_version$ LANGUAGE plpgsql;
+
+
+-- Sequences are not rolled back with a test, so the counters are moved both
+-- before and after the test data, to give every test the same generated ids.
+CREATE PROCEDURE tests.prc_move_id_counters ()
+AS $prc_move_id_counters$
+DECLARE
+	id_table	varchar;
+	id_column	varchar;
+BEGIN
+	FOR id_table, id_column IN
+		SELECT * FROM (VALUES
+			('drink', 'drink_id'),
+			('drink_version', 'drink_version_id'),
+			('flavour_preferences', 'flavour_preferences_id'),
+			('ingredient_pair', 'ingredient_pair_id'),
+			('version_ingredient', 'version_ingredient_id'),
+			('review', 'review_id'),
+			('like', 'like_id'),
+			('album', 'album_id'),
+			('album_entry', 'album_entry_id')
+		) AS id_columns
+	LOOP
+		EXECUTE format(
+			'SELECT setval(pg_get_serial_sequence(%L, %L), (SELECT COALESCE(MAX(%I), 0) + 1 FROM %I), false)',
+			quote_ident(id_table), id_column, id_column, id_table
+		);
+	END LOOP;
+END;
+$prc_move_id_counters$ LANGUAGE plpgsql;
 
 
 CREATE PROCEDURE tests.prc_load_test_data ()
 AS $prc_load_test_data$
 BEGIN
+	CALL tests.prc_move_id_counters();
+
 	INSERT INTO "user" (email, username, password, profile_image, date_of_account_creation)
 	VALUES
 		('ania@example.com', 'ania', '$2y$12$BpI25wMMvHm9gpM4sJW38eE3kv7ikNyGMBYkOpsLlyrW6pL7nh3y2', 'https://example.com/ania.png', '2026-10-01 10:00:00'),
@@ -178,6 +204,8 @@ BEGIN
 		(1, 'ania@example.com', 'Mint'),
 		(2, 'ania@example.com', 'White Rum'),
 		(3, 'bartek@example.com', 'Gin');
+
+	CALL tests.prc_move_id_counters();
 END;
 $prc_load_test_data$ LANGUAGE plpgsql;
 

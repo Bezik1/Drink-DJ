@@ -16,7 +16,7 @@ CALL tests.prc_run_test(
 		INSERT INTO album (album_id, user_email, name)
 		VALUES (99, 'ania@example.com', 'Winter Drinks');
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT a.kind = 'custom' FROM album a
 					WHERE a.album_id = 99
@@ -238,7 +238,7 @@ CALL tests.prc_run_test(
 		INSERT INTO album (album_id, user_email, name)
 		VALUES (99, 'ania@example.com', 'Winter Drinks');
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT ad.icon = 'default_album_icon' FROM album_details ad
 					WHERE ad.album_id = 99
@@ -263,7 +263,7 @@ CALL tests.prc_run_test(
 		INSERT INTO album (album_id, user_email, name, icon, photo)
 		VALUES (99, 'ania@example.com', 'Winter Drinks', 'snowflake', 'https://example.com/winter.png');
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT ad.icon = 'snowflake' FROM album_details ad
 					WHERE ad.album_id = 99
@@ -288,7 +288,7 @@ CALL tests.prc_run_test(
 		INSERT INTO album_entry (album_entry_id, album_id, drink_id)
 		VALUES (99, 7, 1);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT ae.date_of_adding IS NOT NULL FROM album_entry ae
 					WHERE ae.album_entry_id = 99
@@ -332,7 +332,7 @@ CALL tests.prc_run_test(
 		DELETE FROM album
 		WHERE album_id = 10;
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				NOT EXISTS (
 					SELECT 1 FROM album_entry ae
 					WHERE ae.album_id = 10
@@ -408,7 +408,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the number_of_drinks of an Album, after which it is 2.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT ad.number_of_drinks = 2 FROM album_details ad
 					WHERE ad.album_id = 10
@@ -435,7 +435,7 @@ CALL tests.prc_run_test(
 
 		CALL tests.prc_complete_drink_version(99);
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				EXISTS (
 					SELECT 1 FROM album_entry ae
 					WHERE ae.album_id = 9 AND ae.drink_id = 1
@@ -514,7 +514,7 @@ CALL tests.prc_run_test(
 		INSERT INTO album (album_id, user_email, name)
 		VALUES (99, 'ania@example.com', 'Winter Drinks');
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT a.public_status = 'private' FROM album a
 					WHERE a.album_id = 99
@@ -591,7 +591,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the public Albums, after which only the public Album is shown, with the username of its owner.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT array_agg(pa.album_id::text || ' ' || pa.username)
 					FROM public_album pa
@@ -617,7 +617,7 @@ CALL tests.prc_run_test(
 		SET public_status = 'public'
 		WHERE album_id = 11;
 
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				EXISTS (
 					SELECT 1 FROM public_album pa
 					WHERE pa.album_id = 11 AND pa.username = 'celina'
@@ -639,7 +639,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the columns of Public_Album, after which none of them is an email.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				NOT EXISTS (
 					SELECT 1 FROM information_schema.columns c
 					WHERE c.table_name = 'public_album' AND c.column_name LIKE '%email%'
@@ -661,7 +661,7 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Read the Drinks of public Albums, after which only the Drinks of the public Album are shown.',
 	$test$
-		SELECT tests.fn_assert(
+		SELECT tests.assert(
 				(
 					SELECT array_agg(pae.drink_id ORDER BY pae.drink_id)
 					FROM public_album_entry pae

@@ -1,11 +1,11 @@
 CREATE SCHEMA utils;
 
 
-CREATE FUNCTION utils.fn_calculate_strength (
+CREATE FUNCTION utils.calculate_strength (
 	given_ingredient_names	varchar[],
 	given_amounts			integer[]
 )
-RETURNS decimal AS $fn_calculate_strength$
+RETURNS decimal AS $calculate_strength$
 BEGIN
 	RETURN (
 		SELECT SUM(i.strength * m.amount) / NULLIF(SUM(m.amount), 0)
@@ -14,15 +14,15 @@ BEGIN
 		WHERE i.liquid_status = 'liquid'
 	);
 END;
-$fn_calculate_strength$ LANGUAGE plpgsql;
+$calculate_strength$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_calculate_flavour (
+CREATE FUNCTION utils.calculate_flavour (
 	given_ingredient_names	varchar[],
 	given_amounts			integer[],
 	given_flavour			varchar
 )
-RETURNS decimal AS $fn_calculate_flavour$
+RETURNS decimal AS $calculate_flavour$
 BEGIN
 	RETURN (
 		SELECT SUM(
@@ -41,13 +41,13 @@ BEGIN
 		JOIN ingredient i ON i.name = m.ingredient_name
 	);
 END;
-$fn_calculate_flavour$ LANGUAGE plpgsql;
+$calculate_flavour$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_calculate_compatibility_score (
+CREATE FUNCTION utils.calculate_compatibility_score (
 	given_ingredient_names	varchar[]
 )
-RETURNS decimal AS $fn_calculate_compatibility_score$
+RETURNS decimal AS $calculate_compatibility_score$
 DECLARE
 	ingredients_count integer := COALESCE(cardinality(given_ingredient_names), 0);
 	compatibility_sum decimal := COALESCE((
@@ -62,19 +62,19 @@ BEGIN
 
 	RETURN compatibility_sum / ingredients_count;
 END;
-$fn_calculate_compatibility_score$ LANGUAGE plpgsql;
+$calculate_compatibility_score$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_calculate_score (
-	given_ingredient_names		varchar[],
-	given_amounts				integer[],
+CREATE FUNCTION utils.calculate_score (
+	given_ingredient_names			varchar[],
+	given_amounts					integer[],
 	given_flavour_preferences_id	integer
 )
-RETURNS decimal AS $fn_calculate_score$
+RETURNS decimal AS $calculate_score$
 DECLARE
 	preferences record;
 	mix_strength decimal := COALESCE(
-		utils.fn_calculate_strength(given_ingredient_names, given_amounts), 0);
+		utils.calculate_strength(given_ingredient_names, given_amounts), 0);
 	flavour_scores_sum decimal := 0;
 	flavour varchar;
 	wanted_level integer;
@@ -100,70 +100,70 @@ BEGIN
 			WHEN 'fizziness'	THEN preferences.fizziness
 		END;
 		flavour_scores_sum := flavour_scores_sum + 100 - power(wanted_level - COALESCE(
-			utils.fn_calculate_flavour(given_ingredient_names, given_amounts, flavour), 0), 2);
+			utils.calculate_flavour(given_ingredient_names, given_amounts, flavour), 0), 2);
 	END LOOP;
 
-	RETURN utils.fn_calculate_compatibility_score(given_ingredient_names)
+	RETURN utils.calculate_compatibility_score(given_ingredient_names)
 		* (100 * (1 - power(preferences.strength - mix_strength, 2)) + flavour_scores_sum);
 END;
-$fn_calculate_score$ LANGUAGE plpgsql;
+$calculate_score$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_get_drink_version_ingredient_names (
+CREATE FUNCTION utils.get_drink_version_ingredient_names (
 	given_drink_version_id	integer
 )
-RETURNS varchar[] AS $fn_get_drink_version_ingredient_names$
+RETURNS varchar[] AS $get_drink_version_ingredient_names$
 BEGIN
 	RETURN (
 		SELECT array_agg(vi.ingredient_name ORDER BY vi.ingredient_name) FROM version_ingredient vi
 		WHERE vi.drink_version_id = given_drink_version_id
 	);
 END;
-$fn_get_drink_version_ingredient_names$ LANGUAGE plpgsql;
+$get_drink_version_ingredient_names$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_get_drink_version_amounts (
+CREATE FUNCTION utils.get_drink_version_amounts (
 	given_drink_version_id	integer
 )
-RETURNS integer[] AS $fn_get_drink_version_amounts$
+RETURNS integer[] AS $get_drink_version_amounts$
 BEGIN
 	RETURN (
 		SELECT array_agg(vi.amount ORDER BY vi.ingredient_name) FROM version_ingredient vi
 		WHERE vi.drink_version_id = given_drink_version_id
 	);
 END;
-$fn_get_drink_version_amounts$ LANGUAGE plpgsql;
+$get_drink_version_amounts$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_get_user_flavour_preferences_id (
+CREATE FUNCTION utils.get_user_flavour_preferences_id (
 	given_user_email	varchar
 )
-RETURNS integer AS $fn_get_user_flavour_preferences_id$
+RETURNS integer AS $get_user_flavour_preferences_id$
 BEGIN
 	RETURN (
 		SELECT fp.flavour_preferences_id FROM flavour_preferences fp
 		WHERE fp.user_email = given_user_email
 	);
 END;
-$fn_get_user_flavour_preferences_id$ LANGUAGE plpgsql;
+$get_user_flavour_preferences_id$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_calculate_estimated_match (
+CREATE FUNCTION utils.calculate_estimated_match (
 	given_drink_version_id	integer,
 	given_user_email		varchar
 )
-RETURNS decimal AS $fn_calculate_estimated_match$
+RETURNS decimal AS $calculate_estimated_match$
 BEGIN
-	RETURN ROUND(utils.fn_calculate_score(
-		utils.fn_get_drink_version_ingredient_names(given_drink_version_id),
-		utils.fn_get_drink_version_amounts(given_drink_version_id),
-		utils.fn_get_user_flavour_preferences_id(given_user_email)
+	RETURN ROUND(utils.calculate_score(
+		utils.get_drink_version_ingredient_names(given_drink_version_id),
+		utils.get_drink_version_amounts(given_drink_version_id),
+		utils.get_user_flavour_preferences_id(given_user_email)
 	), 2);
 END;
-$fn_calculate_estimated_match$ LANGUAGE plpgsql;
+$calculate_estimated_match$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_suggest_ingredients (
+CREATE FUNCTION utils.suggest_ingredients (
 	given_drink_version_id	integer,
 	given_user_email		varchar,
 	given_amount			integer
@@ -171,18 +171,18 @@ CREATE FUNCTION utils.fn_suggest_ingredients (
 RETURNS TABLE (
 	ingredient_name	varchar,
 	score			decimal
-) AS $fn_suggest_ingredients$
+) AS $suggest_ingredients$
 DECLARE
 	version_ingredient_names varchar[] := COALESCE(
-		utils.fn_get_drink_version_ingredient_names(given_drink_version_id), '{}');
+		utils.get_drink_version_ingredient_names(given_drink_version_id), '{}');
 	version_amounts integer[] := COALESCE(
-		utils.fn_get_drink_version_amounts(given_drink_version_id), '{}');
-	preferences_id integer := utils.fn_get_user_flavour_preferences_id(given_user_email);
+		utils.get_drink_version_amounts(given_drink_version_id), '{}');
+	preferences_id integer := utils.get_user_flavour_preferences_id(given_user_email);
 BEGIN
 	RETURN QUERY
 	SELECT
 		i.name,
-		ROUND(utils.fn_calculate_score(
+		ROUND(utils.calculate_score(
 			version_ingredient_names || i.name,
 			version_amounts || given_amount,
 			preferences_id
@@ -191,27 +191,27 @@ BEGIN
 	WHERE NOT i.name = ANY (version_ingredient_names)
 	ORDER BY 2 DESC, 1;
 END;
-$fn_suggest_ingredients$ LANGUAGE plpgsql;
+$suggest_ingredients$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_count_drink_versions (
+CREATE FUNCTION utils.count_drink_versions (
 	given_drink_id	integer
 )
-RETURNS integer AS $fn_count_drink_versions$
+RETURNS integer AS $count_drink_versions$
 BEGIN
 	RETURN (
 		SELECT COUNT(*) FROM drink_version dv
 		WHERE dv.drink_id = given_drink_id
 	);
 END;
-$fn_count_drink_versions$ LANGUAGE plpgsql;
+$count_drink_versions$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_get_highest_version_number (
-	given_drink_id			integer,
-	skipped_drink_version_id	integer		DEFAULT NULL
+CREATE FUNCTION utils.get_highest_version_number (
+	given_drink_id				integer,
+	skipped_drink_version_id	integer	DEFAULT NULL
 )
-RETURNS integer AS $fn_get_highest_version_number$
+RETURNS integer AS $get_highest_version_number$
 BEGIN
 	RETURN COALESCE((
 		SELECT MAX(dv.version_number) FROM drink_version dv
@@ -219,15 +219,15 @@ BEGIN
 		AND dv.drink_version_id IS DISTINCT FROM skipped_drink_version_id
 	), 0);
 END;
-$fn_get_highest_version_number$ LANGUAGE plpgsql;
+$get_highest_version_number$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_get_latest_branch_drink_version_id (
-	given_drink_id			integer,
-	given_branch			varchar,
-	skipped_drink_version_id	integer		DEFAULT NULL
+CREATE FUNCTION utils.get_latest_branch_drink_version_id (
+	given_drink_id				integer,
+	given_branch				varchar,
+	skipped_drink_version_id	integer	DEFAULT NULL
 )
-RETURNS integer AS $fn_get_latest_branch_drink_version_id$
+RETURNS integer AS $get_latest_branch_drink_version_id$
 BEGIN
 	RETURN (
 		SELECT dv.drink_version_id FROM drink_version dv
@@ -238,27 +238,27 @@ BEGIN
 		LIMIT 1
 	);
 END;
-$fn_get_latest_branch_drink_version_id$ LANGUAGE plpgsql;
+$get_latest_branch_drink_version_id$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_count_drink_version_ingredients (
+CREATE FUNCTION utils.count_drink_version_ingredients (
 	given_drink_version_id	integer
 )
-RETURNS integer AS $fn_count_drink_version_ingredients$
+RETURNS integer AS $count_drink_version_ingredients$
 BEGIN
 	RETURN (
 		SELECT COUNT(*) FROM version_ingredient vi
 		WHERE vi.drink_version_id = given_drink_version_id
 	);
 END;
-$fn_count_drink_version_ingredients$ LANGUAGE plpgsql;
+$count_drink_version_ingredients$ LANGUAGE plpgsql;
 
 
 
-CREATE FUNCTION utils.fn_get_latest_drink_version_id (
+CREATE FUNCTION utils.get_latest_drink_version_id (
 	given_drink_id	integer
 )
-RETURNS integer AS $fn_get_latest_drink_version_id$
+RETURNS integer AS $get_latest_drink_version_id$
 BEGIN
 	RETURN (
 		SELECT dv.drink_version_id FROM drink_version dv
@@ -267,13 +267,13 @@ BEGIN
 		LIMIT 1
 	);
 END;
-$fn_get_latest_drink_version_id$ LANGUAGE plpgsql STABLE;
+$get_latest_drink_version_id$ LANGUAGE plpgsql STABLE;
 
 
-CREATE FUNCTION utils.fn_get_drink_version_base_spirit (
+CREATE FUNCTION utils.get_drink_version_base_spirit (
 	given_drink_version_id	integer
 )
-RETURNS varchar AS $fn_get_drink_version_base_spirit$
+RETURNS varchar AS $get_drink_version_base_spirit$
 BEGIN
 	RETURN (
 		SELECT i.name
@@ -286,22 +286,22 @@ BEGIN
 		LIMIT 1
 	);
 END;
-$fn_get_drink_version_base_spirit$ LANGUAGE plpgsql STABLE;
+$get_drink_version_base_spirit$ LANGUAGE plpgsql STABLE;
 
 
-CREATE FUNCTION utils.fn_get_drink_base_spirit (
+CREATE FUNCTION utils.get_drink_base_spirit (
 	given_drink_id	integer
 )
-RETURNS varchar AS $fn_get_drink_base_spirit$
+RETURNS varchar AS $get_drink_base_spirit$
 BEGIN
-	RETURN utils.fn_get_drink_version_base_spirit(
-		utils.fn_get_latest_drink_version_id(given_drink_id)
+	RETURN utils.get_drink_version_base_spirit(
+		utils.get_latest_drink_version_id(given_drink_id)
 	);
 END;
-$fn_get_drink_base_spirit$ LANGUAGE plpgsql STABLE;
+$get_drink_base_spirit$ LANGUAGE plpgsql STABLE;
 
 
-CREATE FUNCTION utils.fn_search_drinks (
+CREATE FUNCTION utils.search_drinks (
 	given_text					varchar		DEFAULT NULL,
 	given_base_spirits			varchar[]	DEFAULT NULL,
 	given_is_mocktail			boolean		DEFAULT NULL,
@@ -315,7 +315,7 @@ RETURNS TABLE (
 	base_spirit		varchar,
 	popularity		bigint,
 	average_rating	decimal
-) AS $fn_search_drinks$
+) AS $search_drinks$
 BEGIN
 	IF given_sort NOT IN ('popularity', 'average_rating') THEN
 		RAISE EXCEPTION 'Drinks can be sorted only by popularity or average_rating, not by %!',
@@ -327,7 +327,7 @@ BEGIN
 		SELECT
 			lv.drink_id,
 			lv.drink_version_id,
-			utils.fn_get_drink_version_base_spirit(lv.drink_version_id)	AS base_spirit
+			utils.get_drink_version_base_spirit(lv.drink_version_id)	AS base_spirit
 		FROM (
 			SELECT DISTINCT ON (dv.drink_id) dv.drink_id, dv.drink_version_id
 			FROM drink_version dv
@@ -387,16 +387,16 @@ BEGIN
 		d.name,
 		d.drink_id;
 END;
-$fn_search_drinks$ LANGUAGE plpgsql;
+$search_drinks$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_match_drinks (
+CREATE FUNCTION utils.match_drinks (
 	given_ingredient_names	varchar[]
 )
 RETURNS TABLE (
 	drink_id	integer,
 	name		varchar
-) AS $fn_match_drinks$
+) AS $match_drinks$
 BEGIN
 	RETURN QUERY
 	WITH latest AS (
@@ -416,39 +416,39 @@ BEGIN
 	)
 	ORDER BY d.name, d.drink_id;
 END;
-$fn_match_drinks$ LANGUAGE plpgsql;
+$match_drinks$ LANGUAGE plpgsql;
 
-CREATE FUNCTION utils.fn_get_album_owner_email (
+CREATE FUNCTION utils.get_album_owner_email (
 	given_album_id	integer
 )
-RETURNS varchar AS $fn_get_album_owner_email$
+RETURNS varchar AS $get_album_owner_email$
 BEGIN
 	RETURN (
 		SELECT a.user_email FROM album a
 		WHERE a.album_id = given_album_id
 	);
 END;
-$fn_get_album_owner_email$ LANGUAGE plpgsql;
+$get_album_owner_email$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_get_album_kind (
+CREATE FUNCTION utils.get_album_kind (
 	given_album_id	integer
 )
-RETURNS varchar AS $fn_get_album_kind$
+RETURNS varchar AS $get_album_kind$
 BEGIN
 	RETURN (
 		SELECT a.kind::varchar FROM album a
 		WHERE a.album_id = given_album_id
 	);
 END;
-$fn_get_album_kind$ LANGUAGE plpgsql;
+$get_album_kind$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_check_if_user_authors_drink (
+CREATE FUNCTION utils.check_if_user_authors_drink (
 	given_user_email	varchar,
 	given_drink_id		integer
 )
-RETURNS boolean AS $fn_check_if_user_authors_drink$
+RETURNS boolean AS $check_if_user_authors_drink$
 BEGIN
 	RETURN EXISTS (
 		SELECT 1 FROM drink_version dv
@@ -456,13 +456,13 @@ BEGIN
 		AND dv.author_email = given_user_email
 	);
 END;
-$fn_check_if_user_authors_drink$ LANGUAGE plpgsql;
+$check_if_user_authors_drink$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.fn_count_user_system_albums (
+CREATE FUNCTION utils.count_user_system_albums (
 	given_user_email	varchar
 )
-RETURNS integer AS $fn_count_user_system_albums$
+RETURNS integer AS $count_user_system_albums$
 BEGIN
 	RETURN (
 		SELECT COUNT(DISTINCT a.kind) FROM album a
@@ -470,4 +470,4 @@ BEGIN
 		AND a.kind <> 'custom'
 	);
 END;
-$fn_count_user_system_albums$ LANGUAGE plpgsql;
+$count_user_system_albums$ LANGUAGE plpgsql;
