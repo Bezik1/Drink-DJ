@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/drink_dj
+    username: mateuszadamowicz
+    password:
+
+app:
+  jwt:
+    secret: CQ2X5q1oCx11Ux59KtKfv9UwqYQLmGYGtcGSmBEfzgg=
+
+logging:
+  level:
+    org.hibernate.SQL: debug
+    org.hibernate.orm.jdbc.bind: trace

@@ -8,7 +8,10 @@ Project runs on devices with IOS 27 systems (Preferably IPhone 18 Pro).
 Specification for this project is located inside `./spec` folder.
 
 ## Database
-PostgreSQL scripts of the database are located inside `./Database` folder. See `Database/README.md`.
+PostgreSQL scripts of the database are located inside `./database` folder. See `database/README.md`.
+
+## Backend
+Spring Boot API of the project is located inside `./backend` folder. See `backend/README.md`.
 
 ## Views
 

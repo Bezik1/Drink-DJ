@@ -12,3 +12,71 @@
 2026.12.02 21:09:06 INFO  no build target found for /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java. Using fallback presentation compiler.
 Dec 03, 2026 12:17:52 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
 INFO: Unsupported notification method: $/setTrace
+2026.12.03 18:54:09 INFO  Started: Metals version 1.6.9 in folders '/Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository' for client Visual Studio Code 1.149.0.
+2026.12.03 18:54:09 INFO  Memory monitor started
+2026.12.03 18:54:09 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.12.03 18:54:09 INFO  no build target found for /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java. Using fallback presentation compiler.
+2026.12.03 18:54:31 INFO  no build target found for /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java. Using fallback presentation compiler.
+2026.12.03 18:54:31 WARN  no build target for: /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java
+2026.12.03 18:57:07 INFO  no build target found for /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java. Using fallback presentation compiler.
+Dec 04, 2026 3:30:13 PM org.eclipse.lsp4j.jsonrpc.services.GenericEndpoint notify
+INFO: Unsupported notification method: $/setTrace
+2026.12.04 17:48:01 INFO  Shutting down server
+2026.12.04 17:48:01 INFO  Memory monitor stopped
+2026.12.04 17:48:01 INFO  shutting down Metals
+2026.12.04 17:48:02 ERROR Unexpected error initializing server: 
+org.eclipse.lsp4j.jsonrpc.ResponseErrorException: Request window/showMessageRequest failed with message: Canceled
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.handleResponse(RemoteEndpoint.java:214)
+	at org.eclipse.lsp4j.jsonrpc.RemoteEndpoint.consume(RemoteEndpoint.java:198)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.handleMessage(StreamMessageProducer.java:189)
+	at org.eclipse.lsp4j.jsonrpc.json.StreamMessageProducer.listen(StreamMessageProducer.java:97)
+	at org.eclipse.lsp4j.jsonrpc.json.ConcurrentMessageProcessor.run(ConcurrentMessageProcessor.java:97)
+	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:545)
+	at java.util.concurrent.FutureTask.run(FutureTask.java:328)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614)
+	at java.lang.Thread.run(Thread.java:1474)
+
+2026.12.05 23:12:11 INFO  Started: Metals version 1.6.9 in folders '/Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository' for client Visual Studio Code 1.149.0.
+2026.12.05 23:12:11 INFO  Memory monitor started
+2026.12.05 23:12:11 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.12.05 23:12:12 INFO  no build target found for /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java. Using fallback presentation compiler.
+Dec 05, 2026 11:12:13 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 5
+2026.12.05 23:12:18 INFO  running '/Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/Backend/gradlew --stacktrace --console=plain --init-script /var/folders/fr/8d1rpd3n2cg2gv5gx62_cs2h0000gn/T/metals18236347192944709946/init-script.gradle bloopInstall'
+2026.12.05 23:12:19 INFO  Starting a Gradle Daemon, 1 incompatible and 1 stopped Daemons could not be reused, use --status for details
+2026.12.05 23:12:25 INFO  > Task :configureBloopInstall
+2026.12.05 23:12:25 INFO  > Task :bloopInstall
+2026.12.05 23:12:25 INFO  
+2026.12.05 23:12:25 INFO  [Incubating] Problems report is available at: file:///Users/mateuszadamowicz/Library/Mobile%20Documents/com~apple~CloudDocs/College/Semester%205/Mobile%20Applications%20for%20IOS/Labs/repository/Backend/build/reports/problems/problems-report.html
+2026.12.05 23:12:25 INFO  
+2026.12.05 23:12:25 INFO  Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+2026.12.05 23:12:25 INFO  
+2026.12.05 23:12:25 INFO  You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+2026.12.05 23:12:25 INFO  
+2026.12.05 23:12:25 INFO  For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+2026.12.05 23:12:25 INFO  
+2026.12.05 23:12:25 INFO  BUILD SUCCESSFUL in 6s
+2026.12.05 23:12:25 INFO  2 actionable tasks: 2 executed
+2026.12.05 23:12:25 INFO  Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+2026.12.05 23:12:25 INFO  time: ran 'gradle bloopInstall' in 6.82s
+2026.12.05 23:12:25 INFO  Attempting to connect to the build server...
+2026.12.05 23:12:25 INFO  No running Bloop server found, starting one.
+2026.12.05 23:12:41 INFO  Starting compilation server
+2026.12.05 23:12:41 INFO  Tracing is disabled for protocol BSP. To enable tracing of incoming and outgoing JSON messages, create an empty file at /Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/.metals/bsp.trace.json or /Users/mateuszadamowicz/Library/Caches/org.scalameta.metals/bsp.trace.json
+2026.12.05 23:12:42 INFO  time: Connected to build server in 16s
+2026.12.05 23:12:41 INFO  Connected to Build server: Bloop v2.1.2
+2026.12.05 23:12:44 WARN  Using H2 2.5.250 which is newer than the version Flyway has been verified with. The latest verified version of H2 is 2.3.232.
+2026.12.05 23:12:51 INFO  time: indexed workspace in 8.69s
+2026.12.05 23:12:51 INFO  compiling demo (1 java source)
+2026.12.05 23:12:51 WARN  Invalid text document uri received from build server: file:///Users/mateuszadamowicz/Library/Caches/ScalaCli/bloop/warning:%5Boptions%5D%20location%20of%20system%20modules%20is%20not%20set%20in%20conjunction%20with%20-source%2021%0A%20%20not%20setting%20the%20location%20of%20system%20modules%20may%20lead%20to%20class%20files%20that%20cannot%20run%20on%20JDK%2021%0A%20%20%20%20--release%2021%20is%20recommended%20instead%20of%20-source%2021%20-target%2021%20because%20it%20sets%20the%20location%20of%20system%20modules%20automatically%0A/Users/mateuszadamowicz/Library/Mobile%20Documents/com~apple~CloudDocs/College/Semester%205/Mobile%20Applications%20for%20IOS/Labs/repository/Backend/src/main/java/com/example/demo/DemoApplication.java
+2026.12.05 23:12:51 WARN  javac exited with exit code 1
+2026.12.05 23:12:51 INFO  time: compiled demo in 0.51s
+Dec 05, 2026 11:13:04 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 14
+Dec 05, 2026 11:14:55 PM org.eclipse.lsp4j.jsonrpc.RemoteEndpoint handleCancellation
+WARNING: Unmatched cancel notification for request id 45
+2026.12.05 23:15:55 INFO  Shutting down server
+2026.12.05 23:15:55 INFO  Memory monitor stopped
+2026.12.05 23:15:55 INFO  shutting down Metals
+2026.12.05 23:15:55 INFO  Shut down connection with build server.
