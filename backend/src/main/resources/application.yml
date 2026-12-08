@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: drink-dj
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    lifetime: 7d
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

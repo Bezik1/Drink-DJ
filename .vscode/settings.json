@@ -7,5 +7,37 @@
     },
     "mssql.intelliSense.enableIntelliSense": false,
     "mssql.intelliSense.enableErrorChecking": false,
-    "pgsql.intelliSense.enableIntelliSense": true
+    "pgsql.intelliSense.enableIntelliSense": true,
+    "[sql]": {
+        "editor.quickSuggestions": {
+            "other": "on",
+            "comments": "off",
+            "strings": "on"
+        },
+        "editor.suggest.showSnippets": true
+    },
+    "pgsql.connections": [
+        {
+            "id": "3A00EF15-5FBA-4229-B5F2-050D37560B3E",
+            "groupId": "A27228C5-4A2B-460C-A6D8-EECFCE8168CC",
+            "profileName": "drink_dj",
+            "server": "localhost",
+            "database": "drink_dj",
+            "user": "mateuszadamowicz",
+            "authenticationType": "None",
+            "password": "",
+            "emptyPasswordInput": true,
+            "connectTimeout": 15,
+            "applicationName": "vscode-pgsql",
+            "clientEncoding": "utf8",
+            "sslmode": "prefer",
+            "sslRootCertMode": "none",
+            "expiresOn": 0,
+            "sshPassword": "",
+            "profileOrigin": "parameters"
+        }
+    ],
+    "java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable",
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.format.settings.url": "eclipse-formatter.xml"
 }
