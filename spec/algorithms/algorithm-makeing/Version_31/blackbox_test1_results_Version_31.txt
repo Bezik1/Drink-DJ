@@ -1,11 +1,11 @@
-Run Timestamp:    2026-12-07 13:05:24
+Run Timestamp:    2026-12-08 13:42:40
 Mode:             Pure Black-Box (external CSVs + public recommender output only)
-Target Subfolder: D:\THINGS\Documents\Szkoą\Sem5\IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_30
+Target Subfolder: C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_31
 Optimiser File:   optimiser.py
 Ingredients CSV:  ingredients.csv
 Compat Matrix:    compatibility_matrix.csv
-Drinks Corpus:    D:\THINGS\Documents\Szkoą\Sem5\IOS\Drink-DJ\spec\algorithms\algorithm-makeing\drinks.csv
-Output TXT File:  D:\THINGS\Documents\Szkoą\Sem5\IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_30\blackbox_test1_results.txt
+Drinks Corpus:    C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\drinks.csv
+Output TXT File:  C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_31\blackbox_test1_results_Version_31.txt
 
 ========================================================================================
   TEST 1: INGREDIENT & COMPATIBILITY MATRIX SANITY AUDIT
@@ -136,22 +136,22 @@ Hardest Holdouts (worst average rank):
   - Long Island Iced Tea missing Gin                  | avg rank    3.3 | PairMean=0.687 PairMin=0.620 | gap=  3.50 | beat by Gin
 
 ========================================================================================
-  TEST 2: LEAVE-ONE-OUT RECOVERY — WIDE CORPUS SAMPLE FROM drinks.csv (80 DRINKS)
+  TEST 2: LEAVE-ONE-OUT RECOVERY — WIDE CORPUS SAMPLE FROM drinks.csv (15 DRINKS)
 ========================================================================================
-Evaluated 346 holdout cases across 80 drinks (318 total ingredients in DB):
-  Hit@1:  52.9% | Hit@3:  73.4% | Hit@5:  78.9% | Hit@10:  87.3% | Hit@20:  90.8%
-  MRR: 0.6471 | Median Rank: 1.0 | Mean Rank: 7.8 | Positive Delta Rate: 87.9%
-  Quantity Accuracy (on true ingredient): Median Abs Error = 5.0 ml (Median Rel Error = 24.2%)
+Evaluated 59 holdout cases across 15 drinks (318 total ingredients in DB):
+  Hit@1:  67.8% | Hit@3:  84.7% | Hit@5:  91.5% | Hit@10:  93.2% | Hit@20:  93.2%
+  MRR: 0.7733 | Median Rank: 1.0 | Mean Rank: 3.7 | Positive Delta Rate: 93.2%
+  Quantity Accuracy (on true ingredient): Median Abs Error = 6.0 ml (Median Rel Error = 24.2%)
 
 Hardest Holdouts (worst average rank):
-  - Presbyterian's Revenge missing Club Soda            | avg rank  254.0 | PairMean=0.663 PairMin=0.565 | gap= 19.12 | beat by Lemon Peel
-  - Dick-in-the-Dirt     missing Cranberry Juice      | avg rank  157.0 | PairMean=0.744 PairMin=0.637 | gap=  4.67 | beat by Amaretto
-  - Dick-in-the-Dirt     missing Pineapple Juice      | avg rank  139.0 | PairMean=0.733 PairMin=0.611 | gap=  4.58 | beat by Amaretto
-  - Flaming Lemon Drop   missing Galliano             | avg rank  132.0 | PairMean=0.569 PairMin=0.532 | gap= 50.47 | beat by Cachaca
-  - Allen Cocktail       missing Lemon Juice          | avg rank  120.0 | PairMean=0.699 PairMin=0.669 | gap= 18.76 | beat by Dry Vermouth
-  - Velvet Presley       missing Chocolate Milk       | avg rank   84.0 | PairMean=0.533 PairMin=0.533 | gap= 23.27 | beat by Water
-  - Jojo and Alex Special missing Apple Juice          | avg rank   76.0 | PairMean=0.579 PairMin=0.546 | gap=  2.27 | beat by Southern Comfort
-  - London Iced Tea      missing Amaretto             | avg rank   73.0 | PairMean=0.589 PairMin=0.525 | gap=  5.81 | beat by Vodka
+  - Transmission Overhaul missing Mountain Dew         | avg rank   61.0 | PairMean=0.574 PairMin=0.390 | gap=  9.75 | beat by Pineapple Juice
+  - Anyie on the Beach   missing Peach Schnapps       | avg rank   25.0 | PairMean=0.739 PairMin=0.692 | gap= 34.72 | beat by Southern Comfort
+  - Anyie on the Beach   missing Triple Sec           | avg rank   23.0 | PairMean=0.708 PairMin=0.573 | gap= 41.15 | beat by Southern Comfort
+  - Soft Serbian         missing Pernod               | avg rank   21.0 | PairMean=0.578 PairMin=0.546 | gap= 28.78 | beat by Gin
+  - Bitter Union         missing Campari              | avg rank    8.0 | PairMean=0.649 PairMin=0.608 | gap=  1.96 | beat by Maraschino Cherry
+  - Bitter Union         missing Maraschino Liqueur   | avg rank    5.0 | PairMean=0.653 PairMin=0.546 | gap=  3.02 | beat by Triple Sec
+  - Martini Royale       missing Creme De Cassis      | avg rank    5.0 | PairMean=0.573 PairMin=0.568 | gap=  4.47 | beat by Raspberry Liqueur
+  - Polo Cocktail        missing Orange Juice         | avg rank    5.0 | PairMean=0.681 PairMin=0.664 | gap=  5.47 | beat by Blood Orange Juice
 
 ========================================================================================
   TEST 3: SINGLE-INGREDIENT SEED COMPLETION (STARTING FROM BASE SPIRIT)
@@ -198,50 +198,27 @@ fizziness                     0           9           0.80            7.50     +
 ABV (resulting %)          5.0%       35.0%           8.4%           31.7%    +23.2%  OK
 
 ========================================================================================
-  TEST 5 & 6 (SPARSE REALISTIC): QUANTITY, HUB BIAS & COMPATIBILITY (40 QUERIES)
+  TEST 5 & 6 (SPARSE REALISTIC): QUANTITY, HUB BIAS & COMPATIBILITY (10 QUERIES)
 ========================================================================================
 Quantity Realism across Top-10 recommendations:
-  opt_ml / median_ml: p10=1.03x | median=1.50x | p90=2.30x
-  Floor-hugging (opt <= q_min): 4/400 (1.0%) | Ceiling-slamming (opt >= q_max): 0/400 (0.0%)
+  opt_ml / median_ml: p10=1.00x | median=1.50x | p90=2.25x
+  Floor-hugging (opt <= q_min): 2/100 (2.0%) | Ceiling-slamming (opt >= q_max): 0/100 (0.0%)
 
 Compatibility Integrity (evaluated directly from compatibility_matrix.csv):
-  Candidate Pair-Mean < 0.45: 0/400 (0.0%) | Worst-Pair < 0.30: 0/400 (0.0%)
-  Whole-Drink Compat < 0.45: 0/400 (0.0%) | Severe (< 0.30): 0/400 (0.0%)
+  Candidate Pair-Mean < 0.45: 0/100 (0.0%) | Worst-Pair < 0.30: 0/100 (0.0%)
+  Whole-Drink Compat < 0.45: 0/100 (0.0%) | Severe (< 0.30): 0/100 (0.0%)
 
-Most Frequently Recommended Ingredients in Top-5 (out of 40 queries):
-  - Espresso                       6 / 40 ( 15.0%)
-  - Coffee                         5 / 40 ( 12.5%)
-  - Club Soda                      5 / 40 ( 12.5%)
-  - Champagne                      4 / 40 ( 10.0%)
-  - Tea                            4 / 40 ( 10.0%)
-  - Tequila                        4 / 40 ( 10.0%)
-  - Ouzo                           4 / 40 ( 10.0%)
-  - Zucca                          3 / 40 (  7.5%)
-  - Coffee Liqueur                 3 / 40 (  7.5%)
-  - Kirschwasser                   3 / 40 (  7.5%)
-
-========================================================================================
-  TEST 5 & 6 (UNIFORM DENSE STRESS): QUANTITY, HUB BIAS & COMPATIBILITY (40 QUERIES)
-========================================================================================
-Quantity Realism across Top-10 recommendations:
-  opt_ml / median_ml: p10=1.07x | median=1.50x | p90=2.08x
-  Floor-hugging (opt <= q_min): 6/400 (1.5%) | Ceiling-slamming (opt >= q_max): 0/400 (0.0%)
-
-Compatibility Integrity (evaluated directly from compatibility_matrix.csv):
-  Candidate Pair-Mean < 0.45: 0/400 (0.0%) | Worst-Pair < 0.30: 0/400 (0.0%)
-  Whole-Drink Compat < 0.45: 0/400 (0.0%) | Severe (< 0.30): 0/400 (0.0%)
-
-Most Frequently Recommended Ingredients in Top-5 (out of 40 queries):
-  - Zucca                         14 / 40 ( 35.0%)
-  - Whiskey Barrel Aged Bitters   10 / 40 ( 25.0%)
-  - Angostura Bitters              9 / 40 ( 22.5%)
-  - Lime Juice                     8 / 40 ( 20.0%)
-  - Fernet Branca                  7 / 40 ( 17.5%)
-  - Jagermeister                   6 / 40 ( 15.0%)
-  - Ginger Beer                    5 / 40 ( 12.5%)
-  - Cola                           5 / 40 ( 12.5%)
-  - Boker's Bitters                5 / 40 ( 12.5%)
-  - Champagne                      5 / 40 ( 12.5%)
+Most Frequently Recommended Ingredients in Top-5 (out of 10 queries):
+  - Fee Brothers Black Walnut Bitters   2 / 10 ( 20.0%)
+  - Chocolate Bitters              2 / 10 ( 20.0%)
+  - Lime Juice                     2 / 10 ( 20.0%)
+  - Lemon Juice                    2 / 10 ( 20.0%)
+  - Zucca                          2 / 10 ( 20.0%)
+  - Sambuca                        2 / 10 ( 20.0%)
+  - Creme De Menthe                2 / 10 ( 20.0%)
+  - Peppermint Schnapps            2 / 10 ( 20.0%)
+  - Salers Gentiane                1 / 10 ( 10.0%)
+  - Lemon Bitters                  1 / 10 ( 10.0%)
 
 ========================================================================================
   TEST 7: SCORE CONSISTENCY AUDIT (evaluate_drink vs find_best_additions)
@@ -249,4 +226,4 @@ Most Frequently Recommended Ingredients in Top-5 (out of 40 queries):
 Checked 100 recommendations (top-5 + bottom-5) across 10 popular drinks.
 Max |evaluate_drink(base + rec) - find_best_additions.score|: 0.00000000  [OK] Exact match!
 
-Completed blackbox_test1 in 241.17s -> saved to D:\THINGS\Documents\Szkoą\Sem5\IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_30\blackbox_test1_results.txt
+Completed blackbox_test1 in 276.13s -> saved to C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_31\blackbox_test1_results_Version_31.txt

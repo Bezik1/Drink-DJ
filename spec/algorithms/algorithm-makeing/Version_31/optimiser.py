@@ -52,7 +52,7 @@ COMPATIBILITY_FILE = "compatibility_matrix.csv"
 #   flavor dimensions:  integers in {0, 1, ..., 10}
 PREFERENCE = {
     "alcoholic_strength": 0.15,
-    "sweetness": 5,
+    "sweetness": 3,
     "sourness": 7,
     "spiciness": 1,
     "bitterness": 2,

@@ -1,11 +1,11 @@
-Run Timestamp:    2026-12-07 12:59:14
+Run Timestamp:    2026-12-08 13:47:39
 Mode:             Pure Black-Box (external CSVs + public recommender output only)
-Target Subfolder: D:\THINGS\Documents\Szkoą\Sem5\IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_30
+Target Subfolder: C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_31
 Optimiser File:   optimiser.py (optional APIs: evaluate_drink=True, lookahead=True)
 Ingredients CSV:  ingredients.csv
 Compat Matrix:    compatibility_matrix.csv
-Drinks Corpus:    D:\THINGS\Documents\Szkoą\Sem5\IOS\Drink-DJ\spec\algorithms\algorithm-makeing\drinks.csv
-Output TXT File:  D:\THINGS\Documents\Szkoą\Sem5\IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_30\blackbox_test2_results.txt
+Drinks Corpus:    C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\drinks.csv
+Output TXT File:  C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_31\blackbox_test2_results_Version_31.txt
 
 ============================================================================================
   TEST 1: INGREDIENT & COMPATIBILITY MATRIX SANITY AUDIT
@@ -132,20 +132,20 @@ Hardest Holdouts:
   - Old Fashioned        missing Simple Syrup         | avg rank    5.3 | PairMean=0.732 PairMin=0.689 | gap=  7.42 | beat by Sweet Vermouth
 
 ============================================================================================
-  TEST 2: LEAVE-ONE-OUT RECOVERY — WIDE CORPUS SAMPLE FROM drinks.csv (80 DRINKS)
+  TEST 2: LEAVE-ONE-OUT RECOVERY — WIDE CORPUS SAMPLE FROM drinks.csv (35 DRINKS)
 ============================================================================================
-Evaluated 346 holdout cases across 80 drinks (318 ingredients in DB):
-  Hit@1:  52.9% | Hit@3:  73.4% | Hit@5:  78.9% | Hit@10:  87.3% | Hit@20:  90.8%
-  MRR: 0.6471 | Median Rank: 1.0 | Mean Rank: 7.8 | Positive Delta Rate: 87.9%
-  Quantity Accuracy (on true ingredient): Median Abs Error = 5.0 ml (Median Rel Error = 24.2%)
+Evaluated 143 holdout cases across 35 drinks (318 ingredients in DB):
+  Hit@1:  52.4% | Hit@3:  77.6% | Hit@5:  83.9% | Hit@10:  88.8% | Hit@20:  93.0%
+  MRR: 0.6677 | Median Rank: 1.0 | Mean Rank: 7.4 | Positive Delta Rate: 88.8%
+  Quantity Accuracy (on true ingredient): Median Abs Error = 6.0 ml (Median Rel Error = 26.7%)
 
 Hardest Holdouts:
-  - Presbyterian's Revenge missing Club Soda            | avg rank  254.0 | PairMean=0.663 PairMin=0.565 | gap= 19.12 | beat by Lemon Peel
-  - Dick-in-the-Dirt     missing Cranberry Juice      | avg rank  157.0 | PairMean=0.744 PairMin=0.637 | gap=  4.67 | beat by Amaretto
-  - Dick-in-the-Dirt     missing Pineapple Juice      | avg rank  139.0 | PairMean=0.733 PairMin=0.611 | gap=  4.58 | beat by Amaretto
-  - Flaming Lemon Drop   missing Galliano             | avg rank  132.0 | PairMean=0.569 PairMin=0.532 | gap= 50.47 | beat by Cachaca
-  - Allen Cocktail       missing Lemon Juice          | avg rank  120.0 | PairMean=0.699 PairMin=0.669 | gap= 18.76 | beat by Dry Vermouth
-  - Velvet Presley       missing Chocolate Milk       | avg rank   84.0 | PairMean=0.533 PairMin=0.533 | gap= 23.27 | beat by Water
+  - Cabo Bomb            missing Red Bull             | avg rank  297.0 | PairMean=0.390 PairMin=0.390 | gap=241.60 | beat by Cola
+  - Murciélago           missing Lime Juice           | avg rank  114.0 | PairMean=0.609 PairMin=0.564 | gap=  7.15 | beat by Lemon Peel
+  - Cabo Bomb            missing Tequila              | avg rank   73.0 | PairMean=0.390 PairMin=0.390 | gap=243.67 | beat by Whiskey
+  - Antoine's Demise     missing Allspice Dram        | avg rank   69.0 | PairMean=0.587 PairMin=0.540 | gap=  0.00 | beat by Aperol
+  - The "Liquerice" Dream missing Irish Cream          | avg rank   44.0 | PairMean=0.587 PairMin=0.550 | gap= 32.43 | beat by Coffee Brandy
+  - Antoine's Demise     missing Peychaud's Bitters   | avg rank   34.0 | PairMean=0.590 PairMin=0.540 | gap= 87.68 | beat by Fernet Branca
 
 ============================================================================================
   TEST 3: SINGLE-INGREDIENT SEED COMPLETION (STARTING FROM BASE SPIRIT)
@@ -189,44 +189,44 @@ fizziness                     0           9           0.80            7.50     +
 ABV (resulting %)          5.0%       35.0%           8.4%           31.7%    +23.2%  OK
 
 ============================================================================================
-  TEST 5 & 6 (SPARSE REALISTIC): QUANTITY, HUB BIAS & COMPATIBILITY (40 QUERIES)
+  TEST 5 & 6 (SPARSE REALISTIC): QUANTITY, HUB BIAS & COMPATIBILITY (20 QUERIES)
 ============================================================================================
 Quantity Realism across Top-10 recommendations:
-  opt_ml / median_ml: p10=1.03x | median=1.50x | p90=2.30x
-  Floor-hugging: 4/400 (1.0%) | Ceiling-slamming: 0/400 (0.0%)
+  opt_ml / median_ml: p10=0.82x | median=1.43x | p90=2.30x
+  Floor-hugging: 3/200 (1.5%) | Ceiling-slamming: 0/200 (0.0%)
 
 Compatibility Integrity (evaluated directly from compatibility_matrix.csv):
-  Pair-Mean < 0.45: 0/400 (0.0%) | Worst-Pair < 0.30: 0/400 | Whole-Drink < 0.45: 0/400
+  Pair-Mean < 0.45: 0/200 (0.0%) | Worst-Pair < 0.30: 0/200 | Whole-Drink < 0.45: 0/200
 
-Most Frequently Recommended in Top-5 (out of 40 queries):
-  - Espresso                       6 / 40 ( 15.0%)
-  - Coffee                         5 / 40 ( 12.5%)
-  - Club Soda                      5 / 40 ( 12.5%)
-  - Champagne                      4 / 40 ( 10.0%)
-  - Tea                            4 / 40 ( 10.0%)
-  - Tequila                        4 / 40 ( 10.0%)
-  - Ouzo                           4 / 40 ( 10.0%)
-  - Zucca                          3 / 40 (  7.5%)
+Most Frequently Recommended in Top-5 (out of 20 queries):
+  - Aftershock                     3 / 20 ( 15.0%)
+  - Club Soda                      3 / 20 ( 15.0%)
+  - Vanilla Ice Cream              3 / 20 ( 15.0%)
+  - Tea                            3 / 20 ( 15.0%)
+  - Espresso                       3 / 20 ( 15.0%)
+  - Coffee                         3 / 20 ( 15.0%)
+  - Zucca                          3 / 20 ( 15.0%)
+  - Ginger Beer                    3 / 20 ( 15.0%)
 
 ============================================================================================
-  TEST 5 & 6 (UNIFORM DENSE STRESS): QUANTITY, HUB BIAS & COMPATIBILITY (40 QUERIES)
+  TEST 5 & 6 (UNIFORM DENSE STRESS): QUANTITY, HUB BIAS & COMPATIBILITY (20 QUERIES)
 ============================================================================================
 Quantity Realism across Top-10 recommendations:
-  opt_ml / median_ml: p10=1.07x | median=1.50x | p90=2.08x
-  Floor-hugging: 6/400 (1.5%) | Ceiling-slamming: 0/400 (0.0%)
+  opt_ml / median_ml: p10=1.10x | median=1.50x | p90=2.13x
+  Floor-hugging: 7/200 (3.5%) | Ceiling-slamming: 0/200 (0.0%)
 
 Compatibility Integrity (evaluated directly from compatibility_matrix.csv):
-  Pair-Mean < 0.45: 0/400 (0.0%) | Worst-Pair < 0.30: 0/400 | Whole-Drink < 0.45: 0/400
+  Pair-Mean < 0.45: 1/200 (0.5%) | Worst-Pair < 0.30: 0/200 | Whole-Drink < 0.45: 0/200
 
-Most Frequently Recommended in Top-5 (out of 40 queries):
-  - Zucca                         14 / 40 ( 35.0%)
-  - Whiskey Barrel Aged Bitters   10 / 40 ( 25.0%)
-  - Angostura Bitters              9 / 40 ( 22.5%)
-  - Lime Juice                     8 / 40 ( 20.0%)
-  - Fernet Branca                  7 / 40 ( 17.5%)
-  - Jagermeister                   6 / 40 ( 15.0%)
-  - Ginger Beer                    5 / 40 ( 12.5%)
-  - Cola                           5 / 40 ( 12.5%)
+Most Frequently Recommended in Top-5 (out of 20 queries):
+  - Angostura Bitters              6 / 20 ( 30.0%)
+  - Zucca                          4 / 20 ( 20.0%)
+  - Jagermeister                   4 / 20 ( 20.0%)
+  - Fernet Branca                  3 / 20 ( 15.0%)
+  - Lime Juice                     3 / 20 ( 15.0%)
+  - Whiskey Barrel Aged Bitters    3 / 20 ( 15.0%)
+  - Bitter Lemon Soda              3 / 20 ( 15.0%)
+  - Fresca Grapefruit Soda         3 / 20 ( 15.0%)
 
 ============================================================================================
   TEST 7: SCORE CONSISTENCY AUDIT (evaluate_drink vs find_best_additions)
@@ -387,33 +387,33 @@ Diverse Combinations Summary:
 ============================================================================================
   TEST 10: EMPIRICAL PLAUSIBILITY VS. REAL CORPUS (12366 DRINKS)
 ============================================================================================
-Evaluated 250 Top-5 recommendations across 50 diverse real-drink bases:
-  Co-occurs with >=1 base ingredient in drinks.csv:  233/250 (93.2%)
-  Co-occurs with ALL base ingredients in drinks.csv: 148/250 (59.2%)
-  Zero corpus co-occurrence (unseen pairings):       17/250 (6.8%)
-  Suspicious anomalies (0 cooc + rare/weak/novelty): 16/250 (6.4%)
-  Mean real-drink rating of co-occurring pairs:      4.03 / 5.00
+Evaluated 150 Top-5 recommendations across 30 diverse real-drink bases:
+  Co-occurs with >=1 base ingredient in drinks.csv:  138/150 (92.0%)
+  Co-occurs with ALL base ingredients in drinks.csv: 104/150 (69.3%)
+  Zero corpus co-occurrence (unseen pairings):       12/150 (8.0%)
+  Suspicious anomalies (0 cooc + rare/weak/novelty): 11/150 (7.3%)
+  Mean real-drink rating of co-occurring pairs:      4.08 / 5.00
 
 Top Suspicious Unseen Recommendations (inspect for potential weirdness):
-  - Base [Root Beer + Tuaca Liqueur] -> #2 Godiva Chocolate Liqueur (36ml) | PairMean=0.509, drink_count=32
-  - Base [Root Beer + Tuaca Liqueur] -> #3 Creme De Almond (20ml) | PairMean=0.500, drink_count=13
-  - Base [Root Beer + Tuaca Liqueur] -> #4 Chocolate Liqueur (23ml) | PairMean=0.506, drink_count=16
-  - Base [Anis Liqueur + Creme De Menthe + Gin] -> #1 Aftershock (46ml) | PairMean=0.487, drink_count=16
-  - Base [Whiskey + Butterscotch Schnapps] -> #3 Dried Clove (2ml) | PairMean=0.511, drink_count=10
-  - Base [Sloe Gin + Southern Comfort] -> #5 Passion Fruit Juice (32ml) | PairMean=0.500, drink_count=46
-  - Base [Sweet Vermouth + Cranberry Juice + Orang] -> #3 Irish Mist Herbal Liqueur (25ml) | PairMean=0.516, drink_count=12
-  - Base [Coffee + Maple Syrup + Cinnamon Stick] -> #1 Yukon Jack (32ml) | PairMean=0.500, drink_count=67
+  - Base [Brandy + Coconut Rum] -> #1 Creme Yvette (15ml) | PairMean=0.505, drink_count=16
+  - Base [Whiskey + Ciociaro] -> #5 Ketel One Oranje (57ml) | PairMean=0.497, drink_count=13
+  - Base [Lemon Juice + Lemon + Dry Vermouth] -> #5 Creme De Almond (13ml) | PairMean=0.540, drink_count=13
+  - Base [Simple Syrup + Strega + Sugar] -> #5 Zima (351ml) | PairMean=0.491, drink_count=15
+  - Base [Creme De Menthe + Vodka] -> #5 Eau De Vie Of Douglas Fir (13ml) | PairMean=0.511, drink_count=14
+  - Base [Blackcurrant Vodka + Lemon-Lime Soda] -> #1 Lemon Bitters (2ml) | PairMean=0.500, drink_count=11
+  - Base [Blackcurrant Vodka + Lemon-Lime Soda] -> #2 Coffee Beans (2ml) | PairMean=0.503, drink_count=16
+  - Base [Blackcurrant Vodka + Lemon-Lime Soda] -> #3 Grapefruit Bitters (2ml) | PairMean=0.500, drink_count=52
 
 ============================================================================================
-  TEST 11: LONG-TAIL NICHE, NOVELTY & GARNISH HIJACKING AUDIT (60 QUERIES)
+  TEST 11: LONG-TAIL NICHE, NOVELTY & GARNISH HIJACKING AUDIT (30 QUERIES)
 ============================================================================================
 Catalog stats: 71 ultra-niche items (drink_count<=15), 22 micro-garnishes (non-liquid <=6ml)
-  Ultra-niche intrusion in Top-5:    31/300 (10.3%)
-  Novelty/energy/brand soda in Top-5:10/300 (3.3%)
-  Micro-garnish hijacking #1 slot:   1/60 (1.7%) | in Top-5: 11/300 (3.7%)
-  Most frequent ultra-niche items in Top-5: Bacardi Carta Negra(6), Tea(3), Absolut Peppar(3), Bittermens Hopped Grapefruit Bitters(3), Zima(2), Rose Water(2)
-  Novelty items appearing in Top-5:         Water(3), Zima(2), Everclear(2), Hawaiian Punch(1), Maui Blue Hawaiian Schnapps(1), Hpnotiq(1)
-  Micro-garnishes winning #1 slot:          Rosemary(1)
+  Ultra-niche intrusion in Top-5:    24/150 (16.0%)
+  Novelty/energy/brand soda in Top-5:4/150 (2.7%)
+  Micro-garnish hijacking #1 slot:   1/30 (3.3%) | in Top-5: 4/150 (2.7%)
+  Most frequent ultra-niche items in Top-5: Bacardi Carta Negra(5), Tea(3), Bittermens Hopped Grapefruit Bitters(3), Lemon Bitters(2), Armagnac(2), Coconut Liqueur(1)
+  Novelty items appearing in Top-5:         Everclear(2), Aftershock(1), Corona Extra Lager(1)
+  Micro-garnishes winning #1 slot:          Cinnamon(1)
 
 ============================================================================================
   TEST 12: MULTI-STEP GREEDY COCKTAIL BUILDER (1 -> 4 INGREDIENTS)
@@ -465,18 +465,18 @@ Test                                   Verdict   Key Metrics
 1. Data & Matrix Audit                 PASS      318 ingredients, asym=0.000000, 0 issues
 2a. LOO Curated (Exact)                PASS      Hit@1=90.3%, Hit@5=98.4%, MRR=0.9462, QtyErr=10.0%
 2b. LOO Curated (Noisy)                PASS      Hit@1=63.4%, Hit@5=92.5%, MRR=0.7666, QtyErr=13.3%
-2c. LOO Wide Corpus                    PASS      Hit@1=52.9%, Hit@5=78.9%, MRR=0.6471, QtyErr=24.2%
+2c. LOO Wide Corpus                    PASS      Hit@1=52.4%, Hit@5=83.9%, MRR=0.6677, QtyErr=26.7%
 3. Single-Spirit Seed Completion       WARN      1-step Top-5=47.1%, Top-10=70.6% | 2-step Top-5=76.5%
 4. Preference Sensitivity Sweep        PASS      9/9 strong monotonic axes (weak=[], flat=[])
 5/6a. Stress (Sparse Realistic)        PASS      Ceil=0.0%, PairLeaks=0.0%, SevereClash=0, MaxHub=15.0%
-5/6b. Stress (Uniform Dense)           PASS      Ceil=0.0%, PairLeaks=0.0%, SevereClash=0, MaxHub=35.0%
+5/6b. Stress (Uniform Dense)           PASS      Ceil=0.0%, PairLeaks=0.5%, SevereClash=0, MaxHub=30.0%
 7. Score Consistency Audit             PASS      max_diff=0.00000000 (0 mismatches across 125 checks)
 8. Culinary Weirdness Guard            WARN      20/22 culinary guard & control traps passed
 9. Diverse & Off-Beat Mixes            PASS      mean PairMean=0.597, clashes=0/80, novelty=1/80
-10. Corpus Co-Occurrence Sanity        FAIL      AnyCooc=93.2%, FullCooc=59.2%, Suspicious=6.4%
-11. Long-Tail & Garnish Audit          FAIL      Niche=10.3%, Novelty=3.3%, Garnish#1=1.7%
+10. Corpus Co-Occurrence Sanity        FAIL      AnyCooc=92.0%, FullCooc=69.3%, Suspicious=7.3%
+11. Long-Tail & Garnish Audit          FAIL      Niche=16.0%, Novelty=2.7%, Garnish#1=3.3%
 12. Multi-Step 1->4 Builder            WARN      8/12 clean 4-ing builds (4 with warnings)
 ------------------------------------------------------------
-Overall: 9 PASS | 3 WARN | 2 FAIL   (completed in 318.3s)
+Overall: 9 PASS | 3 WARN | 2 FAIL   (completed in 441.3s)
 
-Saved full blackbox_test2 report to: D:\THINGS\Documents\Szkoą\Sem5\IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_30\blackbox_test2_results.txt
+Saved full blackbox_test2 report to: C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_31\blackbox_test2_results_Version_31.txt

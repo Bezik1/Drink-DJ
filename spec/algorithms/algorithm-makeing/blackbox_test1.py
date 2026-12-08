@@ -1154,7 +1154,10 @@ def main() -> None:
 
     general_dir = Path(__file__).resolve().parent
     subfolder = resolve_subfolder(general_dir, folder_arg)
-    out_txt_path = subfolder / args.out_txt
+
+    out_path = Path(args.out_txt)
+    out_txt_path = subfolder / out_path.with_name(
+        f"{out_path.stem}_{subfolder.name}{out_path.suffix}")
 
     tee = TeeOutput(out_txt_path, sys.stdout)
     orig_stdout = sys.stdout
