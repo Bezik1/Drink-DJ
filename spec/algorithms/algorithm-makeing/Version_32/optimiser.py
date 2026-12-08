@@ -1,5 +1,5 @@
 """
-Cocktail Formulation Optimiser — Fast Vectorized Version 32.
+Cocktail Formulation Optimiser - Version 32.
 """
 
 from __future__ import annotations
