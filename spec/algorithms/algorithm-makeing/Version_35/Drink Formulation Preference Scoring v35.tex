@@ -1,0 +1,312 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{RGB}{30, 64, 124}
+
+\title{\textcolor{accent}{\textbf{Mathematical Model for Cocktail Formulation and Preference Scoring}}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+\vspace{-1.4cm}
+
+\section{Sets and Attribute Domains}
+
+Let $\mathcal{U}$ denote the universal set of available ingredients, and let
+\begin{equation}
+\begin{aligned}
+\mathcal{T} = \{&\text{sweetness}, \text{sourness}, \text{spiciness}, \text{bitterness}, \\
+&\text{fruitiness}, \text{herbalness}, \text{smokiness}, \text{fizziness}\}
+\end{aligned}
+\end{equation}
+represent the ordered set of eight discrete flavor dimensions ($|\mathcal{T}| = 8$).
+
+\subsection{Ingredient Representation}
+An ingredient $s \in \mathcal{U}$ is modeled as a tuple of intrinsic attributes and empirical pouring percentiles:
+\begin{equation}
+s = \left( \sigma_s, \, \tau_s, \, \iota_s, \, \ell_s, \, q_{25,s}, \, \bar{q}_s, \, q_{75,s} \right)
+\end{equation}
+where:
+\begin{itemize}
+    \item $\sigma_s \in [0, 1] \subset \mathbb{R}$ denotes the alcoholic strength (ABV fraction) of ingredient $s$.
+    \item $\tau_s = (f_{s,k})_{k \in \mathcal{T}} \in \{0, 1, \dots, 10\}^8 \subset \mathbb{Z}^8$ denotes the vector of discrete flavor values across all $k \in \mathcal{T}$.
+    \item $\iota_s \in \{1, 2, \dots, 10\} \subset \mathbb{Z}$ denotes the intrinsic perceptual intensity multiplier of ingredient $s$.
+    \item $\ell_s \in \{0, 1\}$ is a binary indicator variable specifying whether ingredient $s$ is a liquid ($\ell_s = 1$) or non-liquid ($\ell_s = 0$).
+    \item $\bar{q}_s \in \mathbb{R}_{>0}$ denotes the empirical median recipe quantity of ingredient $s$ (in $\text{ml}$), bounded below by $\epsilon_q = 10^{-6}$ in ratio denominators.
+    \item $q_{25,s} \in (0, \bar{q}_s]$ and $q_{75,s} \in [\bar{q}_s, \infty)$ denote the empirical 25th and 75th percentile serving quantities of ingredient $s$ (in $\text{ml}$).
+\end{itemize}
+
+\subsection{Ingredient Compatibility Matrix}
+Pairwise compatibility between any two ingredients $s_i, s_j \in \mathcal{U}$ is defined by a symmetric matrix $M \in [0, 1]^{|\mathcal{U}| \times |\mathcal{U}|}$ with entries $M_{i,j} = M(s_i, s_j)$ satisfying:
+\begin{equation}
+M_{i,j} \in [0, 1], \quad M_{i,j} = M_{j,i}, \quad \text{and} \quad M_{i,i} = 0 \quad \forall s_i, s_j \in \mathcal{U}.
+\end{equation}
+For $|\mathcal{U}| > 1$, each ingredient $s \in \mathcal{U}$ has an off-diagonal row mean compatibility $\mu_s$ and a global off-diagonal mean compatibility $\bar{\mu}$:
+\begin{equation}
+\mu_s = \frac{1}{|\mathcal{U}| - 1} \sum_{u \in \mathcal{U} \setminus \{s\}} M(s, u), \qquad \bar{\mu} = \frac{1}{|\mathcal{U}|} \sum_{s \in \mathcal{U}} \mu_s.
+\end{equation}
+(For $|\mathcal{U}| \le 1$, $\mu_s = \bar{\mu} = C_0 = 0.50$.)
+
+\subsection{User Preference Representation}
+A user preference profile $P$ is defined over the strength and flavor domains:
+\begin{equation}
+P = \left( \sigma_P, \, \tau_P \right)
+\end{equation}
+where $\sigma_P \in [0, 1] \subset \mathbb{R}$ is the target alcoholic strength and $\tau_P = (f_{P,k})_{k \in \mathcal{T}} \in \{0, 1, \dots, 10\}^8$ is the target flavor profile vector.
+
+\section{Drink Formulation and Aggregated Properties}
+
+A drink $D$ is defined as a pair $D = (S_D, q_D)$, where $q_D : \mathcal{U} \to \mathbb{Z}_{\ge 0}$ is a recipe quantity function and $S_D = \{s \in \mathcal{U} : q_D(s) > 0\} = \{s_1, s_2, \dots, s_n\} \subseteq \mathcal{U}$ is the finite indexed collection of $n \in \mathbb{Z}_{\ge 0}$ distinct ingredients present in the drink, with positive amount $q_i = q_D(s_i) \in \mathbb{Z}_{>0}$ for each $s_i \in S_D$. For the empty drink ($n = 0$), $A_D = 0$, $L_D = 0$, $\tilde{\sigma}_D = 0$, and $f_{D,k} = 0$ for all $k \in \mathcal{T}$.
+
+\subsection{Volume, Liquid, and Palate-Weighted Perceptual Flavor Weights}
+The total ingredient amount $A_D$ and the total liquid amount $L_D$ of drink $D$ are defined as:
+\begin{align}
+A_D &= \sum_{i=1}^{n} q_i \in \mathbb{Z}_{\ge 0}, \\
+L_D &= \sum_{i=1}^{n} q_i \ell_{s_i} \in \mathbb{Z}_{\ge 0}.
+\end{align}
+
+Rather than scaling flavor linearly with raw volume, each ingredient $s_i \in S_D$ carries a median-anchored, sublinear perceptual flavor weight $w_i \in \mathbb{R}_{\ge 0}$ with a micro-pour anchor floor $q_{\text{floor,med}} = 8.0\,\text{ml}$:
+\begin{equation}
+w_i = \max(\iota_{s_i}, 0) \cdot \max\!\left(\bar{q}_{s_i}, \, q_{\text{floor,med}}\right)^{\eta_m} \cdot \left(\frac{q_i}{\bar{q}_{s_i}}\right)^{\eta_r},
+\end{equation}
+with median-anchor exponent $\eta_m = 0.35$ and diminishing-returns ratio exponent $\eta_r = 0.75$.
+
+To capture the heightened perceptual salience of potent small-pour flavor axes, each flavor dimension $k \in \mathcal{T}$ is assigned a palate boost coefficient $b_k \ge 0$:
+\begin{equation}
+\begin{aligned}
+b_{\text{sweetness}} &= 0.00, & b_{\text{sourness}} &= 0.25, & b_{\text{spiciness}} &= 1.05, & b_{\text{bitterness}} &= 0.14, \\
+b_{\text{fruitiness}} &= 0.00, & b_{\text{herbalness}} &= 0.10, & b_{\text{smokiness}} &= 0.32, & b_{\text{fizziness}} &= 0.00.
+\end{aligned}
+\end{equation}
+The effective palate-weighted flavor weight of ingredient $s_i$ on dimension $k$ is:
+\begin{equation}
+\tilde{w}_{i,k} = w_i \left(1 + b_k \, \frac{f_{s_i,k}}{10}\right), \qquad W_{D,k} = \sum_{i=1}^{n} \tilde{w}_{i,k}.
+\end{equation}
+
+\subsection{Aggregated Strength and Flavor Profile}
+The effective alcoholic strength $\tilde{\sigma}_D \in [0, 1]$ and continuous aggregated flavor value $f_{D,k} \in [0, 10] \subset \mathbb{R}$ for each dimension $k \in \mathcal{T}$ are given by:
+\begin{align}
+\tilde{\sigma}_D &= \begin{cases}
+\dfrac{1}{L_D} \displaystyle\sum_{i=1}^{n} \sigma_{s_i} q_i \ell_{s_i}, & \text{if } L_D > 0, \\[8pt]
+0, & \text{if } L_D = 0,
+\end{cases} \\
+f_{D,k} &= \begin{cases}
+\dfrac{1}{W_{D,k}} \displaystyle\sum_{i=1}^{n} \tilde{w}_{i,k} f_{s_i,k}, & \text{if } W_{D,k} > 0, \\[8pt]
+0, & \text{if } W_{D,k} = 0,
+\end{cases} \quad \forall k \in \mathcal{T}.
+\end{align}
+
+\section{Evaluation and Scoring Functions}
+
+\subsection{Context-Aware Pour Realism Factor}
+For $n = 0$, $R_D = 1$. For $n \ge 1$, ingredients are partitioned into full-pour base spirits and non-alcoholic highball mixers:
+\begin{align}
+\mathcal{B}_D &= \left\{ s_i \in S_D : \sigma_{s_i} \ge 0.30 \;\land\; \bar{q}_{s_i} \ge 30.0 \right\}, \\
+\mathcal{M}_D &= \left\{ s_i \in S_D : \sigma_{s_i} = 0 \;\land\; \ell_{s_i} = 1 \;\land\; \iota_{s_i} \le 6.0 \;\land\; \bar{q}_{s_i} \ge 30.0 \right\}.
+\end{align}
+Let $n_{\text{sp}} = |\mathcal{B}_D|$ denote the number of full-pour base spirits and $V_{\text{sp}} = \sum_{s_i \in \mathcal{B}_D} q_i$ denote the total base-spirit volume in drink $D$. For each ingredient $s_i \in S_D$, its context-adjusted pour band $(q_{i,\text{low}}, q_{i,\text{med}}, q_{i,\text{high}})$ and log-ratio penalty weights $(\beta_{\text{in},i}, \beta_{\text{under},i}, \beta_{\text{over},i})$ are determined as follows:
+\begin{enumerate}
+    \item \textbf{Split-Base Spirit Scaling ($s_i \in \mathcal{B}_D$ and $n_{\text{sp}} \ge 2$):} Using lower-band exponent $\kappa_{\text{low}} = -0.55$ and median exponent $\kappa_{\text{med}} = -0.35$, let $\lambda_{\text{low}} = n_{\text{sp}}^{\kappa_{\text{low}}}$ and $\lambda_{\text{med}} = n_{\text{sp}}^{\kappa_{\text{med}}}$:
+    \begin{align}
+    q_{i,\text{med}} &= \max(1.0, \, \bar{q}_{s_i} \lambda_{\text{med}}), \\
+    q_{i,\text{low}} &= \max(1.0, \, \min(q_{25,s_i} \lambda_{\text{low}}, \, q_{i,\text{med}})), \\
+    q_{i,\text{high}} &= \max(q_{i,\text{med}}, \, q_{75,s_i}),
+    \end{align}
+    with split-base penalty coefficients $(\beta_{\text{in,split}}, \beta_{\text{under}}, \beta_{\text{over}}) = (0.004, 0.050, 0.300)$.
+    \item \textbf{Tapered Highball Mixer Expansion ($s_i \in \mathcal{M}_D$):} With upper-bound multiplier $\alpha = 3.0$, highball spirit multiplier $m_{\text{hb}} = 2.25$, highball volume cap $V_{\text{cap}} = 145.0\,\text{ml}$, ceiling fraction $\rho_{\max} = 0.85$, and taper weight
+    \begin{equation}
+    w_{\text{hb}}(n) = \max\!\big(0, \, 1 - 0.50 \max(0, n - 4)\big)
+    \end{equation}
+    ($w_{\text{hb}} = 1$ for $n \le 4$, $0.5$ for $n = 5$, and $0$ for $n \ge 6$), the upper pour bound expands with total base-spirit volume $V_{\text{sp}}$:
+    \begin{equation}
+    q_{i,\text{high}} = \max\!\left(\bar{q}_{s_i}, \; q_{75,s_i} + w_{\text{hb}}(n)\,\max\!\left(0, \, \min\!\left(V_{\text{cap}}, \, m_{\text{hb}} V_{\text{sp}}, \, \rho_{\max} \alpha \bar{q}_{s_i}\right) - q_{75,s_i}\right)\right),
+    \end{equation}
+    with $q_{i,\text{low}} = \min(q_{25,s_i}, \bar{q}_{s_i})$, $q_{i,\text{med}} = \bar{q}_{s_i}$, and mixer penalty coefficients $(\beta_{\text{in,mix}}, \beta_{\text{under,mix}}, \beta_{\text{over,mix}}) = (0.004, 0.045, 0.115)$.
+    \item \textbf{Standard Ingredients (all other $s_i \in S_D$):}
+    \begin{equation}
+    q_{i,\text{low}} = \min(q_{25,s_i}, \bar{q}_{s_i}), \qquad q_{i,\text{med}} = \bar{q}_{s_i}, \qquad q_{i,\text{high}} = \max(\bar{q}_{s_i}, q_{75,s_i}),
+    \end{equation}
+    with standard penalty coefficients $(\beta_{\text{in}}, \beta_{\text{under}}, \beta_{\text{over}}) = (0.015, 0.050, 0.300)$.
+\end{enumerate}
+
+Above the onset threshold $q_{i,\text{onset}} = \max(q_{i,\text{high}}, \, \rho_{\text{ceil}} \alpha \bar{q}_{s_i})$ (with onset ratio $\rho_{\text{ceil}} = 0.82$ and brake weight $\beta_{\text{ceil}} = 0.90$), an additional quadratic log-ratio penalty applies. Using oversize exponent $\gamma_{\text{over}} = 2.2$, the pour realism factor $R_D \in (0, 1]$ across drink $D$ is:
+\begin{equation}
+\begin{aligned}
+R_D = \prod_{i=1}^{n} \exp\Bigg(
+&-\beta_{\text{over},i} \left[\max\!\left(0, \ln\frac{q_i}{q_{i,\text{high}}}\right)\right]^{\gamma_{\text{over}}}
+-\beta_{\text{under},i} \left[\max\!\left(0, \ln\frac{q_{i,\text{low}}}{q_i}\right)\right]^{2} \\
+&-\beta_{\text{in},i} \left(\ln\frac{q_i}{q_{i,\text{med}}}\right)^{2}
+-\beta_{\text{ceil}} \left[\max\!\left(0, \ln\frac{q_i}{q_{i,\text{onset}}}\right)\right]^{2}
+\Bigg).
+\end{aligned}
+\end{equation}
+
+\subsection{Asymmetric Per-Ingredient Compatibility and Dual-Stage Clash Gate}
+Each ingredient $s_i \in S_D$ is assigned a sublinear saturating presence weight $v_i \in \mathbb{R}_{\ge 0}$ (with volume exponent $\eta_v = 0.50$) that saturates at the anchor $q_{\text{sat},s_i} = \max(\epsilon_q, \min(q_{25,s_i}, \bar{q}_{s_i}))$:
+\begin{equation}
+v_i = \max(\iota_{s_i}, 0) \cdot \min\!\left(1, \, \left(\frac{q_i}{q_{\text{sat},s_i}}\right)^{\eta_v}\right), \qquad V_D = \sum_{i=1}^{n} v_i.
+\end{equation}
+
+For an empty or single-ingredient drink ($n \le 1$), compatibility defaults to the neutral prior $C_0 = 0.50$:
+\begin{equation}
+C_D = C_{\min} = C_{\text{eff}} = 0.50, \qquad U_{\text{compat}}(D) = 0, \qquad G_{\text{compat}}(D) = 1.
+\end{equation}
+
+For $n \ge 2$, the worst pairwise compatibility $C_{\min}$ (used in the clash gate below) together with the diagnostic aggregate drink compatibility $C_D$ and blended effective compatibility $C_{\text{eff}}$ (with worst-pair mixing weight $\omega_{\min} = 0.35$) are defined as:
+\begin{align}
+C_D &= \begin{cases}
+\dfrac{\sum_{1 \le j < i \le n} v_i v_j M(s_i, s_j)}{\sum_{1 \le j < i \le n} v_i v_j}, & \text{if } \sum_{1 \le j < i \le n} v_i v_j > 0, \\[8pt]
+\dfrac{2}{n(n-1)} \sum_{1 \le j < i \le n} M(s_i, s_j), & \text{otherwise},
+\end{cases} \\
+C_{\min} &= \min_{1 \le j < i \le n} M(s_i, s_j), \\
+C_{\text{eff}} &= (1 - \omega_{\min}) C_D + \omega_{\min} C_{\min}.
+\end{align}
+
+To evaluate compatibility symmetrically across every ingredient in $D$, each ingredient $s_i \in S_D$ is assigned its marginal compatibility $c_{i,\text{marg}}$, its worst pairwise compatibility $c_{i,\min}$, and its effective marginal compatibility $c_{i,\text{eff}}$ against $S_D \setminus \{s_i\}$:
+\begin{align}
+c_{i,\text{marg}} &= \begin{cases}
+\dfrac{\sum_{j \neq i} v_j M(s_i, s_j)}{\sum_{j \neq i} v_j}, & \text{if } \sum_{j \neq i} v_j > 0, \\[8pt]
+\dfrac{1}{n - 1} \sum_{j \neq i} M(s_i, s_j), & \text{otherwise},
+\end{cases} \\
+c_{i,\min} &= \min_{j \neq i} M(s_i, s_j), \\
+c_{i,\text{eff}} &= (1 - \omega_{\min}) c_{i,\text{marg}} + \omega_{\min} c_{i,\min}.
+\end{align}
+
+Each ingredient's asymmetric compatibility contribution $g_i$ combines a hub-discounted positive synergy reward $R_{\text{pos},i}$, a capped niche-ingredient rare-synergy bonus $R_{\text{rare},i}$, and bounded hyperbolic-tangent penalties $P_{\text{neg},i}$ for weak marginal or pairwise compatibility:
+\begin{align}
+c_{i,\text{pos}} &= c_{i,\text{eff}} - \delta_{\text{hub}} \max(0, \, \mu_{s_i} - \bar{\mu}), \\
+R_{\text{pos},i} &= W_{\text{pos}} \, \max\!\left(0, \, c_{i,\text{pos}} - \tau_{\text{pos}}\right)^{p_{\text{pos}}}, \\
+R_{\text{rare},i} &= C_{\text{rare}} \tanh\!\left( \frac{W_{\text{rare}}}{C_{\text{rare}}} \, \max(0, c_{i,\text{eff}} - \tau_{\text{rare}}) \, \max(0, c_{i,\text{eff}} - \mu_{s_i} - \delta_{\text{lift}}) \, \max(0, \bar{\mu} - \mu_{s_i}) \right), \\
+P_{\text{neg},i} &= P_{\text{eff}} \tanh\!\left(\frac{\max(0, \tau_c - c_{i,\text{eff}})}{s_{\text{eff}}}\right) + P_{\text{pair}} \tanh\!\left(\frac{\max(0, \tau_{\min} - c_{i,\min})}{s_{\text{pair}}}\right), \\
+g_i &= R_{\text{pos},i} + R_{\text{rare},i} - P_{\text{neg},i},
+\end{align}
+where $\delta_{\text{hub}} = 0.18$, $\tau_{\text{pos}} = 0.50$, $p_{\text{pos}} = 1.40$, $W_{\text{pos}} = 212.0$, $\tau_{\text{rare}} = 0.55$, $\delta_{\text{lift}} = 0.11$, $W_{\text{rare}} = 450.0$, $C_{\text{rare}} = 4.5$, $\tau_c = 0.45$, $P_{\text{eff}} = 42.0$, $s_{\text{eff}} = 0.065$, $\tau_{\min} = 0.32$, $P_{\text{pair}} = 45.0$, and $s_{\text{pair}} = 0.07$. The drink-level compatibility utility $U_{\text{compat}}(D)$ is the presence-weighted average:
+\begin{equation}
+U_{\text{compat}}(D) = \begin{cases}
+\dfrac{1}{V_D} \displaystyle\sum_{i=1}^{n} v_i g_i, & \text{if } V_D > 0, \\[8pt]
+\dfrac{1}{n} \displaystyle\sum_{i=1}^{n} g_i, & \text{if } V_D = 0.
+\end{cases}
+\end{equation}
+
+Finally, a dual-stage multiplicative compatibility gate $G_{\text{compat}}(D) \in [0, 1]$ applies a hard quadratic veto below $\tau_{\text{veto}} = 0.30$ and a convex sub-threshold taper on $[\tau_{\text{veto}}, \tau_c]$:
+\begin{equation}
+G_{\text{compat}}(D) = \left[\min\!\left(1, \, \frac{\min_{1 \le i \le n} c_{i,\text{eff}}}{\tau_{\text{veto}}}\right)\right]^{2}
+\cdot \left[\min\!\left(1, \, \frac{\min_{1 \le i \le n} c_{i,\text{eff}}}{\tau_c}\right)\right]^{1.60}
+\cdot \left[\min\!\left(1, \, \frac{C_{\min}}{\tau_{\text{veto}}}\right)\right]^{2}.
+\end{equation}
+Whenever $\min_{i} c_{i,\text{eff}} \ge 0.45$ and $C_{\min} \ge 0.30$, $G_{\text{compat}}(D) = 1$.
+
+\subsection{Salience-Weighted Preference Alignment Sub-Scores}
+The alignment between drink $D$ and preference profile $P$ is measured via bounded inverse-quadratic Cauchy kernels mapped to $(0, 100]$:
+\begin{align}
+\Phi_{\text{str}}(D, P) &= \frac{100}{1 + \left(\dfrac{\sigma_P - \tilde{\sigma}_D}{s_{\text{abv}}}\right)^{2}}, \\
+\Phi_k(D, P) &= \frac{100}{1 + \left(\dfrac{f_{P,k} - f_{D,k}}{s_{\text{flv}}}\right)^{2}} \quad \forall k \in \mathcal{T},
+\end{align}
+with strength scale $s_{\text{abv}} = 0.30$ and flavor scale $s_{\text{flv}} = 5.0$.
+
+To prioritize strongly requested flavor dimensions while preserving an invariant total flavor weight of $|\mathcal{T}| = 8$, each flavor dimension $k \in \mathcal{T}$ receives a convex normalized salience weight $\omega_k(P)$ (with salience boost $\lambda_{\text{sal}} = 1.05$ and power $p_{\text{sal}} = 1.90$):
+\begin{equation}
+\tilde{\omega}_k(P) = 1 + \lambda_{\text{sal}} \left(\frac{f_{P,k}}{10}\right)^{p_{\text{sal}}}, \qquad \omega_k(P) = \frac{8 \, \tilde{\omega}_k(P)}{\sum_{m \in \mathcal{T}} \tilde{\omega}_m(P)}.
+\end{equation}
+The weighted preference alignment sum $S_{\text{align}}(D, P)$ (with strength weight $W_{\text{abv}} = 2.35$) is:
+\begin{equation}
+S_{\text{align}}(D, P) = W_{\text{abv}}\,\Phi_{\text{str}}(D, P) + \sum_{k \in \mathcal{T}} \omega_k(P)\,\Phi_k(D, P) \in (0, \, 100(W_{\text{abv}} + 8)].
+\end{equation}
+
+\subsection{Composite Drink Utility Score}
+For $n = 0$, $U(D, P) = 0$. For $n \ge 1$, the composite utility score $U(D, P)$ applies the pour realism factor $R_D$ exclusively to non-negative utility:
+\begin{equation}
+U(D, P) = R_D \cdot \Big( G_{\text{compat}}(D)\, S_{\text{align}}(D, P) + \max\!\big(0, \, U_{\text{compat}}(D)\big) \Big) + \min\!\big(0, \, U_{\text{compat}}(D)\big).
+\end{equation}
+
+\subsection{Single-Ingredient Addition Optimization}
+Given a base drink $D = (S_D, q_D)$ and user preference profile $P$, augmenting the recipe with a candidate ingredient $s^* \in \mathcal{C}(D, P)$ in integer quantity $q^* \in \mathbb{Z}_{>0}$ produces an augmented drink $D'(s^*, q^*) = (S_D \cup \{s^*\}, q_{D'})$, where $q_{D'}(s^*) = q^*$ and $q_{D'}(s) = q_D(s)$ for all $s \in S_D$.
+
+When the target alcoholic strength satisfies $\sigma_P \le \epsilon_{\text{abv}} = 10^{-9}$, the feasible candidate set $\mathcal{C}(D, P)$ restricts additions strictly to non-alcoholic ingredients:
+\begin{equation}
+\mathcal{C}(D, P) = \begin{cases}
+\{s \in \mathcal{U} \setminus S_D : \sigma_s \le \epsilon_{\text{abv}}\}, & \text{if } \sigma_P \le \epsilon_{\text{abv}}, \\
+\mathcal{U} \setminus S_D, & \text{otherwise}.
+\end{cases}
+\end{equation}
+
+For each candidate $s^* \in \mathcal{C}(D, P)$, the feasible integer quantity domain is $[q_{\min}(s^*), q_{\max}(s^*)] \cap \mathbb{Z}$, where:
+\begin{align}
+q_{\max}(s^*) &= \max\!\left(1, \, \left\lfloor \alpha \, \bar{q}_{s^*} + 10^{-12} \right\rfloor\right), \\
+q_{\min}(s^*) &= \min\!\left(q_{\max}(s^*), \, \max\!\left(q_{\text{floor}}, \, \operatorname{round}\!\left(r_{\min} \, \bar{q}_{s^*}\right)\right)\right),
+\end{align}
+with multiplier $\alpha = 3.0$, minimum pour floor $q_{\text{floor}} = 1\,\text{ml}$, and minimum median ratio $r_{\min} = 0.25$. Let $\mathcal{G}(D, P) = \{(s^*, q^*) : s^* \in \mathcal{C}(D, P), \, q_{\min}(s^*) \le q^* \le q_{\max}(s^*)\}$ denote the feasible candidate-quantity domain.
+
+For $n \ge 2$, each candidate $s^* \in \mathcal{C}(D, P)$ is evaluated by its optimal single-step utility:
+\begin{equation}
+U_1(s^*) = \max_{q^* \in [q_{\min}(s^*), \, q_{\max}(s^*)] \cap \mathbb{Z}} \; U\big(D'(s^*, q^*), P\big).
+\end{equation}
+
+\paragraph{Two-Step Beam Lookahead for Empty and Single-Ingredient Bases ($n \le 1$).}
+When $|S_D| \le 1$ (i.e., $n \in \{0, 1\}$), candidates in a primary beam $\mathcal{B}_1 \subseteq \mathcal{C}(D, P)$ are refined via a two-step lookahead objective, while remaining candidates $s^* \in \mathcal{C}(D, P) \setminus \mathcal{B}_1$ retain their single-step ordering beneath $\mathcal{B}_1$. The beam $\mathcal{B}_1$ is the union of:
+\begin{enumerate}
+    \item the top $B = 35$ candidates in $\mathcal{C}(D, P)$ ranked by $U_1(s^*)$, and
+    \item the top $B_c = 15$ candidates satisfying $c_{s^*,\text{eff}} \ge \tau_c = 0.45$ and $c_{s^*,\min} \ge \tau_{\text{veto}} = 0.30$, ranked by hub-adjusted marginal compatibility $c_{s^*,\text{marg}} - \delta_{\text{hub}} \max(0, \mu_{s^*} - \bar{\mu})$ (with $c_{s^*,\text{marg}} = c_{s^*,\min} = c_{s^*,\text{eff}} = C_0 = 0.50$ when $n = 0$).
+\end{enumerate}
+For each $s^* \in \mathcal{B}_1$, let $q^*(s^*) = \arg\max_{q^*} U(D'(s^*, q^*), P)$ denote the maximizing step-1 quantity and $q_{\text{med}}(s^*) = \operatorname{clip}(\operatorname{round}(\bar{q}_{s^*}), q_{\min}(s^*), q_{\max}(s^*))$ denote the bounded median quantity, forming the two-point step-1 quantity set $\mathcal{Q}_1(s^*) = \{q^*(s^*), \, q_{\text{med}}(s^*)\}$. Each candidate $s^* \in \mathcal{B}_1$ is ranked by the two-step lookahead objective (with lookahead weight $\lambda_{\text{la}} = 0.60$):
+\begin{equation}
+U_{\text{la}}(s^*) = \max_{q_1 \in \mathcal{Q}_1(s^*)} \left[ (1 - \lambda_{\text{la}})\, U\big(D'(s^*, q_1), P\big) + \lambda_{\text{la}} \max_{(s^{**}, q^{**}) \in \mathcal{G}(D'(s^*, q_1), P)} U\big(D''(s^*, q_1, s^{**}, q^{**}), P\big) \right],
+\end{equation}
+where $D''(s^*, q_1, s^{**}, q^{**})$ denotes the recipe obtained by adding $(s^{**}, q^{**})$ to $D'(s^*, q_1)$ (defaulting the second-step term to $U(D'(s^*, q_1), P)$ if $\mathcal{G}(D'(s^*, q_1), P) = \emptyset$), and the selected step-1 quantity is the maximizer $q_1^* \in \mathcal{Q}_1(s^*)$.
+
+\newpage
+
+\section{Summary of Notation}
+
+\begin{table}[ht!]
+\centering
+\small
+\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Domain / Value} & \textbf{Description} \\
+\midrule
+$s_i$ & $\mathcal{U}$ & $i$-th ingredient in a drink formulation ($i \in \{1, \dots, n\}$) \\
+$\sigma_s, \, \sigma_P$ & $[0, 1] \subset \mathbb{R}$ & Alcoholic strength (ABV) of ingredient $s$ and preference $P$ \\
+$\tilde{\sigma}_D$ & $[0, 1] \subset \mathbb{R}$ & Liquid-weighted effective ABV of drink $D$ ($0$ if $L_D = 0$) \\
+$f_{s,k}, \, f_{P,k}$ & $\{0, \dots, 10\} \subset \mathbb{Z}$ & Input value of flavor $k \in \mathcal{T}$ (8 flavor dimensions) \\
+$f_{D,k}$ & $[0, 10] \subset \mathbb{R}$ & Palate-weighted aggregated value of flavor $k$ in drink $D$ \\
+$\iota_s$ & $\{1, \dots, 10\} \subset \mathbb{Z}$ & Intrinsic flavor intensity multiplier of ingredient $s$ \\
+$\ell_s$ & $\{0, 1\}$ & Liquid indicator ($1$ if liquid, $0$ otherwise) \\
+$q_{25,s}, \, \bar{q}_s, \, q_{75,s}$ & $\mathbb{R}_{>0}$ & 25th percentile, median, and 75th percentile amounts (in $\text{ml}$) \\
+$q_i = q_D(s_i)$ & $\mathbb{Z}_{>0}$ & Quantity (amount in $\text{ml}$) of ingredient $s_i$ in drink $D$ \\
+$w_i, \, \tilde{w}_{i,k}$ & $\mathbb{R}_{\ge 0}$ & Sublinear perceptual weight ($q_{\text{floor,med}} = 8.0$, $\eta_m = 0.35$, $\eta_r = 0.75$) and palate-boosted weight \\
+$b_k$ & $\mathbb{R}_{\ge 0}$ & Palate boost ($0.25$ sour, $1.05$ spicy, $0.14$ bitter, $0.10$ herbal, $0.32$ smoky) \\
+$v_i, \, V_D$ & $\mathbb{R}_{\ge 0}$ & Sublinear presence weight $\iota_{s_i}\min(1, (q_i/q_{\text{sat},s_i})^{0.50})$ ($q_{\text{sat},s_i} = \min(q_{25,s_i}, \bar{q}_{s_i})$) and sum \\
+$\mathcal{B}_D, \, n_{\text{sp}}, \, V_{\text{sp}}$ & $\subseteq S_D, \mathbb{Z}_{\ge 0}, \mathbb{R}_{\ge 0}$ & Full-pour base spirits ($\sigma_s \ge 0.30, \bar{q}_s \ge 30$), count, and volume \\
+$\mathcal{M}_D$ & $\subseteq S_D$ & Non-alcoholic mixers and juices ($\sigma_s = 0, \ell_s = 1, \iota_s \le 6, \bar{q}_s \ge 30$) \\
+$R_D$ & $(0, 1]$ & Context-aware log-ratio pour realism factor ($\beta_{\text{ceil}} = 0.90$) \\
+$M(s_i, s_j)$ & $[0, 1] \subset \mathbb{R}$ & Symmetric pairwise compatibility matrix entry ($M(s_i, s_i) = 0$) \\
+$\mu_s, \, \bar{\mu}$ & $[0, 1] \subset \mathbb{R}$ & Off-diagonal row mean compatibility of $s$ and global off-diagonal mean \\
+$C_D, \, C_{\min}, \, C_{\text{eff}}$ & $[0, 1] \subset \mathbb{R}$ & Weighted pairwise, minimum pairwise, and blended compatibility ($\omega_{\min} = 0.35$) \\
+$c_{i,\text{marg}}, \, c_{i,\min}, \, c_{i,\text{eff}}$ & $[0, 1] \subset \mathbb{R}$ & Per-ingredient marginal, worst-pair, and effective compatibility \\
+$g_i, \, U_{\text{compat}}(D)$ & $\mathbb{R}$ & Per-ingredient hub-discounted asymmetric compatibility ($\delta_{\text{hub}} = 0.18$) and mean \\
+$G_{\text{compat}}(D)$ & $[0, 1] \subset \mathbb{R}$ & Dual-stage multiplicative compatibility gate ($\tau_{\text{veto}} = 0.30, \tau_c = 0.45$) \\
+$\Phi_{\text{str}}, \, \Phi_k$ & $(0, 100]$ & Inverse-quadratic Cauchy strength ($s_{\text{abv}} = 0.30$) and flavor ($s_{\text{flv}} = 5.0$) scores \\
+$\omega_k(P)$ & $\mathbb{R}_{>0}$ & Convex target-salience weight ($\lambda_{\text{sal}} = 1.05, p_{\text{sal}} = 1.90, \sum_k \omega_k = 8$) \\
+$S_{\text{align}}(D, P)$ & $(0, 1035]$ & Salience-weighted alignment sum ($W_{\text{abv}} = 2.35$) \\
+$U(D, P)$ & $\mathbb{R}$ & Composite drink utility score \\
+$\mathcal{C}(D, P), \, \mathcal{G}(D, P)$ & $\subseteq \mathcal{U} \setminus S_D, \text{domain}$ & Feasible candidate set (zero-ABV filter when $\sigma_P \le 10^{-9}$) and candidate-quantity domain \\
+$q_{\min}(s^*), \, q_{\max}(s^*)$ & $\mathbb{Z}_{>0}$ & Candidate search bounds ($\alpha = 3.0, q_{\text{floor}} = 1, r_{\min} = 0.25$) \\
+$\mathcal{B}_1, \, U_{\text{la}}(s^*)$ & $\subseteq \mathcal{C}(D, P), \mathbb{R}$ & Lookahead beam for $n \le 1$ ($B = 35, B_c = 15$) and two-step lookahead objective ($\lambda_{\text{la}} = 0.60$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}
