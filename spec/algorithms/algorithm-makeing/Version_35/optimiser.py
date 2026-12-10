@@ -29,9 +29,8 @@ PREFERENCE = {
 }
 
 CURRENT_INGREDIENTS = {
-    "Dry Vermouth": 25,
-    "Lemon": 12,
-    "Mint": 3
+    "Gin": 40,
+    "Lime Juice": 25,
 }
 
 TOP_N = 20
