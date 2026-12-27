@@ -17,6 +17,9 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     lifetime: 7d
+  passkey:
+    relying-party-id: ${PASSKEY_RELYING_PARTY_ID:localhost}
+    origins: ${PASSKEY_ORIGINS:http://localhost:8080}
 
 management:
   endpoints:

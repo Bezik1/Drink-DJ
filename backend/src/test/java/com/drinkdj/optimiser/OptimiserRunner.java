@@ -17,7 +17,6 @@ public class OptimiserRunner {
                 baseDir.resolve("ingredients.csv"),
                 baseDir.resolve("compatibility_matrix.csv")
 );
-        // Edit Here
         PreferenceProfile preference = PreferenceProfile.of(
                 0.15, // alcoholicStrength in [0, 1]
                 3,    // sweetness (0..10)
@@ -32,10 +31,8 @@ public class OptimiserRunner {
 
         Map<String, Integer> currentDrink = new LinkedHashMap<>();
         currentDrink.put("Gin", 40);
-        //currentDrink.put("Lime Juice", 25);
 
         int topN = 10;
-        // ----------------------------------------------------
 
         DrinkEvaluation eval = DrinkEvaluator.evaluateDrink(currentDrink, preference, cache);
         System.out.printf("Current drink: %s (%d ml, ABV %.1f%%)%n",

@@ -11,4 +11,6 @@ import org.springframework.validation.annotation.Validated;
 public record JwtProperties(
     @NotBlank String secret,
     @NotNull Duration lifetime
-) {}
+) {
+    public static final String ISSUER = "drink-dj";
+}

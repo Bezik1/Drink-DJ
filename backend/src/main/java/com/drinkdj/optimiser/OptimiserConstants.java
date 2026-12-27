@@ -2,9 +2,6 @@ package com.drinkdj.optimiser;
 
 import java.util.List;
 
-/*
-Model constants and hyperparameters for the Cocktail Formulation Optimiser
-*/
 public final class OptimiserConstants {
 
     private OptimiserConstants() {}
@@ -45,10 +42,6 @@ public final class OptimiserConstants {
     public static final double FLAVOR_MEDIAN_FLOOR_ML = 8.0;
     public static final double FLAVOR_RATIO_EXP = 0.75;
 
-    /**
-     * Palate boost coefficients:
-     * [sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness].
-     */
     public static final double[] PALATE_BOOST = {
             0.00, // sweetness
             0.25, // sourness

@@ -1,6 +1,20 @@
 {
     "files.watcherExclude": {
-        "**/target/**": true
+        "**/target/**": true,
+        "**/build/**": true,
+        "**/.build/**": true,
+        "**/.gradle/**": true,
+        "**/.metals/**": true,
+        "**/.bloop/**": true,
+        "**/.claude/worktrees/**": true
+    },
+    "search.exclude": {
+        "**/build": true,
+        "**/.build": true,
+        "**/.gradle": true,
+        "**/.metals": true,
+        "**/.bloop": true,
+        "**/.claude/worktrees": true
     },
     "files.associations": {
         "*.sql": "sql"
@@ -37,7 +51,19 @@
             "profileOrigin": "parameters"
         }
     ],
-    "java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx4G -Xms100m -Xlog:disable",
+    "java.jdt.ls.vmargs": "-XX:+UseParallelGC -XX:GCTimeRatio=4 -XX:AdaptiveSizePolicyWeight=90 -Dsun.zip.disableMemoryMapping=true -Xmx1536m -Xms100m -Xlog:disable",
     "java.configuration.updateBuildConfiguration": "interactive",
-    "java.format.settings.url": "eclipse-formatter.xml"
+    "java.format.settings.url": "eclipse-formatter.xml",
+    "java.import.exclusions": [
+        "**/node_modules/**",
+        "**/.metadata/**",
+        "**/archetype-resources/**",
+        "**/META-INF/maven/**",
+        "**/.claude/worktrees/**"
+    ],
+    "ttcnserver.trace.server": "off",
+    "titan.extension.excludedFromBuild": [
+        "/.git/fsmonitor--daemon/cookies",
+        "/.git/fsmonitor--daemon"
+    ]
 }

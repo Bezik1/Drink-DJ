@@ -16,9 +16,6 @@ public final class DrinkEvaluator {
 
     private DrinkEvaluator() {}
 
-    /*
-    Validate current ingredients and preference profile against the loaded catalog.
-    */
     public static Map<String, Integer> validateInputs(
             Map<String, Integer> currentIngredients,
             PreferenceProfile preference,
@@ -33,9 +30,6 @@ public final class DrinkEvaluator {
             String name = entry.getKey();
             Integer amount = entry.getValue();
 
-            /*
-            Suggest similar name if not found
-            */
             if (name == null || !cache.nameToIdx.containsKey(name)) {
                 List<String> matches = new ArrayList<>();
                 if (name != null) {

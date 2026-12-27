@@ -29,8 +29,9 @@ curl http://localhost:8080/actuator/health
 # Run the backend tests, from the backend folder, Docker must be running for Testcontainers
 ./gradlew test
 
-# Run one file of the database tests, it prints a table of the results
-docker compose exec postgres psql -U mateuszadamowicz -d drink_dj -f /dev/stdin < ../database/tests/user_tests.sql
+# Run only the SQL tests of the database, on a new empty database
+# On the database of Compose they fail, because it already has the test data
+./gradlew test --tests '*DatabaseAcceptanceTests'
 
 # Stop the database, from the backend folder
 docker compose down

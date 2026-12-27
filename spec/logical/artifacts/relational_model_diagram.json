@@ -1,68 +1,293 @@
 {
   "uml": {
     "file": "spec/conceptual/artifacts/uml_class_diagram.json",
-    "sha256": "a4c054f88708a2559bb5a1ef50890285e2f24419b28e7a0dbd657dc51a2e2a4c"
+    "sha256": "32390bbdf7ebe2ee8fbc769540d680b51139043ca5713e71beeec5bedd870c96"
   },
   "tables": {
-    "Drink": {
-      "class": "drink",
+    "Like": {
+      "association": "likes:ingredient/user",
       "cell": [
-        1,
+        2,
         0
       ],
       "columns": [
         {
-          "name": "identifier",
+          "name": "like_id",
           "type": "INTEGER",
           "null": false,
-          "uml": "drink.identifier"
+          "assumed": "Surrogate key of Like. The natural key (user_email, ingredient_name) is UNIQUE"
         },
         {
-          "name": "name",
+          "name": "user_email",
           "type": "VARCHAR(100)",
-          "null": false,
-          "uml": "drink.name"
+          "null": false
         },
         {
-          "name": "description",
-          "type": "VARCHAR(1000)",
-          "null": false,
-          "uml": "drink.description"
-        },
-        {
-          "name": "photo",
-          "type": "VARCHAR(255)",
-          "null": true,
-          "uml": "drink.photo"
-        },
-        {
-          "name": "date_of_creation",
-          "type": "DATE",
-          "null": false,
-          "uml": "drink.date_of_creation"
-        },
-        {
-          "name": "popularity",
-          "type": "DECIMAL(10,2)",
-          "null": false,
-          "uml": "drink.popularity"
-        },
-        {
-          "name": "average_rating",
-          "type": "DECIMAL(10,2)",
-          "null": false,
-          "uml": "drink.average_rating"
+          "name": "ingredient_name",
+          "type": "VARCHAR(100)",
+          "null": false
         }
       ],
       "primary_key": [
-        "identifier"
+        "like_id"
       ],
-      "foreign_keys": []
+      "foreign_keys": [
+        {
+          "columns": [
+            "user_email"
+          ],
+          "references": "User",
+          "to": [
+            "email"
+          ],
+          "association": "likes:ingredient/user",
+          "multiplicity": "0..*",
+          "on_delete": "CASCADE"
+        },
+        {
+          "columns": [
+            "ingredient_name"
+          ],
+          "references": "Ingredient",
+          "to": [
+            "name"
+          ],
+          "association": "likes:ingredient/user",
+          "multiplicity": "0..*",
+          "on_delete": "CASCADE"
+        }
+      ],
+      "unique": [
+        [
+          "user_email",
+          "ingredient_name"
+        ]
+      ]
+    },
+    "Review": {
+      "class": "review",
+      "cell": [
+        2,
+        0.5
+      ],
+      "columns": [
+        {
+          "name": "review_id",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "review.identifier"
+        },
+        {
+          "name": "user_email",
+          "type": "VARCHAR(100)",
+          "null": false
+        },
+        {
+          "name": "drink_version_id",
+          "type": "INTEGER",
+          "null": false
+        },
+        {
+          "name": "number_of_stars",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "review.number_of_stars"
+        },
+        {
+          "name": "notes",
+          "type": "VARCHAR(1000)",
+          "null": true,
+          "uml": "review.notes"
+        },
+        {
+          "name": "date_of_creation",
+          "type": "TIMESTAMP",
+          "null": false,
+          "uml": "review.date_of_creation"
+        },
+        {
+          "name": "sweetness_perception",
+          "type": "PERCEPTION",
+          "null": false,
+          "uml": "review.sweetness_perception"
+        },
+        {
+          "name": "sourness_perception",
+          "type": "PERCEPTION",
+          "null": false,
+          "uml": "review.sourness_perception"
+        },
+        {
+          "name": "bitterness_perception",
+          "type": "PERCEPTION",
+          "null": false,
+          "uml": "review.bitterness_perception"
+        },
+        {
+          "name": "strength_perception",
+          "type": "PERCEPTION",
+          "null": false,
+          "uml": "review.strength_perception"
+        }
+      ],
+      "primary_key": [
+        "review_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "user_email"
+          ],
+          "references": "User",
+          "to": [
+            "email"
+          ],
+          "association": "writes:review/user",
+          "multiplicity": "0..*",
+          "on_delete": "CASCADE"
+        },
+        {
+          "columns": [
+            "drink_version_id"
+          ],
+          "references": "Drink_Version",
+          "to": [
+            "drink_version_id"
+          ],
+          "association": "is about:drink_version/review",
+          "multiplicity": "0..*",
+          "on_delete": "CASCADE"
+        }
+      ]
+    },
+    "Flavour_Preferences": {
+      "class": "flavour_preferences",
+      "cell": [
+        2,
+        1
+      ],
+      "columns": [
+        {
+          "name": "flavour_preferences_id",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "flavour_preferences.identifier"
+        },
+        {
+          "name": "user_email",
+          "type": "VARCHAR(100)",
+          "null": true
+        },
+        {
+          "name": "drink_version_id",
+          "type": "INTEGER",
+          "null": true
+        },
+        {
+          "name": "strength",
+          "type": "DECIMAL(4,3)",
+          "null": false,
+          "uml": "flavour_preferences.strength"
+        },
+        {
+          "name": "sweetness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "flavour_preferences.flavour_profile.sweetness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "sourness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "flavour_preferences.flavour_profile.sourness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "spiciness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "flavour_preferences.flavour_profile.spiciness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "bitterness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "flavour_preferences.flavour_profile.bitterness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "fruitiness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "flavour_preferences.flavour_profile.fruitiness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "herbalness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "flavour_preferences.flavour_profile.herbalness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "smokiness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "flavour_preferences.flavour_profile.smokiness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "fizziness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "flavour_preferences.flavour_profile.fizziness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        }
+      ],
+      "primary_key": [
+        "flavour_preferences_id"
+      ],
+      "foreign_keys": [
+        {
+          "columns": [
+            "user_email"
+          ],
+          "references": "User",
+          "to": [
+            "email"
+          ],
+          "association": "prefers:flavour_preferences/user",
+          "multiplicity": "1",
+          "on_delete": "CASCADE"
+        },
+        {
+          "columns": [
+            "drink_version_id"
+          ],
+          "references": "Drink_Version",
+          "to": [
+            "drink_version_id"
+          ],
+          "association": "prefers:drink_version/flavour_preferences",
+          "multiplicity": "1",
+          "on_delete": "CASCADE"
+        }
+      ],
+      "unique": [
+        [
+          "user_email"
+        ],
+        [
+          "drink_version_id"
+        ]
+      ]
     },
     "Drink_Version": {
       "class": "drink_version",
       "cell": [
-        1,
+        3,
         1.5
       ],
       "columns": [
@@ -70,7 +295,22 @@
           "name": "drink_version_id",
           "type": "INTEGER",
           "null": false,
-          "assumed": "Surrogate key of Drink Version, because its key has 2 columns and other tables reference it. The natural key (identifier, version_number) is UNIQUE"
+          "assumed": "Surrogate key of Drink Version, because its key has 2 columns and other tables reference it. The natural key (drink_id, version_number) is UNIQUE"
+        },
+        {
+          "name": "drink_id",
+          "type": "INTEGER",
+          "null": false
+        },
+        {
+          "name": "base_drink_version_id",
+          "type": "INTEGER",
+          "null": true
+        },
+        {
+          "name": "author_email",
+          "type": "VARCHAR(100)",
+          "null": true
         },
         {
           "name": "version_number",
@@ -92,59 +332,15 @@
         },
         {
           "name": "message",
-          "type": "VARCHAR(255)",
+          "type": "VARCHAR(1000)",
           "null": true,
           "uml": "drink_version.message"
         },
         {
           "name": "date_of_creation",
-          "type": "DATE",
+          "type": "TIMESTAMP",
           "null": false,
           "uml": "drink_version.date_of_creation"
-        },
-        {
-          "name": "total_volume",
-          "type": "DECIMAL(10,2)",
-          "null": false,
-          "uml": "drink_version.total_volume"
-        },
-        {
-          "name": "total_alcohol_percentage",
-          "type": "DECIMAL(10,2)",
-          "null": false,
-          "uml": "drink_version.total_alcohol_percentage"
-        },
-        {
-          "name": "flavour_distribution",
-          "type": "VARCHAR(255)",
-          "null": false,
-          "uml": "drink_version.flavour_distribution"
-        },
-        {
-          "name": "estimated_match",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "prefers.estimated_match"
-        },
-        {
-          "name": "drink_identifier",
-          "type": "INTEGER",
-          "null": false
-        },
-        {
-          "name": "author_username",
-          "type": "VARCHAR(50)",
-          "null": true
-        },
-        {
-          "name": "flavour_preferences_identifier",
-          "type": "INTEGER",
-          "null": false
-        },
-        {
-          "name": "base_drink_version_id",
-          "type": "INTEGER",
-          "null": true
         }
       ],
       "primary_key": [
@@ -153,39 +349,15 @@
       "foreign_keys": [
         {
           "columns": [
-            "drink_identifier"
+            "drink_id"
           ],
           "references": "Drink",
           "to": [
-            "identifier"
+            "drink_id"
           ],
-          "association": "has version:drink/drink_version",
+          "association": "has:drink/drink_version",
           "multiplicity": "1..*",
           "on_delete": "CASCADE"
-        },
-        {
-          "columns": [
-            "author_username"
-          ],
-          "references": "User",
-          "to": [
-            "username"
-          ],
-          "association": "authors:drink_version/user",
-          "multiplicity": "0..*",
-          "on_delete": "SET NULL"
-        },
-        {
-          "columns": [
-            "flavour_preferences_identifier"
-          ],
-          "references": "Flavour_Preferences",
-          "to": [
-            "identifier"
-          ],
-          "association": "prefers:drink_version/flavour_preferences",
-          "multiplicity": "0..1",
-          "on_delete": "NO ACTION"
         },
         {
           "columns": [
@@ -197,37 +369,64 @@
           ],
           "association": "is based on:drink_version/drink_version:base",
           "multiplicity": "0..*",
+          "on_delete": "CASCADE"
+        },
+        {
+          "columns": [
+            "author_email"
+          ],
+          "references": "User",
+          "to": [
+            "email"
+          ],
+          "association": "authors:drink_version/user",
+          "multiplicity": "0..*",
           "on_delete": "SET NULL"
         }
       ],
       "unique": [
         [
-          "drink_identifier",
+          "drink_id",
           "version_number"
-        ],
-        [
-          "flavour_preferences_identifier"
         ]
+      ],
+      "omitted": [
+        {
+          "uml": "drink_version.strength",
+          "reason": "C23: Strength is calculated by the view Drink_Version_Details and is not stored."
+        },
+        {
+          "uml": "drink_version.flavour_profile",
+          "reason": "C23: Flavour profile is calculated by the view Drink_Version_Details and is not stored."
+        },
+        {
+          "uml": "drink_version.compatibility_score",
+          "reason": "C23: Compatibility score is calculated by the view Drink_Version_Details and is not stored."
+        },
+        {
+          "uml": "drink_version.score",
+          "reason": "C23: Score is calculated by the view Drink_Version_Details and is not stored."
+        }
       ]
     },
     "User": {
       "class": "user",
       "cell": [
-        3,
+        1,
         1.5
       ],
       "columns": [
         {
-          "name": "username",
-          "type": "VARCHAR(50)",
-          "null": false,
-          "uml": "user.username"
-        },
-        {
           "name": "email",
-          "type": "VARCHAR(254)",
+          "type": "VARCHAR(100)",
           "null": false,
           "uml": "user.email"
+        },
+        {
+          "name": "username",
+          "type": "VARCHAR(100)",
+          "null": false,
+          "uml": "user.username"
         },
         {
           "name": "password",
@@ -243,44 +442,26 @@
         },
         {
           "name": "date_of_account_creation",
-          "type": "DATE",
+          "type": "TIMESTAMP",
           "null": false,
           "uml": "user.date_of_account_creation"
-        },
-        {
-          "name": "flavour_preferences_identifier",
-          "type": "INTEGER",
-          "null": false
         }
       ],
       "primary_key": [
-        "username"
+        "email"
       ],
-      "foreign_keys": [
-        {
-          "columns": [
-            "flavour_preferences_identifier"
-          ],
-          "references": "Flavour_Preferences",
-          "to": [
-            "identifier"
-          ],
-          "association": "prefers:flavour_preferences/user",
-          "multiplicity": "0..1",
-          "on_delete": "NO ACTION"
-        }
-      ],
+      "foreign_keys": [],
       "unique": [
         [
-          "flavour_preferences_identifier"
+          "username"
         ]
       ]
     },
     "Passkey": {
       "class": "passkey",
       "cell": [
-        3,
-        1
+        0,
+        1.5
       ],
       "columns": [
         {
@@ -290,6 +471,11 @@
           "uml": "passkey.credential_identifier"
         },
         {
+          "name": "user_email",
+          "type": "VARCHAR(100)",
+          "null": false
+        },
+        {
           "name": "public_key",
           "type": "VARCHAR(1000)",
           "null": false,
@@ -297,14 +483,9 @@
         },
         {
           "name": "date_of_creation",
-          "type": "DATE",
+          "type": "TIMESTAMP",
           "null": false,
           "uml": "passkey.date_of_creation"
-        },
-        {
-          "name": "username",
-          "type": "VARCHAR(50)",
-          "null": false
         }
       ],
       "primary_key": [
@@ -313,11 +494,11 @@
       "foreign_keys": [
         {
           "columns": [
-            "username"
+            "user_email"
           ],
           "references": "User",
           "to": [
-            "username"
+            "email"
           ],
           "association": "has:passkey/user",
           "multiplicity": "0..*",
@@ -328,15 +509,20 @@
     "Album": {
       "class": "album",
       "cell": [
-        3,
-        0
+        1,
+        2.5
       ],
       "columns": [
         {
-          "name": "identifier",
+          "name": "album_id",
           "type": "INTEGER",
           "null": false,
           "uml": "album.identifier"
+        },
+        {
+          "name": "user_email",
+          "type": "VARCHAR(100)",
+          "null": false
         },
         {
           "name": "name",
@@ -358,260 +544,128 @@
         },
         {
           "name": "kind",
-          "type": "VARCHAR(20)",
+          "type": "ALBUM_KIND",
           "null": false,
           "uml": "album.kind"
         },
         {
           "name": "public_status",
-          "type": "BOOLEAN",
+          "type": "PUBLIC_STATUS",
           "null": false,
           "uml": "album.public_status"
         },
         {
           "name": "date_of_creation",
-          "type": "DATE",
+          "type": "TIMESTAMP",
           "null": false,
           "uml": "album.date_of_creation"
-        },
-        {
-          "name": "number_of_drinks",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "album.number_of_drinks"
-        },
-        {
-          "name": "username",
-          "type": "VARCHAR(50)",
-          "null": false
         }
       ],
       "primary_key": [
-        "identifier"
+        "album_id"
       ],
       "foreign_keys": [
         {
           "columns": [
-            "username"
+            "user_email"
           ],
           "references": "User",
           "to": [
-            "username"
+            "email"
           ],
           "association": "owns:album/user",
           "multiplicity": "0..*",
           "on_delete": "CASCADE"
         }
+      ],
+      "omitted": [
+        {
+          "uml": "album.number_of_drinks",
+          "reason": "C30: Number of Drinks is counted from the Album Entries by the view Album_Details and is not stored."
+        }
       ]
     },
-    "Ingredient": {
-      "class": "ingredient",
+    "Album_Entry": {
+      "class": "includes",
+      "association": "includes:album/drink",
       "cell": [
-        0,
-        2
+        3,
+        2.5
       ],
       "columns": [
         {
-          "name": "name",
-          "type": "VARCHAR(100)",
-          "null": false,
-          "uml": "ingredient.name"
-        },
-        {
-          "name": "category",
-          "type": "VARCHAR(20)",
-          "null": false,
-          "uml": "ingredient.category"
-        },
-        {
-          "name": "alcohol_percentage",
-          "type": "DECIMAL(10,2)",
-          "null": false,
-          "uml": "ingredient.alcohol_percentage"
-        }
-      ],
-      "primary_key": [
-        "name"
-      ],
-      "foreign_keys": []
-    },
-    "Flavour_Preferences": {
-      "class": "flavour_preferences",
-      "cell": [
-        2,
-        2
-      ],
-      "columns": [
-        {
-          "name": "identifier",
+          "name": "album_entry_id",
           "type": "INTEGER",
           "null": false,
-          "uml": "flavour_preferences.identifier"
+          "assumed": "Surrogate key of Album Entry. The natural key (album_id, drink_id) is UNIQUE"
         },
         {
-          "name": "sweetness",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "flavour_preferences.sweetness"
-        },
-        {
-          "name": "sourness",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "flavour_preferences.sourness"
-        },
-        {
-          "name": "spiciness",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "flavour_preferences.spiciness"
-        },
-        {
-          "name": "bitterness",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "flavour_preferences.bitterness"
-        },
-        {
-          "name": "fruitiness",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "flavour_preferences.fruitiness"
-        },
-        {
-          "name": "herbalness",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "flavour_preferences.herbalness"
-        },
-        {
-          "name": "smokiness",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "flavour_preferences.smokiness"
-        },
-        {
-          "name": "fizziness",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "flavour_preferences.fizziness"
-        },
-        {
-          "name": "intensity",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "flavour_preferences.intensity"
-        }
-      ],
-      "primary_key": [
-        "identifier"
-      ],
-      "foreign_keys": []
-    },
-    "Review": {
-      "class": "review",
-      "cell": [
-        2,
-        1
-      ],
-      "columns": [
-        {
-          "name": "identifier",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "review.identifier"
-        },
-        {
-          "name": "number_of_stars",
-          "type": "INTEGER",
-          "null": false,
-          "uml": "review.number_of_stars"
-        },
-        {
-          "name": "notes",
-          "type": "VARCHAR(1000)",
-          "null": true,
-          "uml": "review.notes"
-        },
-        {
-          "name": "date_of_creation",
-          "type": "DATE",
-          "null": false,
-          "uml": "review.date_of_creation"
-        },
-        {
-          "name": "sweetness_perception",
-          "type": "VARCHAR(20)",
-          "null": false,
-          "uml": "review.sweetness_perception"
-        },
-        {
-          "name": "sourness_perception",
-          "type": "VARCHAR(20)",
-          "null": false,
-          "uml": "review.sourness_perception"
-        },
-        {
-          "name": "bitterness_perception",
-          "type": "VARCHAR(20)",
-          "null": false,
-          "uml": "review.bitterness_perception"
-        },
-        {
-          "name": "strength_perception",
-          "type": "VARCHAR(20)",
-          "null": false,
-          "uml": "review.strength_perception"
-        },
-        {
-          "name": "drink_version_id",
+          "name": "album_id",
           "type": "INTEGER",
           "null": false
         },
         {
-          "name": "username",
-          "type": "VARCHAR(50)",
+          "name": "drink_id",
+          "type": "INTEGER",
           "null": false
+        },
+        {
+          "name": "date_of_adding",
+          "type": "TIMESTAMP",
+          "null": false,
+          "uml": "includes.date_of_adding"
         }
       ],
       "primary_key": [
-        "identifier"
+        "album_entry_id"
       ],
       "foreign_keys": [
         {
           "columns": [
-            "drink_version_id"
+            "album_id"
           ],
-          "references": "Drink_Version",
+          "references": "Album",
           "to": [
-            "drink_version_id"
+            "album_id"
           ],
-          "association": "is about:drink_version/review",
+          "association": "includes:album/drink",
           "multiplicity": "0..*",
           "on_delete": "CASCADE"
         },
         {
           "columns": [
-            "username"
+            "drink_id"
           ],
-          "references": "User",
+          "references": "Drink",
           "to": [
-            "username"
+            "drink_id"
           ],
-          "association": "writes:review/user",
+          "association": "includes:album/drink",
           "multiplicity": "0..*",
           "on_delete": "CASCADE"
         }
+      ],
+      "unique": [
+        [
+          "album_id",
+          "drink_id"
+        ]
       ]
     },
     "Version_Ingredient": {
       "class": "contains",
       "association": "contains:drink_version/ingredient",
       "cell": [
-        0,
+        4,
         1
       ],
       "columns": [
+        {
+          "name": "version_ingredient_id",
+          "type": "INTEGER",
+          "null": false,
+          "assumed": "Surrogate key of Version Ingredient. The natural key (drink_version_id, ingredient_name) is UNIQUE"
+        },
         {
           "name": "drink_version_id",
           "type": "INTEGER",
@@ -624,20 +678,13 @@
         },
         {
           "name": "amount",
-          "type": "DECIMAL(10,2)",
+          "type": "INTEGER",
           "null": false,
           "uml": "contains.amount"
-        },
-        {
-          "name": "unit",
-          "type": "VARCHAR(20)",
-          "null": false,
-          "uml": "contains.unit"
         }
       ],
       "primary_key": [
-        "drink_version_id",
-        "ingredient_name"
+        "version_ingredient_id"
       ],
       "foreign_keys": [
         {
@@ -662,113 +709,245 @@
           ],
           "association": "contains:drink_version/ingredient",
           "multiplicity": "0..*",
-          "on_delete": "CASCADE"
+          "on_delete": "NO ACTION"
+        }
+      ],
+      "unique": [
+        [
+          "drink_version_id",
+          "ingredient_name"
+        ]
+      ]
+    },
+    "Ingredient": {
+      "class": "ingredient",
+      "cell": [
+        5,
+        1.5
+      ],
+      "columns": [
+        {
+          "name": "name",
+          "type": "VARCHAR(100)",
+          "null": false,
+          "uml": "ingredient.name"
+        },
+        {
+          "name": "strength",
+          "type": "DECIMAL(4,3)",
+          "null": false,
+          "uml": "ingredient.strength"
+        },
+        {
+          "name": "sweetness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "ingredient.flavour_profile.sweetness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "sourness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "ingredient.flavour_profile.sourness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "spiciness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "ingredient.flavour_profile.spiciness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "bitterness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "ingredient.flavour_profile.bitterness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "fruitiness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "ingredient.flavour_profile.fruitiness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "herbalness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "ingredient.flavour_profile.herbalness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "smokiness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "ingredient.flavour_profile.smokiness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "fizziness",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "ingredient.flavour_profile.fizziness",
+          "assumed": "C15: each value is a whole number from 0 to 10"
+        },
+        {
+          "name": "intensity",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "ingredient.intensity"
+        },
+        {
+          "name": "liquid_status",
+          "type": "LIQUID_STATUS",
+          "null": false,
+          "uml": "ingredient.liquid_status"
+        },
+        {
+          "name": "lower_quartile_amount",
+          "type": "DECIMAL(5,1)",
+          "null": false,
+          "uml": "ingredient.lower_quartile_amount"
+        },
+        {
+          "name": "median_amount",
+          "type": "DECIMAL(5,1)",
+          "null": false,
+          "uml": "ingredient.median_amount"
+        },
+        {
+          "name": "upper_quartile_amount",
+          "type": "DECIMAL(5,1)",
+          "null": false,
+          "uml": "ingredient.upper_quartile_amount"
+        }
+      ],
+      "primary_key": [
+        "name"
+      ],
+      "foreign_keys": []
+    },
+    "Drink": {
+      "class": "drink",
+      "cell": [
+        4,
+        2
+      ],
+      "columns": [
+        {
+          "name": "drink_id",
+          "type": "INTEGER",
+          "null": false,
+          "uml": "drink.identifier"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(100)",
+          "null": false,
+          "uml": "drink.name"
+        },
+        {
+          "name": "description",
+          "type": "VARCHAR(1000)",
+          "null": true,
+          "uml": "drink.description"
+        },
+        {
+          "name": "photo",
+          "type": "VARCHAR(255)",
+          "null": true,
+          "uml": "drink.photo"
+        },
+        {
+          "name": "date_of_creation",
+          "type": "TIMESTAMP",
+          "null": false,
+          "uml": "drink.date_of_creation"
+        }
+      ],
+      "primary_key": [
+        "drink_id"
+      ],
+      "foreign_keys": [],
+      "omitted": [
+        {
+          "uml": "drink.popularity",
+          "reason": "C26: Popularity is calculated by the view Drink_Details and is not stored."
+        },
+        {
+          "uml": "drink.average_rating",
+          "reason": "C26: Average rating is calculated by the view Drink_Details and is not stored."
         }
       ]
     },
-    "Liked_Ingredient": {
-      "association": "likes:ingredient/user",
+    "Ingredient_Pair": {
+      "class": "pairs_with",
+      "association": "pairs with:ingredient/ingredient:other",
       "cell": [
-        1,
+        5,
         2.5
       ],
       "columns": [
         {
-          "name": "username",
-          "type": "VARCHAR(50)",
+          "name": "ingredient_pair_id",
+          "type": "INTEGER",
+          "null": false,
+          "assumed": "Surrogate key of Ingredient Pair. The natural key (first_ingredient_name, second_ingredient_name) is UNIQUE"
+        },
+        {
+          "name": "first_ingredient_name",
+          "type": "VARCHAR(100)",
           "null": false
         },
         {
-          "name": "ingredient_name",
+          "name": "second_ingredient_name",
           "type": "VARCHAR(100)",
           "null": false
+        },
+        {
+          "name": "compatibility",
+          "type": "DECIMAL(3,2)",
+          "null": false,
+          "uml": "pairs_with.compatibility"
         }
       ],
       "primary_key": [
-        "username",
-        "ingredient_name"
+        "ingredient_pair_id"
       ],
       "foreign_keys": [
         {
           "columns": [
-            "username"
-          ],
-          "references": "User",
-          "to": [
-            "username"
-          ],
-          "association": "likes:ingredient/user",
-          "multiplicity": "0..*",
-          "on_delete": "CASCADE"
-        },
-        {
-          "columns": [
-            "ingredient_name"
+            "first_ingredient_name"
           ],
           "references": "Ingredient",
           "to": [
             "name"
           ],
-          "association": "likes:ingredient/user",
-          "multiplicity": "0..*",
-          "on_delete": "CASCADE"
-        }
-      ]
-    },
-    "Album_Entry": {
-      "class": "includes",
-      "association": "includes:album/drink",
-      "cell": [
-        2,
-        0
-      ],
-      "columns": [
-        {
-          "name": "album_identifier",
-          "type": "INTEGER",
-          "null": false
-        },
-        {
-          "name": "drink_identifier",
-          "type": "INTEGER",
-          "null": false
-        },
-        {
-          "name": "date_of_adding",
-          "type": "DATE",
-          "null": false,
-          "uml": "includes.date_of_adding"
-        }
-      ],
-      "primary_key": [
-        "album_identifier",
-        "drink_identifier"
-      ],
-      "foreign_keys": [
-        {
-          "columns": [
-            "album_identifier"
-          ],
-          "references": "Album",
-          "to": [
-            "identifier"
-          ],
-          "association": "includes:album/drink",
+          "association": "pairs with:ingredient/ingredient:other",
           "multiplicity": "0..*",
           "on_delete": "CASCADE"
         },
         {
           "columns": [
-            "drink_identifier"
+            "second_ingredient_name"
           ],
-          "references": "Drink",
+          "references": "Ingredient",
           "to": [
-            "identifier"
+            "name"
           ],
-          "association": "includes:album/drink",
+          "association": "pairs with:ingredient/ingredient:other",
           "multiplicity": "0..*",
           "on_delete": "CASCADE"
         }
+      ],
+      "unique": [
+        [
+          "first_ingredient_name",
+          "second_ingredient_name"
+        ]
       ]
     }
   }

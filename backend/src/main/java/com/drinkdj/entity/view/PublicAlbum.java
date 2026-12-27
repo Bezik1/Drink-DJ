@@ -5,10 +5,13 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.Getter;
+
 import org.hibernate.annotations.Immutable;
 
 @Entity
 @Immutable
+@Getter
 @Table(name = "public_album")
 public class PublicAlbum {
 

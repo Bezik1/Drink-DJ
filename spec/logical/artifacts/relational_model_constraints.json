@@ -1,44 +1,25 @@
 {
-  "relational": {
-    "file": "spec/logical/artifacts/relational_model_diagram.json"
-  },
   "uml_constraints": {
     "file": "spec/conceptual/artifacts/uml_class_diagram_constraints.json",
-    "sha256": "dacb1965b26740e748bfccf62a500b24de3b2ace6c14d6b6c6bc1b02f2c76010"
+    "sha256": "10a7d7c8eb8931b4ec08871ffb7de67003d3be40153d2b81f5b7c86a35cd0509"
   },
-  "covered": {},
   "constraints": [
     {
-      "id": "C02",
-      "kind": "domain",
-      "tables": [
-        "Album"
-      ],
-      "columns": [
-        "Album.kind"
-      ],
-      "text": "Kind value can be equal only to “favourites”, “to_check_out”, “your_drinks” or “custom”.",
-      "from": [
-        "R37",
-        "R39"
-      ]
-    },
-    {
-      "id": "C03",
+      "id": "C01",
       "kind": "domain",
       "tables": [
         "Ingredient"
       ],
       "columns": [
-        "Ingredient.category"
+        "Ingredient.liquid_status"
       ],
-      "text": "Category value can be equal only to “alcohol” or “addition”.",
+      "text": "Liquid Status value can be equal only to “liquid” or “non_liquid”.",
       "from": [
-        "R17"
+        "R20"
       ]
     },
     {
-      "id": "C04",
+      "id": "C02",
       "kind": "domain",
       "tables": [
         "Review"
@@ -49,186 +30,189 @@
         "Review.bitterness_perception",
         "Review.strength_perception"
       ],
-      "text": "Sweetness Perception value, Sourness Perception value, Bitterness Perception value and Strength Perception value can be equal only to “not_rated”, “too_little”, “just_right” or “too_much”.",
-      "assumed": "Values of the enumeration Perception of the UML"
+      "text": "Perception value can be equal only to “not_rated”, “too_little”, “just_right” or “too_much”. A perception, that is not given, is “not_rated”.",
+      "uml": [
+        "C20"
+      ],
+      "from": [
+        "R41"
+      ]
+    },
+    {
+      "id": "C03",
+      "kind": "domain",
+      "tables": [
+        "Album"
+      ],
+      "columns": [
+        "Album.kind"
+      ],
+      "text": "Album Kind value can be equal only to “favourites”, “to_check_out”, “your_drinks” or “custom”. An Album without a given kind is “custom”.",
+      "from": [
+        "R47"
+      ]
+    },
+    {
+      "id": "C04",
+      "kind": "domain",
+      "tables": [
+        "Album"
+      ],
+      "columns": [
+        "Album.public_status"
+      ],
+      "text": "Public Status value can be equal only to “private” or “public”.",
+      "uml": [
+        "C27"
+      ],
+      "from": [
+        "R51"
+      ]
     },
     {
       "id": "C05",
       "kind": "domain",
       "tables": [
-        "Ingredient"
+        "User"
       ],
-      "text": "alcohol_percentage of an Ingredient is a number from 0 to 100.",
-      "from": [
-        "R18"
+      "columns": [
+        "User.password"
       ],
+      "text": "Password stores only a bcrypt hash: 60 characters, that start with $2a$, $2b$ or $2y$ and a cost from 04 to 31. A plain-text password is never stored.",
       "uml": [
-        "C10"
+        "C02"
+      ],
+      "from": [
+        "R54"
       ]
     },
     {
       "id": "C06",
-      "kind": "domain",
+      "kind": "uniqueness",
       "tables": [
-        "Flavour_Preferences"
+        "User"
       ],
-      "text": "sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness are whole numbers from 0 to 10, and intensity is a whole number from 1 to 10.",
-      "from": [
-        "R26"
+      "columns": [
+        "User.username"
       ],
+      "text": "Email of a User has the form of an email address. Username of a User is unique, so a User can log in with its email or its username.",
       "uml": [
-        "C16"
+        "C01"
+      ],
+      "from": [
+        "R02"
       ]
     },
     {
       "id": "C07",
       "kind": "domain",
       "tables": [
-        "Review"
+        "Passkey"
       ],
-      "text": "number_of_stars of a Review is a whole number from 1 to 5.",
-      "from": [
-        "R31"
+      "columns": [
+        "Passkey.public_key"
       ],
+      "text": "Passkey stores only its public key, which is not empty. The private key is never stored.",
       "uml": [
-        "C18"
+        "C02"
+      ],
+      "from": [
+        "R04",
+        "R54"
       ]
     },
     {
       "id": "C08",
-      "kind": "domain",
+      "kind": "uniqueness",
       "tables": [
-        "Version_Ingredient"
+        "Drink_Version"
       ],
-      "text": "amount of a Version_Ingredient row is greater than 0.",
-      "assumed": "An ingredient of a drink must have a positive amount, although the matrix does not say it.",
+      "columns": [
+        "Drink_Version.drink_id",
+        "Drink_Version.version_number"
+      ],
+      "text": "The combination of Drink Id and Version Number of a Drink Version is unique.",
       "uml": [
-        "C26"
+        "C04"
+      ],
+      "from": [
+        "R08"
       ]
     },
     {
       "id": "C09",
-      "kind": "uniqueness",
+      "kind": "rule",
       "tables": [
-        "User"
+        "Drink_Version",
+        "Drink"
       ],
-      "text": "Email of a User is unique among all Users.",
-      "from": [
-        "R02"
-      ],
+      "text": "Version numbers of a Drink are consecutive numbers starting from 1, so a new Drink Version gets the highest version number of its Drink plus one.",
       "uml": [
-        "C01"
+        "C04"
+      ],
+      "from": [
+        "R10"
       ]
     },
     {
       "id": "C10",
-      "kind": "uniqueness",
+      "kind": "rule",
       "tables": [
         "Drink_Version"
       ],
-      "columns": [
-        "Drink_Version.drink_identifier",
-        "Drink_Version.version_number"
+      "text": "The base Drink Version of a Drink Version belongs to the same Drink and has a lower version number. The first Drink Version of a Drink has no base.",
+      "uml": [
+        "C05"
       ],
-      "text": "The combination of Drink Identifier and Version Number of Drink Version is unique. It is the natural key of Drink Version, kept next to its surrogate key drink_version_id.",
-      "assumed": "UNIQUE set of the model"
+      "from": [
+        "R11"
+      ]
     },
     {
       "id": "C11",
-      "kind": "uniqueness",
+      "kind": "rule",
       "tables": [
         "Drink_Version"
       ],
-      "columns": [
-        "Drink_Version.flavour_preferences_identifier"
+      "text": "A new Drink Version continues a branch only from the latest Drink Version of that branch. Branch is not empty.",
+      "uml": [
+        "C06"
       ],
-      "text": "Flavour Preferences Identifier of Drink Version is unique.",
       "from": [
-        "R28",
-        "R29"
+        "R12"
       ]
     },
     {
       "id": "C12",
-      "kind": "uniqueness",
+      "kind": "rule",
       "tables": [
-        "User"
+        "Drink_Version"
       ],
-      "columns": [
-        "User.flavour_preferences_identifier"
+      "text": "A Drink Version is never updated, a change is saved as a new Drink Version. Only its Author Email is set to empty, when its author deletes the account.",
+      "uml": [
+        "C07"
       ],
-      "text": "Flavour Preferences Identifier of User is unique.",
       "from": [
-        "R27",
-        "R29"
+        "R09",
+        "R16",
+        "R53"
       ]
     },
     {
       "id": "C13",
       "kind": "rule",
       "tables": [
-        "User",
-        "Drink_Version",
-        "Review",
-        "Album"
+        "Drink",
+        "Drink_Version"
       ],
-      "text": "profile_image of a User, message of a Drink Version, notes of a Review, and icon and photo of an Album can be empty.",
+      "text": "Every Drink has at least one Drink Version.",
       "from": [
-        "R03",
-        "R13",
-        "R33",
-        "R40"
-      ],
-      "uml": [
-        "C02"
+        "R08"
       ]
     },
     {
       "id": "C14",
-      "kind": "rule",
-      "tables": [
-        "Drink",
-        "Drink_Version"
-      ],
-      "text": "Version numbers of the Drink Versions of a Drink are consecutive numbers starting from 1. add_version() gives the new Drink Version the highest version number of its Drink plus one.",
-      "from": [
-        "R10"
-      ],
-      "uml": [
-        "C05"
-      ]
-    },
-    {
-      "id": "C15",
-      "kind": "rule",
-      "tables": [
-        "Drink_Version"
-      ],
-      "text": "base_drink_version_id of a Drink Version references a Drink Version of the same Drink with a lower version_number. Only version 1 is based on no Drink Version.",
-      "from": [
-        "R11"
-      ],
-      "uml": [
-        "C06"
-      ]
-    },
-    {
-      "id": "C16",
-      "kind": "rule",
-      "tables": [
-        "Drink_Version"
-      ],
-      "text": "Each Drink Version belongs to a branch of its Drink. A new Drink Version continues a branch only from the Drink Version of that branch with the highest version_number.",
-      "from": [
-        "R12"
-      ],
-      "uml": [
-        "C07"
-      ]
-    },
-    {
-      "id": "C17",
-      "kind": "rule",
+      "kind": "derivation",
       "tables": [
         "Drink",
         "Drink_Version",
@@ -236,308 +220,407 @@
         "Ingredient"
       ],
       "text": "Base spirit of a Drink is calculated by the view Drink_Details as the name of the liquid Ingredient with strength greater than 0, that has the largest amount in its latest Drink Version, as described by the UML constraint C08. It is not stored, and it is empty, when there is no such Ingredient, for example in a mocktail.",
+      "uml": [
+        "C08"
+      ],
       "from": [
         "R14",
         "R31"
+      ]
+    },
+    {
+      "id": "C15",
+      "kind": "domain",
+      "tables": [
+        "Ingredient",
+        "Flavour_Preferences"
       ],
+      "columns": [
+        "Ingredient.strength",
+        "Ingredient.sweetness",
+        "Ingredient.sourness",
+        "Ingredient.spiciness",
+        "Ingredient.bitterness",
+        "Ingredient.fruitiness",
+        "Ingredient.herbalness",
+        "Ingredient.smokiness",
+        "Ingredient.fizziness",
+        "Flavour_Preferences.strength",
+        "Flavour_Preferences.sweetness",
+        "Flavour_Preferences.sourness",
+        "Flavour_Preferences.spiciness",
+        "Flavour_Preferences.bitterness",
+        "Flavour_Preferences.fruitiness",
+        "Flavour_Preferences.herbalness",
+        "Flavour_Preferences.smokiness",
+        "Flavour_Preferences.fizziness"
+      ],
+      "text": "Strength is a number from 0 to 1. Sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness and fizziness are whole numbers from 0 to 10.",
       "uml": [
-        "C08"
+        "C09",
+        "C10",
+        "C17"
+      ],
+      "from": [
+        "R18",
+        "R19",
+        "R32"
+      ]
+    },
+    {
+      "id": "C16",
+      "kind": "domain",
+      "tables": [
+        "Ingredient"
+      ],
+      "columns": [
+        "Ingredient.intensity"
+      ],
+      "text": "Intensity of an Ingredient is a whole number from 1 to 10.",
+      "uml": [
+        "C09"
+      ],
+      "from": [
+        "R20"
+      ]
+    },
+    {
+      "id": "C17",
+      "kind": "uniqueness",
+      "tables": [
+        "Ingredient_Pair"
+      ],
+      "columns": [
+        "Ingredient_Pair.first_ingredient_name",
+        "Ingredient_Pair.second_ingredient_name"
+      ],
+      "text": "The combination of First Ingredient Name and Second Ingredient Name of an Ingredient Pair is unique, and the first name is before the second one in the alphabetical order. So a pair is stored once for both directions and an Ingredient is never paired with itself.",
+      "uml": [
+        "C11"
+      ],
+      "from": [
+        "R21",
+        "R22"
       ]
     },
     {
       "id": "C18",
-      "kind": "rule",
+      "kind": "domain",
       "tables": [
-        "Drink",
-        "Drink_Version",
-        "User"
+        "Ingredient_Pair"
       ],
-      "text": "add_version() can be called by any User, also for a Drink authored by someone else. The new Drink Version is authored by the calling User, and the Drink Version, on which it is based, is not changed.",
-      "from": [
-        "R15",
-        "R16"
+      "columns": [
+        "Ingredient_Pair.compatibility"
       ],
+      "text": "Compatibility is a number from 0 to 1. Two Ingredients without an Ingredient Pair have compatibility 0.",
       "uml": [
-        "C09"
+        "C11"
+      ],
+      "from": [
+        "R21",
+        "R22"
       ]
     },
     {
       "id": "C19",
-      "kind": "rule",
+      "kind": "uniqueness",
       "tables": [
-        "Drink_Version"
+        "Version_Ingredient"
       ],
-      "text": "A Drink Version is a mocktail exactly when its total_alcohol_percentage is 0. Every other Drink Version is alcoholic.",
-      "from": [
-        "R23"
+      "columns": [
+        "Version_Ingredient.drink_version_id",
+        "Version_Ingredient.ingredient_name"
       ],
+      "text": "The combination of Drink Version Id and Ingredient Name of a Version Ingredient is unique. Amount is a whole number greater than 0.",
       "uml": [
-        "C13"
+        "C12"
+      ],
+      "from": [
+        "R23",
+        "R24"
       ]
     },
     {
       "id": "C20",
       "kind": "rule",
       "tables": [
-        "Flavour_Preferences",
-        "User",
+        "Version_Ingredient",
         "Drink_Version"
       ],
-      "text": "Each Flavour Preferences belongs either to exactly one User or to exactly one Drink Version, never to both.",
+      "text": "Every Drink Version has at least one Version Ingredient.",
       "from": [
-        "R27",
-        "R28",
-        "R29"
-      ],
-      "uml": [
-        "C17"
+        "R23"
       ]
     },
     {
       "id": "C21",
-      "kind": "rule",
+      "kind": "uniqueness",
       "tables": [
-        "Album",
-        "User"
+        "Flavour_Preferences"
       ],
-      "text": "Each User has exactly one Album of the kinds favourites, to_check_out and your_drinks, and these Albums cannot be deleted.",
-      "from": [
-        "R39"
+      "columns": [
+        "Flavour_Preferences.user_email"
       ],
+      "text": "Each row of Flavour Preferences has either a User Email or a Drink Version Id, never both. User Email and Drink Version Id are each unique.",
       "uml": [
-        "C19"
+        "C17"
+      ],
+      "from": [
+        "R34"
       ]
     },
     {
       "id": "C22",
-      "kind": "rule",
+      "kind": "uniqueness",
       "tables": [
-        "Album"
+        "Flavour_Preferences",
+        "User",
+        "Drink_Version"
       ],
-      "text": "An Album without an icon uses the default icon.",
-      "from": [
-        "R40"
+      "columns": [
+        "Flavour_Preferences.drink_version_id"
       ],
+      "text": "Every User and every Drink Version has exactly one row of Flavour Preferences.",
       "uml": [
-        "C20"
+        "C17"
+      ],
+      "from": [
+        "R33",
+        "R34"
       ]
     },
     {
       "id": "C23",
-      "kind": "rule",
+      "kind": "derivation",
       "tables": [
-        "Album",
-        "Drink",
         "Drink_Version",
-        "User"
+        "Version_Ingredient",
+        "Ingredient",
+        "Ingredient_Pair",
+        "Flavour_Preferences"
       ],
-      "text": "The Album of the kind your_drinks includes exactly the Drinks, which have a Drink Version authored by the owner of the Album.",
-      "from": [
-        "R44"
-      ],
+      "text": "Strength, mocktail status, flavour profile, compatibility score and score of a Drink Version are calculated by the view Drink_Version_Details with the functions of the schema utils, as described by the UML constraints C13 to C18. They are not stored.",
       "uml": [
-        "C22"
+        "C13",
+        "C14",
+        "C15",
+        "C16",
+        "C18"
+      ],
+      "from": [
+        "R25",
+        "R26",
+        "R27",
+        "R28",
+        "R29",
+        "R30",
+        "R31",
+        "R35",
+        "R36",
+        "R37"
       ]
     },
     {
       "id": "C24",
-      "kind": "rule",
+      "kind": "derivation",
       "tables": [
-        "Album",
+        "Drink_Version",
+        "Flavour_Preferences",
         "User"
       ],
-      "text": "share() and withdraw() can be called only by the owner of the Album. share() sets public_status to true and withdraw() sets it to false.",
-      "from": [
-        "R45"
-      ],
+      "text": "Estimated match and suggested Ingredients are calculated by the functions utils.fn_calculate_estimated_match and utils.fn_suggest_ingredients. They are not stored.",
       "uml": [
-        "C23"
+        "C19"
+      ],
+      "from": [
+        "R38",
+        "R39"
       ]
     },
     {
       "id": "C25",
+      "kind": "domain",
+      "tables": [
+        "Review"
+      ],
+      "columns": [
+        "Review.number_of_stars"
+      ],
+      "text": "Number of stars of a Review is a whole number from 1 to 5.",
+      "uml": [
+        "C20"
+      ],
+      "from": [
+        "R41"
+      ]
+    },
+    {
+      "id": "C26",
+      "kind": "derivation",
+      "tables": [
+        "Drink",
+        "Review",
+        "Album_Entry"
+      ],
+      "text": "Average rating and popularity of a Drink are calculated by the view Drink_Details. They are not stored.",
+      "uml": [
+        "C21"
+      ],
+      "from": [
+        "R43",
+        "R44"
+      ]
+    },
+    {
+      "id": "C27",
+      "kind": "uniqueness",
+      "tables": [
+        "Like"
+      ],
+      "columns": [
+        "Like.user_email",
+        "Like.ingredient_name"
+      ],
+      "text": "The combination of User Email and Ingredient Name of a Like is unique.",
+      "uml": [
+        "C22"
+      ],
+      "from": [
+        "R45"
+      ]
+    },
+    {
+      "id": "C28",
+      "kind": "uniqueness",
+      "tables": [
+        "Album"
+      ],
+      "columns": [
+        "Album.user_email",
+        "Album.kind"
+      ],
+      "text": "The combination of User Email and Kind of an Album is unique, when the kind is not “custom”.",
+      "uml": [
+        "C23"
+      ],
+      "from": [
+        "R47"
+      ]
+    },
+    {
+      "id": "C29",
       "kind": "rule",
       "tables": [
         "Album",
         "User"
       ],
-      "text": "A private Album is visible only to its owner. A public Album is visible to all Users and Guests.",
-      "from": [
-        "R46"
-      ],
+      "text": "Every User owns an Album of the kinds favourites, to_check_out and your_drinks. These Albums cannot be deleted, and their kind and owner cannot be changed.",
       "uml": [
-        "C24"
-      ]
-    },
-    {
-      "id": "C26",
-      "kind": "rule",
-      "tables": [
-        "User",
-        "Passkey",
-        "Flavour_Preferences",
-        "Review",
-        "Album"
+        "C23"
       ],
-      "text": "Deleting a User deletes its Passkeys, its Flavour Preferences, its Reviews, its liked Ingredients and its Albums.",
       "from": [
-        "R47"
-      ],
-      "uml": [
-        "C25"
-      ]
-    },
-    {
-      "id": "C27",
-      "kind": "derivation",
-      "tables": [
-        "Drink"
-      ],
-      "columns": [
-        "Drink.popularity"
-      ],
-      "text": "Popularity of a Drink is calculated from the number of Reviews of all its Drink Versions and the number of Albums, that include the Drink. It is set by the database and cannot be changed directly.",
-      "from": [
-        "R35"
-      ],
-      "uml": [
-        "C03"
-      ]
-    },
-    {
-      "id": "C28",
-      "kind": "derivation",
-      "tables": [
-        "Drink",
-        "Drink_Version",
-        "Review"
-      ],
-      "text": "average_rating of a Drink is the average of number_of_stars of the Reviews of all its Drink Versions. It is set by the database and cannot be changed directly.",
-      "from": [
-        "R34"
-      ],
-      "uml": [
-        "C04"
-      ],
-      "columns": [
-        "Drink.average_rating"
-      ]
-    },
-    {
-      "id": "C29",
-      "kind": "derivation",
-      "tables": [
-        "Drink_Version",
-        "Version_Ingredient"
-      ],
-      "text": "total_volume of a Drink Version is the sum of the amounts of its Version_Ingredient rows, converted to one unit. It is set by the database and cannot be changed directly.",
-      "from": [
-        "R21"
-      ],
-      "uml": [
-        "C11"
-      ],
-      "columns": [
-        "Drink_Version.total_volume"
+        "R47",
+        "R48"
       ]
     },
     {
       "id": "C30",
       "kind": "derivation",
       "tables": [
-        "Drink_Version",
-        "Version_Ingredient",
-        "Ingredient"
+        "Album",
+        "Album_Entry"
       ],
-      "text": "total_alcohol_percentage of a Drink Version is the sum of amount times alcohol_percentage of its Ingredients, divided by total_volume. It is set by the database and cannot be changed directly.",
-      "from": [
-        "R22"
-      ],
+      "text": "An Album without an icon shows “default_album_icon”, and its number of Drinks is counted from its Album Entries, in the view Album_Details. They are not stored.",
       "uml": [
-        "C12"
+        "C24"
       ],
-      "columns": [
-        "Drink_Version.total_alcohol_percentage"
+      "from": [
+        "R48",
+        "R50"
       ]
     },
     {
       "id": "C31",
-      "kind": "derivation",
+      "kind": "uniqueness",
       "tables": [
-        "Drink_Version",
-        "Version_Ingredient",
-        "Ingredient"
-      ],
-      "text": "flavour_distribution of a Drink Version is calculated from the amounts and the Ingredients it contains. It is set by the database and cannot be changed directly.",
-      "from": [
-        "R24"
-      ],
-      "uml": [
-        "C14"
+        "Album_Entry"
       ],
       "columns": [
-        "Drink_Version.flavour_distribution"
+        "Album_Entry.album_id",
+        "Album_Entry.drink_id"
+      ],
+      "text": "The combination of Album Id and Drink Id of an Album Entry is unique.",
+      "uml": [
+        "C25"
+      ],
+      "from": [
+        "R49"
       ]
     },
     {
       "id": "C32",
-      "kind": "derivation",
+      "kind": "rule",
       "tables": [
-        "Drink_Version",
-        "Flavour_Preferences"
+        "Album_Entry",
+        "Album",
+        "Drink_Version"
       ],
-      "text": "estimated_match of a Drink Version is a percentage from 0 to 100, calculated from its Ingredients and the Flavour Preferences it prefers, when it is saved. It is set by the database and cannot be changed directly.",
-      "from": [
-        "R25"
-      ],
+      "text": "The your_drinks Album of a User includes exactly the Drinks, that have a Drink Version authored by this User. A new Drink Version adds its Drink to this Album.",
       "uml": [
-        "C15"
+        "C26"
       ],
-      "columns": [
-        "Drink_Version.estimated_match"
+      "from": [
+        "R50"
       ]
     },
     {
       "id": "C33",
-      "kind": "derivation",
+      "kind": "rule",
       "tables": [
-        "Album",
-        "Album_Entry"
+        "Album"
       ],
-      "text": "number_of_drinks of an Album is the number of its Album_Entry rows. It is set by the database and cannot be changed directly.",
-      "from": [
-        "R43"
-      ],
+      "text": "A new Album is private. Only its owner can share it and withdraw it.",
       "uml": [
-        "C21"
+        "C27"
       ],
-      "columns": [
-        "Album.number_of_drinks"
+      "from": [
+        "R51"
       ]
     },
     {
       "id": "C34",
-      "kind": "referential",
+      "kind": "rule",
       "tables": [
-        "Drink_Version",
+        "Album",
+        "Album_Entry",
         "User"
       ],
-      "text": "Deleting a User sets Author Username of Drink Version to NULL.",
+      "text": "The view Public_Album shows only public Albums, with the username of their owner and never the email, and the view Public_Album_Entry shows only the Drinks of public Albums.",
+      "uml": [
+        "C28"
+      ],
       "from": [
-        "R15",
-        "R16"
+        "R06",
+        "R52"
       ]
     },
     {
       "id": "C35",
       "kind": "referential",
       "tables": [
-        "Drink_Version",
-        "Drink_Version"
+        "Passkey",
+        "Flavour_Preferences",
+        "Review",
+        "Like",
+        "Album",
+        "User"
       ],
-      "text": "Deleting a Drink Version sets Base Drink Version Id of Drink Version to NULL.",
+      "text": "Deleting a User deletes every row of Passkey, Flavour Preferences, Review, Like and Album, that references it.",
+      "uml": [
+        "C29"
+      ],
       "from": [
-        "R11"
+        "R53"
       ]
     },
     {
@@ -545,83 +628,77 @@
       "kind": "referential",
       "tables": [
         "Drink_Version",
-        "Drink"
+        "User"
       ],
-      "text": "Deleting a Drink deletes every row of Drink Version, that references it.",
+      "columns": [
+        "Drink_Version.author_email"
+      ],
+      "text": "Deleting a User sets the Author Email of every Drink Version, that references it, to empty.",
+      "uml": [
+        "C29"
+      ],
       "from": [
-        "R08",
-        "R10"
+        "R15",
+        "R53"
       ]
     },
     {
       "id": "C37",
       "kind": "referential",
       "tables": [
-        "Passkey",
-        "User"
+        "Drink_Version",
+        "Drink"
       ],
-      "text": "Deleting a User deletes every row of Passkey, that references it.",
+      "text": "Deleting a Drink deletes every row of Drink Version, that references it, and deleting a Drink Version deletes every Drink Version, that is based on it.",
       "from": [
-        "R04",
-        "R05"
+        "R08",
+        "R11"
       ]
     },
     {
       "id": "C38",
       "kind": "referential",
       "tables": [
-        "Album",
-        "User"
+        "Version_Ingredient",
+        "Flavour_Preferences",
+        "Review",
+        "Drink_Version"
       ],
-      "text": "Deleting a User deletes every row of Album, that references it.",
+      "text": "Deleting a Drink Version deletes every row of Version Ingredient, Flavour Preferences and Review, that references it.",
       "from": [
-        "R38",
-        "R39"
+        "R23",
+        "R34",
+        "R42"
       ]
     },
     {
       "id": "C39",
       "kind": "referential",
       "tables": [
-        "Review",
-        "Drink_Version",
-        "User"
+        "Version_Ingredient",
+        "Ingredient"
       ],
-      "text": "Deleting a Drink Version or a User deletes every row of Review, that references it.",
+      "text": "An Ingredient, that a row of Version Ingredient references, cannot be deleted.",
       "from": [
-        "R32",
-        "R30"
+        "R23"
       ]
     },
     {
       "id": "C40",
       "kind": "referential",
       "tables": [
-        "Version_Ingredient",
-        "Drink_Version",
+        "Ingredient_Pair",
+        "Like",
         "Ingredient"
       ],
-      "text": "Deleting a Drink Version or an Ingredient deletes every row of Version Ingredient, that references it.",
+      "text": "Deleting an Ingredient deletes every row of Ingredient Pair and Like, that references it.",
       "from": [
-        "R19",
-        "R20"
+        "R21",
+        "R45"
       ]
     },
     {
       "id": "C41",
-      "kind": "referential",
-      "tables": [
-        "Liked_Ingredient",
-        "User",
-        "Ingredient"
-      ],
-      "text": "Deleting a User or an Ingredient deletes every row of Liked Ingredient, that references it.",
-      "from": [
-        "R36"
-      ]
-    },
-    {
-      "id": "C42",
       "kind": "referential",
       "tables": [
         "Album_Entry",
@@ -630,10 +707,52 @@
       ],
       "text": "Deleting an Album or a Drink deletes every row of Album Entry, that references it.",
       "from": [
-        "R41",
-        "R42",
-        "R44"
+        "R49"
+      ]
+    },
+    {
+      "id": "C42",
+      "kind": "domain",
+      "tables": [
+        "Ingredient"
+      ],
+      "columns": [
+        "Ingredient.lower_quartile_amount",
+        "Ingredient.median_amount",
+        "Ingredient.upper_quartile_amount"
+      ],
+      "text": "Lower Quartile Amount of an Ingredient is greater than 0, and its Median Amount is between Lower Quartile Amount and Upper Quartile Amount, or equal to one of them.",
+      "uml": [
+        "C30"
+      ],
+      "from": [
+        "R55",
+        "R56"
+      ]
+    },
+    {
+      "id": "C43",
+      "kind": "derivation",
+      "tables": [
+        "Drink_Version",
+        "Version_Ingredient",
+        "Ingredient",
+        "Ingredient_Pair",
+        "Flavour_Preferences"
+      ],
+      "text": "Recommended Ingredients, their recommended amounts and recommendation scores are calculated by the backend, as described by the UML constraint C31. They are not stored.",
+      "uml": [
+        "C31"
+      ],
+      "from": [
+        "R57",
+        "R58",
+        "R59",
+        "R60"
       ]
     }
-  ]
+  ],
+  "covered": {
+    "C03": "Credential Identifier is the primary key of Passkey, so it is unique."
+  }
 }

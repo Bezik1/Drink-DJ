@@ -113,9 +113,6 @@ public final class CatalogCache {
         this.nonSpiritBaseFactorFlat = nonSpiritBaseFactorFlat;
     }
 
-    /*
-    Build a precomputed {CatalogCache} from an ordered ingredient list and the matrix.
-    */
     public static CatalogCache fromIngredients(List<IngredientSpec> ingredients, double[][] compatMatrix) {
         Objects.requireNonNull(ingredients, "ingredients must not be null");
         Objects.requireNonNull(compatMatrix, "compatMatrix must not be null");
@@ -308,9 +305,6 @@ public final class CatalogCache {
         return fromIngredients(ingredients, M);
     }
 
-    /*
-    Load {ingredients.csv} and {compatibility_matrix.csv} directly from disk.
-    */
     public static CatalogCache fromCsv(Path ingredientsCsv, Path compatibilityMatrixCsv) throws IOException {
         List<IngredientSpec> ingredients = new ArrayList<>();
         try (BufferedReader br = Files.newBufferedReader(ingredientsCsv, StandardCharsets.UTF_8)) {
