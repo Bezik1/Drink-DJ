@@ -11,8 +11,11 @@ Testcontainers of the tests. Gradle runs through the Gradle Wrapper
 ```bash
 # Start the database once, from the backend folder, Docker must be running
 # It creates drink_dj and runs the scripts of the database folder on it,
-# including the test procedures and the test data
+# including the test procedures, the test data and the catalogue of ingredients
 docker compose up -d
+
+# Create the database again after a change of its scripts, it deletes all its data
+docker compose down -v && docker compose up -d
 
 # Run the application with the dev profile, from the backend folder
 # The dev profile points it at the database above and sets a JWT secret for local use

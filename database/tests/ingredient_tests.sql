@@ -10,8 +10,8 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Insert a new Ingredient, with a unique name and strength 0.400.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$
 );
 
@@ -25,11 +25,11 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Insert two new Ingredients, with strength 0 and 1.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Water', 0, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Water', 0, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Pure Alcohol', 1, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Pure Alcohol', 1, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$
 );
 
@@ -44,8 +44,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with a name, that is already in the database.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Gin', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Gin', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$,
 	'pk_ingredient'
 );
@@ -61,8 +61,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with a blank name.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES (NULL, 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES (NULL, 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$,
 	'column "name" of relation "ingredient"'
 );
@@ -78,8 +78,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with an empty name.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES (' ', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES (' ', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$,
 	'check_name'
 );
@@ -95,8 +95,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with strength 1.2.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', 1.2, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 1.2, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$,
 	'check_strength'
 );
@@ -112,8 +112,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with strength -0.1.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', -0.1, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', -0.1, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$,
 	'check_strength'
 );
@@ -129,8 +129,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with a blank strength.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', NULL, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', NULL, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$,
 	'column "strength" of relation "ingredient"'
 );
@@ -146,11 +146,11 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Insert two new Ingredients, with every flavour 0 and with every flavour 10.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Water', 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Water', 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 'liquid', 22.5, 30, 45);
 
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Flavour Bomb', 0, 10, 10, 10, 10, 10, 10, 10, 10, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Flavour Bomb', 0, 10, 10, 10, 10, 10, 10, 10, 10, 6, 'liquid', 22.5, 30, 45);
 	$test$
 );
 
@@ -165,8 +165,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with smokiness 11.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 11, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 11, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$,
 	'check_flavour_levels'
 );
@@ -182,8 +182,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with sweetness -1.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', 0.400, -1, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, -1, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$,
 	'check_flavour_levels'
 );
@@ -199,8 +199,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with a blank sourness.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', 0.400, 0, NULL, 2, 1, 1, 1, 1, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, NULL, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
 	$test$,
 	'column "sourness" of relation "ingredient"'
 );
@@ -217,11 +217,11 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Insert two new Ingredients, with intensity 1 and liquid, and with intensity 10 and non_liquid.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Water', 0, 0, 0, 2, 1, 1, 1, 1, 0, 1, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Water', 0, 0, 0, 2, 1, 1, 1, 1, 0, 1, 'liquid', 22.5, 30, 45);
 
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Chili', 0, 0, 0, 2, 1, 1, 1, 1, 0, 10, 'non_liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Chili', 0, 0, 0, 2, 1, 1, 1, 1, 0, 10, 'non_liquid', 22.5, 30, 45);
 	$test$
 );
 
@@ -237,8 +237,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with intensity 11.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 11, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 11, 'liquid', 22.5, 30, 45);
 	$test$,
 	'check_intensity'
 );
@@ -255,8 +255,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with intensity 0.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Water', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Water', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 'liquid', 22.5, 30, 45);
 	$test$,
 	'check_intensity'
 );
@@ -273,8 +273,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with a blank intensity.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, NULL, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, NULL, 'liquid', 22.5, 30, 45);
 	$test$,
 	'column "intensity" of relation "ingredient"'
 );
@@ -291,8 +291,8 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with the liquid_status solid.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'solid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'solid', 22.5, 30, 45);
 	$test$,
 	'invalid input value for enum liquid_status'
 );
@@ -309,10 +309,116 @@ CALL tests.prc_run_test(
 	'Rejection Test',
 	'Insert a new Ingredient, with a blank liquid_status.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, NULL);
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, NULL, 22.5, 30, 45);
 	$test$,
 	'column "liquid_status" of relation "ingredient"'
+);
+
+
+-- Purpose: 	 Acceptance Test of Ingredient.lower_quartile_amount,
+--				 Ingredient.median_amount, Ingredient.upper_quartile_amount.
+-- Description:  Insert a new Ingredient, with the lower quartile amount 22.5,
+--				 the median amount 30 and the upper quartile amount 45. The test
+--				 passes, when the database accepts it.
+-- Requirements: R55, R56
+CALL tests.prc_run_test(
+	'R55, R56',
+	'Acceptance Test',
+	'Insert a new Ingredient, with the lower quartile amount 22.5, the median amount 30 and the upper quartile amount 45.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 30, 45);
+	$test$
+);
+
+
+-- Purpose: 	 Acceptance Test of Ingredient.lower_quartile_amount,
+--				 Ingredient.median_amount, Ingredient.upper_quartile_amount.
+-- Description:  Insert a new Ingredient, with the lower quartile, median and
+--				 upper quartile amounts equal to 5. The test passes, when the
+--				 database accepts it.
+-- Requirements: R55, R56
+CALL tests.prc_run_test(
+	'R55, R56',
+	'Acceptance Test',
+	'Insert a new Ingredient, with the lower quartile, median and upper quartile amounts equal to 5.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 5, 5, 5);
+	$test$
+);
+
+
+-- Purpose: 	 Rejection Test of Ingredient.lower_quartile_amount,
+--				 Ingredient.median_amount, Ingredient.upper_quartile_amount.
+-- Description:  Insert a new Ingredient, with the lower quartile amount 0. The
+--				 test passes, when the database refuses it with an error, that
+--				 contains check_usual_amounts.
+-- Requirements: R55, R56
+CALL tests.prc_run_test(
+	'R55, R56',
+	'Rejection Test',
+	'Insert a new Ingredient, with the lower quartile amount 0.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 0, 30, 45);
+	$test$,
+	'check_usual_amounts'
+);
+
+
+-- Purpose: 	 Rejection Test of Ingredient.lower_quartile_amount,
+--				 Ingredient.median_amount, Ingredient.upper_quartile_amount.
+-- Description:  Insert a new Ingredient, with a median amount less than its
+--				 lower quartile amount. The test passes, when the database
+--				 refuses it with an error, that contains check_usual_amounts.
+-- Requirements: R55, R56
+CALL tests.prc_run_test(
+	'R55, R56',
+	'Rejection Test',
+	'Insert a new Ingredient, with a median amount less than its lower quartile amount.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 30, 22.5, 45);
+	$test$,
+	'check_usual_amounts'
+);
+
+
+-- Purpose: 	 Rejection Test of Ingredient.lower_quartile_amount,
+--				 Ingredient.median_amount, Ingredient.upper_quartile_amount.
+-- Description:  Insert a new Ingredient, with a median amount greater than its
+--				 upper quartile amount. The test passes, when the database
+--				 refuses it with an error, that contains check_usual_amounts.
+-- Requirements: R55, R56
+CALL tests.prc_run_test(
+	'R55, R56',
+	'Rejection Test',
+	'Insert a new Ingredient, with a median amount greater than its upper quartile amount.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, 50, 45);
+	$test$,
+	'check_usual_amounts'
+);
+
+
+-- Purpose: 	 Rejection Test of Ingredient.lower_quartile_amount,
+--				 Ingredient.median_amount, Ingredient.upper_quartile_amount.
+-- Description:  Insert a new Ingredient, with a blank median amount. The test
+--				 passes, when the database refuses it with an error, that
+--				 contains column "median_amount" of relation "ingredient".
+-- Requirements: R55, R56
+CALL tests.prc_run_test(
+	'R55, R56',
+	'Rejection Test',
+	'Insert a new Ingredient, with a blank median amount.',
+	$test$
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Tequila', 0.400, 0, 0, 2, 1, 1, 1, 1, 0, 6, 'liquid', 22.5, NULL, 45);
+	$test$,
+	'column "median_amount" of relation "ingredient"'
 );
 
 

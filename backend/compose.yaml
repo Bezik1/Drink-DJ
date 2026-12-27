@@ -14,6 +14,7 @@ services:
       - ../database/triggers/triggers.sql:/docker-entrypoint-initdb.d/03_triggers.sql:ro
       - ../database/schemas/tests.sql:/docker-entrypoint-initdb.d/04_tests.sql:ro
       - ./src/test/resources/db/load_test_data.sql:/docker-entrypoint-initdb.d/05_load_test_data.sql:ro
+      - ../database/data/ingredient_catalogue.sql:/docker-entrypoint-initdb.d/06_ingredient_catalogue.sql:ro
       - drinkdj-data:/var/lib/postgresql/data
 
 volumes:

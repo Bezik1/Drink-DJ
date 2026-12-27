@@ -11,13 +11,14 @@ They need PostgreSQL 14 or newer.
 
 ## Files
 
-The scripts are in four folders: `schemas`, `db`, `triggers` and `tests`.
+The scripts are in five folders: `schemas`, `db`, `triggers`, `data` and `tests`.
 
 | File | Content |
 | --- | --- |
 | `schemas/utils.sql` | The schema `utils` with the functions, that calculate the strength, flavour profile, compatibility score and score of a Drink Version, the estimated match and the suggested Ingredients, that search, filter, sort and match Drinks, and the helpers of the triggers. |
 | `db/table_creation.sql` | The types, tables, constraints, indexes and views. |
 | `triggers/triggers.sql` | The trigger functions and triggers. |
+| `data/ingredient_catalogue.sql` | The 318 Ingredients of the recommendation algorithm with their usual amounts, and the compatibility of every pair of them. |
 | `db/table_deletion.sql` | Deletes everything, that the scripts above and the tests create. |
 | `schemas/tests.sql` | The schema `tests` with the test procedures and the test data. |
 | `tests/*_tests.sql` | The acceptance and rejection tests of the matrix: `user_tests.sql`, `drink_tests.sql`, `ingredient_tests.sql`, `review_tests.sql` and `album_tests.sql`. |
@@ -49,6 +50,16 @@ psql -d drink_dj -f database/schemas/tests.sql
 `schemas/utils.sql` runs first, because the views of `table_creation.sql` use its
 functions. The scripts use no `psql` commands, so they also run in the SQL
 editor of DBeaver.
+
+The catalogue of Ingredients is loaded separately, because the tests need a
+database without it:
+
+```bash
+psql -d drink_dj -f database/data/ingredient_catalogue.sql
+```
+
+It does not change an Ingredient or a pair, that is already in the database, so
+it can run after the test data and more than once.
 
 ## Base spirit of a Drink
 
