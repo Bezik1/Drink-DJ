@@ -12,7 +12,7 @@ import com.drinkdj.entity.User;
 public interface UserRepository extends JpaRepository<User, String> {
     Optional<User> findByUsername(String username);
 
-    boolean existsByUsername(String username);
+    boolean existsByUsernameIgnoreCase(String username);
 
     @Modifying
     @Query(value = "CALL utils.prc_create_user_defaults(:email)", nativeQuery = true)

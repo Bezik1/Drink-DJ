@@ -66,6 +66,11 @@ class ApiTests {
         send(post("/api/auth/login"), "{\"login\": \"%s\", \"password\": \"wrong\"}".formatted(email))
                 .andExpect(status().isUnauthorized());
         send(post("/api/auth/register"), credentials("password123")).andExpect(status().isConflict());
+        String account = "{\"email\": \"%s\", \"username\": \"%s\", \"password\": \"password123\"}";
+        send(post("/api/auth/register"), account.formatted("other-" + email, username.toUpperCase()))
+                .andExpect(status().isConflict());
+        send(post("/api/auth/register"), account.formatted("a@b", "other-" + username))
+                .andExpect(jsonPath("$.errors.email").exists());
         send(post("/api/auth/register"), credentials("ą".repeat(40))).andExpect(status().isBadRequest());
     }
 
@@ -99,6 +104,8 @@ class ApiTests {
         mvc.perform(get("/api/drinks").param("includedIngredients", "White Rum", "Mint").param("size", "5"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[*].name", hasItem("Mojito")));
+        mvc.perform(get("/api/drinks").param("text", "%")).andExpect(jsonPath("$.totalItems", is(0)));
+        mvc.perform(get("/api/drinks").param("text", "a\0b")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/drinks/count").param("mocktail", "false")).andExpect(jsonPath("$.count", greaterThan(0)));
         mvc.perform(get("/api/drinks/popular")).andExpect(status().isOk());
         mvc.perform(get("/api/drinks/match").param("ingredients", "Gin", "Tonic Water", "Lime Juice"))
@@ -138,8 +145,6 @@ class ApiTests {
         send(asUser(put("/api/drink-versions/{id}/wanted-flavour", versionId)), FLAVOUR).andExpect(status().isOk());
         send(asUser(put("/api/drink-versions/1/wanted-flavour")), FLAVOUR).andExpect(status().isForbidden());
         mvc.perform(asUser(get("/api/drinks/suggested"))).andExpect(status().isOk());
-        mvc.perform(asUser(get("/api/drink-versions/{id}/suggested-ingredients", versionId).param("limit", "3")))
-                .andExpect(jsonPath("$", hasSize(3)));
     }
 
     @Test
@@ -157,6 +162,9 @@ class ApiTests {
         send(asUser(post("/api/ingredients/recommendations")),
                 body.formatted("[{\"ingredientName\": \"Nothing\", \"amount\": 10}]"))
                 .andExpect(status().isNotFound());
+        send(asUser(post("/api/ingredients/recommendations")),
+                body.formatted("[{\"ingredientName\": \"Gin\", \"amount\": 20.9}]"))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -202,8 +210,11 @@ class ApiTests {
         mvc.perform(asUser(put("/api/albums/{id}/drinks/2", albumId))).andExpect(status().isNoContent());
         mvc.perform(asUser(get("/api/albums/{id}/drinks", albumId))).andExpect(jsonPath("$", hasSize(2)));
         mvc.perform(asUser(delete("/api/albums/{id}/drinks/2", albumId))).andExpect(status().isNoContent());
-        send(asUser(patch("/api/albums/{id}", albumId)), "{\"name\": \"Winter\"}")
-                .andExpect(jsonPath("$.name", is("Winter")));
+        send(asUser(patch("/api/albums/{id}", albumId)), "{\"name\": \"Winter\", \"photo\": \"snow.png\"}")
+                .andExpect(jsonPath("$.name", is("Winter")))
+                .andExpect(jsonPath("$.photo", is("snow.png")));
+        send(asUser(post("/api/albums")), "{\"name\": \"No icon\", \"icon\": \"\"}")
+                .andExpect(jsonPath("$.icon", is("default_album_icon")));
 
         mvc.perform(get("/api/public-albums/{id}/drinks", albumId)).andExpect(status().isNotFound());
         send(asUser(put("/api/albums/{id}/public-status", albumId)), "{\"publicStatus\": \"PUBLIC\"}")

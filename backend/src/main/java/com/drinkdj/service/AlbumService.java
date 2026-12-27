@@ -59,7 +59,8 @@ public class AlbumService {
     @Transactional
     public AlbumResponse create(String email, CreateAlbumRequest request) {
         User owner = userRepository.findById(email).orElseThrow(() -> ApiException.notFound("User", email));
-        Album album = albumRepository.save(Album.custom(owner, request.name().trim(), request.icon()));
+        Album album = albumRepository.save(
+                Album.custom(owner, request.name().trim(), request.icon(), request.photo()));
         if (request.drinkIds() != null) {
             request.drinkIds().stream().distinct().forEach(drinkId -> addEntry(album, drinkId));
         }
@@ -74,6 +75,9 @@ public class AlbumService {
         }
         if (request.icon() != null) {
             album.changeIcon(request.icon().isBlank() ? null : request.icon());
+        }
+        if (request.photo() != null) {
+            album.changePhoto(request.photo().isBlank() ? null : request.photo());
         }
         return flushAndRead(album);
     }

@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.drinkdj.entity.DrinkVersion;
-import com.drinkdj.repository.projection.IngredientSuggestionRow;
 
 public interface DrinkVersionRepository extends JpaRepository<DrinkVersion, Integer> {
 
@@ -33,16 +32,4 @@ public interface DrinkVersionRepository extends JpaRepository<DrinkVersion, Inte
     BigDecimal calculateEstimatedMatch(
             @Param("drinkVersionId") Integer drinkVersionId,
             @Param("email") String email);
-
-    @Query(nativeQuery = true, value = """
-            SELECT suggestion.ingredient_name AS "ingredientName",
-                   suggestion.score           AS "score"
-            FROM utils.suggest_ingredients(:drinkVersionId, CAST(:email AS varchar), :amount) AS suggestion
-            LIMIT :limit
-            """)
-    List<IngredientSuggestionRow> suggestIngredients(
-            @Param("drinkVersionId") Integer drinkVersionId,
-            @Param("email") String email,
-            @Param("amount") int amount,
-            @Param("limit") int limit);
 }

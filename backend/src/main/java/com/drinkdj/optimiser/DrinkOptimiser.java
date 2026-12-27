@@ -37,6 +37,9 @@ public final class DrinkOptimiser {
 
     private DrinkOptimiser() {}
 
+    /*
+    Recommend the top ingredient topN additions for currentIngredients under preference
+    */
     public static List<AdditionRecommendation> findBestAdditions(
         Map<String, Integer> currentIngredients,
         PreferenceProfile preference,
@@ -173,6 +176,9 @@ public final class DrinkOptimiser {
         return combined;
     }
 
+    /*
+    Call for all indgridients
+    */
     public static List<AdditionRecommendation> findBestAdditions(
         Map<String, Integer> currentIngredients,
         PreferenceProfile preference,

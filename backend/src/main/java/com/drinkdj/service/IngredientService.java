@@ -3,7 +3,6 @@ package com.drinkdj.service;
 import com.drinkdj.dto.request.IngredientAmountRequest;
 import com.drinkdj.dto.request.RecommendationRequest;
 import com.drinkdj.dto.response.IngredientResponse;
-import com.drinkdj.dto.response.IngredientSuggestionResponse;
 import com.drinkdj.dto.response.RecommendedIngredientResponse;
 import com.drinkdj.entity.DrinkVersion;
 import com.drinkdj.entity.FlavourPreferences;
@@ -37,14 +36,6 @@ public class IngredientService {
         return ingredientRepository.findAll(Sort.by("name")).stream()
                 .map(i -> new IngredientResponse(i.getName(), i.getStrength(), i.getFlavours(),
                         i.getIntensity(), i.getLiquidStatus(), i.getMedianAmount()))
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public List<IngredientSuggestionResponse> suggest(Integer drinkVersionId, String email, int amount, int limit) {
-        requireVersion(drinkVersionId);
-        return drinkVersionRepository.suggestIngredients(drinkVersionId, email, amount, limit).stream()
-                .map(row -> new IngredientSuggestionResponse(row.getIngredientName(), row.getScore()))
                 .toList();
     }
 

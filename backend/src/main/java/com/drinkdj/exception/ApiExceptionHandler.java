@@ -59,7 +59,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     private static HttpStatus statusOf(String sqlState) {
         return switch (sqlState == null ? "" : sqlState) {
-            case "P0001", "23502", "23503", "23514", "22001", "22003", "22P02" -> HttpStatus.BAD_REQUEST;
+            case "P0001", "23502", "23503", "23514", "22001", "22003", "22021", "22P02" -> HttpStatus.BAD_REQUEST;
             case "23505" -> HttpStatus.CONFLICT;
             default -> HttpStatus.INTERNAL_SERVER_ERROR;
         };

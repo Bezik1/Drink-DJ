@@ -2,8 +2,9 @@
 -- Description: Script inserts the 318 Ingredients of the recommendation algorithm
 --				with their usual amounts, and the compatibility of every pair
 --				of them. An Ingredient or a pair, that is already in the
---				database, is not changed, so it can also run after the test
---				data. The tests need a database without it.
+--				database, gets the values of the algorithm, so it can also run
+--				after the test data and again on an existing database. The
+--				tests need a database without it.
 -- Source: 		ingredients.csv and compatibility_matrix.csv of Version_35 of the
 --				algorithm.
 -- Requirements: R17, R18, R19, R20, R21, R22, R55, R56
@@ -327,7 +328,21 @@ VALUES
 	('Zima', 0.048, 5, 4, 0, 0, 5, 0, 0, 7, 3, 'liquid', 157.5, 355.0, 443.8),
 	('Zirbenz Stone Pine Liqueur', 0.350, 6, 0, 2, 3, 1, 9, 2, 0, 7, 'liquid', 12.8, 15.0, 23.0),
 	('Zucca', 0.160, 5, 0, 1, 8, 0, 6, 10, 0, 8, 'liquid', 15.0, 23.0, 30.0)
-ON CONFLICT (name) DO NOTHING;
+ON CONFLICT (name) DO UPDATE SET
+	strength = EXCLUDED.strength,
+	sweetness = EXCLUDED.sweetness,
+	sourness = EXCLUDED.sourness,
+	spiciness = EXCLUDED.spiciness,
+	bitterness = EXCLUDED.bitterness,
+	fruitiness = EXCLUDED.fruitiness,
+	herbalness = EXCLUDED.herbalness,
+	smokiness = EXCLUDED.smokiness,
+	fizziness = EXCLUDED.fizziness,
+	intensity = EXCLUDED.intensity,
+	liquid_status = EXCLUDED.liquid_status,
+	lower_quartile_amount = EXCLUDED.lower_quartile_amount,
+	median_amount = EXCLUDED.median_amount,
+	upper_quartile_amount = EXCLUDED.upper_quartile_amount;
 
 
 -- Every row holds the compatibilities of an Ingredient with the Ingredients of
@@ -661,4 +676,5 @@ SELECT
 	f.compatibilities[s.position - f.position]
 FROM catalogue f
 JOIN catalogue s ON s.position > f.position
-ON CONFLICT (first_ingredient_name, second_ingredient_name) DO NOTHING;
+ON CONFLICT (first_ingredient_name, second_ingredient_name) DO UPDATE SET
+	compatibility = EXCLUDED.compatibility;

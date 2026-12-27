@@ -6,13 +6,17 @@ import com.drinkdj.entity.DrinkVersion;
 import com.drinkdj.entity.FlavourPreferences;
 import com.drinkdj.entity.Review;
 import com.drinkdj.entity.User;
+import com.drinkdj.entity.embeddable.CalculatedFlavourProfile;
 import com.drinkdj.entity.embeddable.FlavourProfile;
+import com.drinkdj.entity.view.DrinkVersionDetails;
 import com.drinkdj.exception.ApiException;
 import com.drinkdj.mapper.ReviewMapper;
 import com.drinkdj.repository.DrinkVersionRepository;
 import com.drinkdj.repository.FlavourPreferencesRepository;
 import com.drinkdj.repository.ReviewRepository;
 import com.drinkdj.repository.UserRepository;
+import com.drinkdj.repository.view.DrinkVersionDetailsRepository;
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -24,6 +28,7 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final DrinkVersionRepository drinkVersionRepository;
+    private final DrinkVersionDetailsRepository drinkVersionDetailsRepository;
     private final UserRepository userRepository;
     private final FlavourPreferencesRepository flavourPreferencesRepository;
     private final ReviewMapper reviewMapper;
@@ -42,22 +47,27 @@ public class ReviewService {
                 request.numberOfStars(), request.notes(), request.sweetnessPerception(),
                 request.sournessPerception(), request.bitternessPerception(), request.strengthPerception()));
         if (request.learnFromReview()) {
-            learnFromReview(email, request);
+            learnFromReview(email, drinkVersionId, request);
         }
         return reviewMapper.toResponse(review);
     }
 
-    private void learnFromReview(String email, CreateReviewRequest request) {
+    private void learnFromReview(String email, Integer drinkVersionId, CreateReviewRequest request) {
         FlavourPreferences preferences = flavourPreferencesRepository.findByUserEmail(email)
                 .orElseThrow(() -> ApiException.notFound("Flavour preferences of user", email));
+        DrinkVersionDetails tasted = drinkVersionDetailsRepository.findById(drinkVersionId)
+                .orElseThrow(() -> ApiException.notFound("Drink version", drinkVersionId));
+        BigDecimal tastedStrength = tasted.getStrength() == null ? BigDecimal.ZERO : tasted.getStrength();
+        CalculatedFlavourProfile t = tasted.getFlavours();
         FlavourProfile f = preferences.getFlavours();
         preferences.change(
-                FlavourLearning.learnStrength(preferences.getStrength(), request.strengthPerception()),
+                FlavourLearning.learnStrength(preferences.getStrength(), tastedStrength,
+                        request.strengthPerception()),
                 new FlavourProfile(
-                        FlavourLearning.learnLevel(f.sweetness(), request.sweetnessPerception()),
-                        FlavourLearning.learnLevel(f.sourness(), request.sournessPerception()),
+                        FlavourLearning.learnLevel(f.sweetness(), t.sweetness(), request.sweetnessPerception()),
+                        FlavourLearning.learnLevel(f.sourness(), t.sourness(), request.sournessPerception()),
                         f.spiciness(),
-                        FlavourLearning.learnLevel(f.bitterness(), request.bitternessPerception()),
+                        FlavourLearning.learnLevel(f.bitterness(), t.bitterness(), request.bitternessPerception()),
                         f.fruitiness(), f.herbalness(), f.smokiness(), f.fizziness()));
     }
 

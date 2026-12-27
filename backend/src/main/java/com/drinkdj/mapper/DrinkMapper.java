@@ -9,12 +9,14 @@ import com.drinkdj.dto.response.IngredientAmountResponse;
 import com.drinkdj.dto.response.SuggestedDrinkResponse;
 import com.drinkdj.entity.Drink;
 import com.drinkdj.entity.DrinkVersion;
+import com.drinkdj.entity.VersionIngredient;
 import com.drinkdj.entity.view.DrinkDetails;
 import com.drinkdj.entity.view.DrinkVersionDetails;
 import com.drinkdj.repository.projection.DrinkReferenceRow;
 import com.drinkdj.repository.projection.DrinkSearchRow;
 import com.drinkdj.repository.projection.SuggestedDrinkRow;
 import java.math.BigDecimal;
+import java.util.Comparator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -62,6 +64,8 @@ public class DrinkMapper {
                 baseIdOf(version), version.getVersionNumber(), version.getName(), version.getBranch(),
                 version.getMessage(), authorOf(version), version.getDateOfCreation(),
                 version.getIngredients().stream()
+                        .sorted(Comparator.comparing(VersionIngredient::getAmount).reversed()
+                                .thenComparing(item -> item.getIngredient().getName()))
                         .map(item -> new IngredientAmountResponse(item.getIngredient().getName(), item.getAmount()))
                         .toList(),
                 flavourMapper.toResponse(version.getWantedFlavour()),

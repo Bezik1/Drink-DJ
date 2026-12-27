@@ -18,5 +18,6 @@ public record CreateDrinkRequest(
 ) implements DrinkVersionContent {
     public CreateDrinkRequest {
         branch = branch == null || branch.isBlank() ? "main" : branch;
+        photo = photo == null || photo.isBlank() ? null : photo;
     }
 }

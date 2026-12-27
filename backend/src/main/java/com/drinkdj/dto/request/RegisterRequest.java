@@ -9,7 +9,9 @@ import jakarta.validation.constraints.Size;
 import java.nio.charset.StandardCharsets;
 
 public record RegisterRequest(
-    @NotBlank @Email @Size(max = 100) String email,
+    @NotBlank @Size(max = 100)
+    @Email(regexp = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
+    @Schema(example = "tester@example.com") String email,
     @NotBlank @Size(max = 100)
     @Pattern(regexp = "[^@]*", message = "must not contain @")
     @Schema(example = "tester") String username,

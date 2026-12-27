@@ -30,7 +30,7 @@ public class AuthService {
         if (userRepository.existsById(email)) {
             throw ApiException.conflict("An account with this email already exists.");
         }
-        if (userRepository.existsByUsername(username)) {
+        if (userRepository.existsByUsernameIgnoreCase(username)) {
             throw ApiException.conflict("This username is already taken.");
         }
         User user = userRepository.saveAndFlush(

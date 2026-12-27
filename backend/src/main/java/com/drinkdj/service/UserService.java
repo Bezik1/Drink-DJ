@@ -30,7 +30,8 @@ public class UserService {
         User user = requireUser(email);
         if (request.username() != null) {
             String username = request.username().trim();
-            if (!username.equals(user.getUsername()) && userRepository.existsByUsername(username)) {
+            if (!username.equalsIgnoreCase(user.getUsername())
+                    && userRepository.existsByUsernameIgnoreCase(username)) {
                 throw ApiException.conflict("This username is already taken.");
             }
             user.changeUsername(username);

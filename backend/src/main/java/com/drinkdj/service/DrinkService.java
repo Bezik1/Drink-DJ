@@ -38,7 +38,7 @@ public class DrinkService {
     @Transactional(readOnly = true)
     public PageResponse<DrinkSummaryResponse> search(DrinkSearchCriteria criteria, int page, int size) {
         List<DrinkSummaryResponse> items = drinkRepository.search(
-                        criteria.text(), toArray(criteria.baseSpirits()), criteria.mocktail(),
+                        escapeWildcards(criteria.text()), toArray(criteria.baseSpirits()), criteria.mocktail(),
                         toArray(criteria.includedIngredients()), toArray(criteria.excludedIngredients()),
                         criteria.sort(), size, (long) page * size)
                 .stream().map(drinkMapper::toSummary).toList();
@@ -48,7 +48,7 @@ public class DrinkService {
     @Transactional(readOnly = true)
     public CountResponse count(DrinkSearchCriteria criteria) {
         return new CountResponse(drinkRepository.countSearchResults(
-                criteria.text(), toArray(criteria.baseSpirits()), criteria.mocktail(),
+                escapeWildcards(criteria.text()), toArray(criteria.baseSpirits()), criteria.mocktail(),
                 toArray(criteria.includedIngredients()), toArray(criteria.excludedIngredients()),
                 criteria.sort()));
     }
@@ -98,6 +98,10 @@ public class DrinkService {
 
     private Drink requireDrink(Integer drinkId) {
         return drinkRepository.findById(drinkId).orElseThrow(() -> ApiException.notFound("Drink", drinkId));
+    }
+
+    private static String escapeWildcards(String text) {
+        return text == null ? null : text.replaceAll("([\\\\%_])", "\\\\$1");
     }
 
     private static String[] toArray(List<String> values) {

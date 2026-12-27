@@ -58,14 +58,14 @@ database without it:
 psql -d drink_dj -f database/data/ingredient_catalogue.sql
 ```
 
-It does not change an Ingredient or a pair, that is already in the database, so
-it can run after the test data and more than once.
+An Ingredient or a pair, that is already in the database, gets the values of the
+algorithm, so it can run after the test data and more than once.
 
 ## Base spirit of a Drink
 
 Neither a Drink nor an Ingredient stores a base spirit. The view
 `drink_details` calculates the `base_spirit` of a Drink with
-`utils.fn_get_drink_base_spirit`: it is the name of the alcoholic Ingredient,
+`utils.get_drink_base_spirit`: it is the name of the alcoholic Ingredient,
 that is liquid and has strength greater than 0, with the largest amount in the
 latest Drink Version, for example White Rum for Mojito. A tie of amounts is
 won by the Ingredient with the greater strength, and then by the first name in
@@ -75,7 +75,7 @@ mocktail, has an empty `base_spirit` (R14).
 ## Search
 
 ```sql
-SELECT * FROM utils.fn_search_drinks(
+SELECT * FROM utils.search_drinks(
 	given_text => 'mint',
 	given_base_spirits => ARRAY['White Rum', 'Gin'],
 	given_is_mocktail => false,
@@ -84,14 +84,14 @@ SELECT * FROM utils.fn_search_drinks(
 	given_sort => 'average_rating'
 );
 
-SELECT * FROM utils.fn_match_drinks(ARRAY['White Rum', 'Lime Juice', 'Mint']);
+SELECT * FROM utils.match_drinks(ARRAY['White Rum', 'Lime Juice', 'Mint']);
 ```
 
-`utils.fn_search_drinks` finds the Drinks, whose name, base spirit or an
+`utils.search_drinks` finds the Drinks, whose name, base spirit or an
 Ingredient of the latest Drink Version contains the text, filters them and sorts
 them by `popularity` or `average_rating`. Every argument is optional, and
-`SELECT COUNT(*) FROM utils.fn_search_drinks(...)` gives the number of matching
-Drinks before the filters are applied. `utils.fn_match_drinks` returns the
+`SELECT COUNT(*) FROM utils.search_drinks(...)` gives the number of matching
+Drinks before the filters are applied. `utils.match_drinks` returns the
 Drinks, whose all Ingredients are among the given ones. The indexes of
 `table_creation.sql` keep each of them under 1 second for 10,000 Drinks.
 

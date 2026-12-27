@@ -2,6 +2,9 @@ package com.drinkdj.optimiser;
 
 import java.util.Arrays;
 
+/*
+Result of evaluating a complete drink formulation D against preference profile P.
+*/
 public record DrinkEvaluation(
         double score,
         double compatibility,

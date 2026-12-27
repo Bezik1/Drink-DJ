@@ -3,7 +3,6 @@ package com.drinkdj.controller;
 import com.drinkdj.dto.request.CreateReviewRequest;
 import com.drinkdj.dto.request.FlavourPreferencesRequest;
 import com.drinkdj.dto.response.DrinkVersionResponse;
-import com.drinkdj.dto.response.IngredientSuggestionResponse;
 import com.drinkdj.dto.response.RecommendedIngredientResponse;
 import com.drinkdj.dto.response.ReviewResponse;
 import com.drinkdj.service.DrinkVersionService;
@@ -48,16 +47,6 @@ public class DrinkVersionController {
         @Valid @RequestBody FlavourPreferencesRequest request
     ) {
         return drinkVersionService.changeWantedFlavour(drinkVersionId, jwt.getSubject(), request);
-    }
-
-    @GetMapping("/suggested-ingredients")
-    public List<IngredientSuggestionResponse> suggestIngredients(
-        @PathVariable Integer drinkVersionId,
-        @AuthenticationPrincipal Jwt jwt,
-        @RequestParam(defaultValue = "30") @Min(1) @Max(1000) int amount,
-        @RequestParam(defaultValue = "10") @Min(1) @Max(500) int limit
-    ) {
-        return ingredientService.suggest(drinkVersionId, jwt.getSubject(), amount, limit);
     }
 
     @GetMapping("/recommended-ingredients")

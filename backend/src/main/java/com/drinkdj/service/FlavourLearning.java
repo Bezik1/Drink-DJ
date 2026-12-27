@@ -10,20 +10,21 @@ final class FlavourLearning {
     private FlavourLearning() {
     }
 
-    static int learnLevel(int level, Perception perception) {
-        return switch (perception) {
-            case TOO_MUCH -> Math.max(0, level - 1);
-            case TOO_LITTLE -> Math.min(10, level + 1);
-            case JUST_RIGHT, NOT_RATED -> level;
-        };
+    static int learnLevel(int wanted, BigDecimal tasted, Perception perception) {
+        return learn(BigDecimal.valueOf(wanted), tasted, perception, BigDecimal.ONE, BigDecimal.TEN).intValueExact();
     }
 
-    static BigDecimal learnStrength(BigDecimal strength, Perception perception) {
-        BigDecimal learned = switch (perception) {
-            case TOO_MUCH -> strength.subtract(STRENGTH_STEP);
-            case TOO_LITTLE -> strength.add(STRENGTH_STEP);
-            case JUST_RIGHT, NOT_RATED -> strength;
+    static BigDecimal learnStrength(BigDecimal wanted, BigDecimal tasted, Perception perception) {
+        return learn(wanted, tasted, perception, STRENGTH_STEP, BigDecimal.ONE);
+    }
+
+    private static BigDecimal learn(
+        BigDecimal wanted, BigDecimal tasted, Perception perception, BigDecimal step, BigDecimal max
+    ) {
+        return switch (perception) {
+            case TOO_MUCH -> wanted.compareTo(tasted) < 0 ? wanted : wanted.subtract(step).max(BigDecimal.ZERO);
+            case TOO_LITTLE -> wanted.compareTo(tasted) > 0 ? wanted : wanted.add(step).min(max);
+            case JUST_RIGHT, NOT_RATED -> wanted;
         };
-        return learned.max(BigDecimal.ZERO).min(BigDecimal.ONE);
     }
 }
