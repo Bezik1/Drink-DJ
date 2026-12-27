@@ -1,0 +1,229 @@
+Run Timestamp:    2026-12-08 16:03:16
+Mode:             Pure Black-Box (external CSVs + public recommender output only)
+Target Subfolder: C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_33
+Optimiser File:   optimiser.py
+Ingredients CSV:  ingredients.csv
+Compat Matrix:    compatibility_matrix.csv
+Drinks Corpus:    C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\drinks.csv
+Output TXT File:  C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_33\blackbox_test1_results_Version_33.txt
+
+========================================================================================
+  TEST 1: INGREDIENT & COMPATIBILITY MATRIX SANITY AUDIT
+========================================================================================
+Ingredients loaded: 318 | Matrix shape: (318, 318)
+NaN entries: 0 | Out-of-[0,1] entries: 0 | Max asymmetry |M - M^T|: 0.000000
+Diagonal min/max: [0.000, 0.000]
+Off-diagonal stats: min=0.030, median=0.500, mean=0.506, p90=0.562, max=0.858
+Zero pairs: 0.0% | Pairs below 0.45: 10.6%
+Pour deadzone bands [q25_ml, q75_ml] loaded | median q75/q50=1.50x, max q75/q50=2.25x
+
+Highest mean-compatibility ingredients (potential universal hubs):
+  - Rum                          mean=0.587  median=0.563
+  - Whiskey                      mean=0.581  median=0.560
+  - Vodka                        mean=0.578  median=0.553
+  - Mint                         mean=0.577  median=0.559
+  - Gin                          mean=0.570  median=0.550
+Lowest mean-compatibility ingredients (frequently avoided):
+  - Corona Extra Lager           mean=0.393  median=0.390
+  - Guinness Stout               mean=0.402  median=0.390
+  - Instant Coffee               mean=0.406  median=0.390
+  - Absolut Peppar               mean=0.411  median=0.420
+  - Amarula Cream Liqueur        mean=0.411  median=0.433
+
+[OK] All ingredient attribute sanity checks passed.
+
+========================================================================================
+  TEST 2: LEAVE-ONE-OUT RECOVERY — CURATED POPULAR DRINKS (EXACT PROFILE PREFERENCES)
+========================================================================================
+Evaluated 62 holdout cases across 18 drinks (318 total ingredients in DB):
+  Hit@1:  90.3% | Hit@3:  98.4% | Hit@5:  98.4% | Hit@10: 100.0% | Hit@20: 100.0%
+  MRR: 0.9462 | Median Rank: 1.0 | Mean Rank: 1.2 | Positive Delta Rate: 100.0%
+  Quantity Accuracy (on true ingredient): Median Abs Error = 3.0 ml (Median Rel Error = 10.0%)
+
+Per-Holdout Breakdown (sorted by Drink):
+Drink                Missing               Rank  True  Pred   Gap#1  PairM PairMin  #1 Recommended
+--------------------------------------------------------------------------------------------------
+Margarita            Tequila                  1   50m   51m    0.00  0.739   0.728  Tequila (51ml) *
+Margarita            Triple Sec               1   20m   18m    0.00  0.726   0.725  Triple Sec (18ml) *
+Margarita            Lime Juice               1   25m   19m    0.00  0.737   0.725  Lime Juice (19ml) *
+Daiquiri             Rum                      1   60m   55m    0.00  0.725   0.705  Rum (55ml) *
+Daiquiri             Lime Juice               1   25m   19m    0.00  0.759   0.742  Lime Juice (19ml) *
+Daiquiri             Simple Syrup             1   15m   14m    0.00  0.743   0.705  Simple Syrup (14ml) *
+Mojito               Rum                      1   50m   49m    0.00  0.734   0.680  Rum (49ml) *
+Mojito               Lime Juice               1   25m   19m    0.00  0.781   0.719  Lime Juice (19ml) *
+Mojito               Simple Syrup             1   15m   11m    0.00  0.775   0.705  Simple Syrup (11ml) *
+Mojito               Mint                     1    4m    3m    0.00  0.824   0.772  Mint (3ml) *
+Mojito               Club Soda                1   60m   62m    0.00  0.738   0.680  Club Soda (62ml) *
+Moscow Mule          Vodka                    2   50m   50m    2.79  0.702   0.658  Rum (49ml) *
+Moscow Mule          Ginger Beer              1  120m  113m    0.00  0.787   0.780  Ginger Beer (113ml) *
+Moscow Mule          Lime Juice               1   15m   14m    0.00  0.762   0.658  Lime Juice (14ml) *
+Dark 'n' Stormy      Rum                      1   60m   57m    0.00  0.749   0.742  Rum (57ml) *
+Dark 'n' Stormy      Ginger Beer              1  100m   85m    0.00  0.775   0.760  Ginger Beer (85ml) *
+Dark 'n' Stormy      Lime Juice               1   15m   16m    0.00  0.761   0.742  Lime Juice (16ml) *
+Gin & Tonic          Gin                      1   50m   50m    0.00  0.714   0.665  Gin (50ml) *
+Gin & Tonic          Tonic Water              1  120m  111m    0.00  0.768   0.720  Tonic Water (111ml) *
+Gin & Tonic          Lime Juice               6   10m   12m    5.49  0.682   0.665  Grapefruit Juice (33ml)
+Tom Collins          Gin                      1   50m   49m    0.00  0.709   0.690  Gin (49ml) *
+Tom Collins          Lemon Juice              1   25m   18m    0.00  0.738   0.716  Lemon Juice (18ml) *
+Tom Collins          Simple Syrup             1   15m   12m    0.00  0.736   0.707  Simple Syrup (12ml) *
+Tom Collins          Club Soda                1   80m   78m    0.00  0.725   0.690  Club Soda (78ml) *
+Whiskey Sour         Whiskey                  1   50m   46m    0.00  0.684   0.679  Whiskey (46ml) *
+Whiskey Sour         Lemon Juice              1   25m   21m    0.00  0.717   0.679  Lemon Juice (21ml) *
+Whiskey Sour         Simple Syrup             2   15m   14m    1.21  0.726   0.689  Honey Syrup (18ml) *
+Cosmopolitan         Vodka                    1   45m   37m    0.00  0.712   0.658  Vodka (37ml) *
+Cosmopolitan         Triple Sec               1   15m   18m    0.00  0.737   0.725  Triple Sec (18ml) *
+Cosmopolitan         Cranberry Juice          1   30m   35m    0.00  0.725   0.683  Cranberry Juice (35ml) *
+Cosmopolitan         Lime Juice               1   15m   13m    0.00  0.705   0.658  Lime Juice (13ml) *
+Negroni              Gin                      1   30m   36m    0.00  0.717   0.706  Gin (36ml) *
+Negroni              Campari                  1   30m   27m    0.00  0.740   0.723  Campari (27ml) *
+Negroni              Sweet Vermouth           1   30m   24m    0.00  0.737   0.706  Sweet Vermouth (24ml) *
+Old Fashioned        Whiskey                  1   60m   57m    0.00  0.729   0.689  Whiskey (57ml) *
+Old Fashioned        Simple Syrup             1   10m   11m    0.00  0.732   0.689  Simple Syrup (11ml) *
+Old Fashioned        Angostura Bitters        1    2m    2m    0.00  0.756   0.751  Angostura Bitters (2ml) *
+Paloma               Tequila                  1   50m   50m    0.00  0.715   0.616  Tequila (50ml) *
+Paloma               Grapefruit Juice         1   90m   62m    0.00  0.708   0.700  Grapefruit Juice (62ml) *
+Paloma               Lime Juice               1   15m   14m    0.00  0.733   0.716  Lime Juice (14ml) *
+Paloma               Club Soda                1   45m   56m    0.00  0.678   0.616  Club Soda (56ml) *
+Pina Colada          Rum                      1   50m   50m    0.00  0.792   0.770  Rum (50ml) *
+Pina Colada          Pineapple Juice          1   90m   75m    0.00  0.799   0.770  Pineapple Juice (75ml) *
+Pina Colada          Coconut Cream            1   30m   29m    0.00  0.819   0.810  Coconut Cream (29ml) *
+Screwdriver          Vodka                    1   50m   51m    0.00  0.747   0.747  Vodka (51ml) *
+Screwdriver          Orange Juice             2  120m  107m    1.40  0.747   0.747  Pineapple Juice (96ml) *
+Tequila Sunrise      Tequila                  1   45m   45m    0.00  0.703   0.697  Tequila (45ml) *
+Tequila Sunrise      Orange Juice             2   90m   80m    0.81  0.738   0.697  Pineapple Juice (78ml) *
+Tequila Sunrise      Grenadine                1   15m    6m    0.00  0.736   0.707  Grenadine (6ml) *
+Gimlet               Gin                      1   60m   58m    0.00  0.684   0.665  Gin (58ml) *
+Gimlet               Lime Juice               2   25m   17m    2.91  0.716   0.665  Lemon Juice (17ml) *
+Gimlet               Simple Syrup             1   15m   15m    0.00  0.741   0.707  Simple Syrup (15ml) *
+Cuba Libre           Rum                      1   50m   54m    0.00  0.737   0.724  Rum (54ml) *
+Cuba Libre           Cola                     1  120m  110m    0.00  0.684   0.649  Cola (110ml) *
+Cuba Libre           Lime Juice               1   15m   13m    0.00  0.711   0.649  Lime Juice (13ml) *
+Long Island Iced Tea Vodka                    1   15m   18m    0.00  0.710   0.676  Vodka (18ml) *
+Long Island Iced Tea Gin                      1   15m   22m    0.00  0.687   0.620  Gin (22ml) *
+Long Island Iced Tea Rum                      1   15m   22m    0.00  0.696   0.665  Rum (22ml) *
+Long Island Iced Tea Tequila                  1   15m   24m    0.00  0.708   0.665  Tequila (24ml) *
+Long Island Iced Tea Triple Sec               1   15m   13m    0.00  0.735   0.699  Triple Sec (13ml) *
+Long Island Iced Tea Sour Mix                 1   30m   30m    0.00  0.754   0.674  Sour Mix (30ml) *
+Long Island Iced Tea Cola                     1   60m   64m    0.00  0.692   0.620  Cola (64ml) *
+  (* = Top-5 hit, ! = Rank > 30)
+
+Hardest Holdouts (worst average rank):
+  - Gin & Tonic          missing Lime Juice           | avg rank    6.0 | PairMean=0.682 PairMin=0.665 | gap=  5.49 | beat by Grapefruit Juice
+  - Gimlet               missing Lime Juice           | avg rank    2.0 | PairMean=0.716 PairMin=0.665 | gap=  2.91 | beat by Lemon Juice
+  - Tequila Sunrise      missing Orange Juice         | avg rank    2.0 | PairMean=0.738 PairMin=0.697 | gap=  0.81 | beat by Pineapple Juice
+  - Screwdriver          missing Orange Juice         | avg rank    2.0 | PairMean=0.747 PairMin=0.747 | gap=  1.40 | beat by Pineapple Juice
+  - Whiskey Sour         missing Simple Syrup         | avg rank    2.0 | PairMean=0.726 PairMin=0.689 | gap=  1.21 | beat by Honey Syrup
+  - Moscow Mule          missing Vodka                | avg rank    2.0 | PairMean=0.702 PairMin=0.658 | gap=  2.79 | beat by Rum
+  - Cuba Libre           missing Rum                  | avg rank    1.0 | PairMean=0.737 PairMin=0.724 | gap=  0.00 | beat by Rum
+  - Daiquiri             missing Lime Juice           | avg rank    1.0 | PairMean=0.759 PairMin=0.742 | gap=  0.00 | beat by Lime Juice
+
+========================================================================================
+  TEST 2: LEAVE-ONE-OUT RECOVERY — CURATED POPULAR DRINKS (NOISY USER PREFERENCES: ±1 FLAVOR, ±3% ABV)
+========================================================================================
+Evaluated 186 holdout cases across 18 drinks (318 total ingredients in DB):
+  Hit@1:  63.4% | Hit@3:  88.7% | Hit@5:  92.5% | Hit@10:  96.2% | Hit@20:  98.4%
+  MRR: 0.7666 | Median Rank: 1.0 | Mean Rank: 2.6 | Positive Delta Rate: 94.6%
+  Quantity Accuracy (on true ingredient): Median Abs Error = 4.0 ml (Median Rel Error = 13.3%)
+
+Hardest Holdouts (worst average rank):
+  - Long Island Iced Tea missing Triple Sec           | avg rank   19.3 | PairMean=0.735 PairMin=0.699 | gap=  5.54 | beat by Club Soda
+  - Paloma               missing Club Soda            | avg rank   17.3 | PairMean=0.678 PairMin=0.616 | gap=  7.05 | beat by Aperol
+  - Old Fashioned        missing Angostura Bitters    | avg rank   12.3 | PairMean=0.756 PairMin=0.751 | gap= 16.17 | beat by Peychaud's Bitters
+  - Gin & Tonic          missing Lime Juice           | avg rank   11.0 | PairMean=0.682 PairMin=0.665 | gap=  6.97 | beat by Grapefruit Juice
+  - Long Island Iced Tea missing Sour Mix             | avg rank    6.7 | PairMean=0.754 PairMin=0.674 | gap=  6.10 | beat by Ginger Ale
+  - Old Fashioned        missing Simple Syrup         | avg rank    5.3 | PairMean=0.732 PairMin=0.689 | gap=  7.42 | beat by Sweet Vermouth
+  - Paloma               missing Grapefruit Juice     | avg rank    4.7 | PairMean=0.708 PairMin=0.700 | gap=  4.06 | beat by Sour Mix
+  - Long Island Iced Tea missing Gin                  | avg rank    3.3 | PairMean=0.687 PairMin=0.620 | gap=  3.50 | beat by Gin
+
+========================================================================================
+  TEST 2: LEAVE-ONE-OUT RECOVERY — WIDE CORPUS SAMPLE FROM drinks.csv (15 DRINKS)
+========================================================================================
+Evaluated 59 holdout cases across 15 drinks (318 total ingredients in DB):
+  Hit@1:  67.8% | Hit@3:  84.7% | Hit@5:  91.5% | Hit@10:  93.2% | Hit@20:  93.2%
+  MRR: 0.7733 | Median Rank: 1.0 | Mean Rank: 3.7 | Positive Delta Rate: 93.2%
+  Quantity Accuracy (on true ingredient): Median Abs Error = 6.0 ml (Median Rel Error = 24.2%)
+
+Hardest Holdouts (worst average rank):
+  - Transmission Overhaul missing Mountain Dew         | avg rank   61.0 | PairMean=0.574 PairMin=0.390 | gap=  9.75 | beat by Pineapple Juice
+  - Anyie on the Beach   missing Peach Schnapps       | avg rank   25.0 | PairMean=0.739 PairMin=0.692 | gap= 34.72 | beat by Southern Comfort
+  - Anyie on the Beach   missing Triple Sec           | avg rank   23.0 | PairMean=0.708 PairMin=0.573 | gap= 41.15 | beat by Southern Comfort
+  - Soft Serbian         missing Pernod               | avg rank   21.0 | PairMean=0.578 PairMin=0.546 | gap= 28.78 | beat by Gin
+  - Bitter Union         missing Campari              | avg rank    8.0 | PairMean=0.649 PairMin=0.608 | gap=  1.96 | beat by Maraschino Cherry
+  - Bitter Union         missing Maraschino Liqueur   | avg rank    5.0 | PairMean=0.653 PairMin=0.546 | gap=  3.02 | beat by Triple Sec
+  - Martini Royale       missing Creme De Cassis      | avg rank    5.0 | PairMean=0.573 PairMin=0.568 | gap=  4.47 | beat by Raspberry Liqueur
+  - Polo Cocktail        missing Orange Juice         | avg rank    5.0 | PairMean=0.681 PairMin=0.664 | gap=  5.47 | beat by Blood Orange Juice
+
+========================================================================================
+  TEST 3: SINGLE-INGREDIENT SEED COMPLETION (STARTING FROM BASE SPIRIT)
+========================================================================================
+Drink                 Seed               Best Rem Rank Avg Rem Rank  Remaining Ingredient Ranks
+-----------------------------------------------------------------------------------------------
+Margarita             Tequila                        4         23.5  Lime Juice=#4, Triple Sec=#43
+Daiquiri              Rum                            9         45.5  Lime Juice=#9, Simple Syrup=#82
+Mojito                Rum                           50         95.0  Club Soda=#50, Lime Juice=#66, Simple Syrup=#127, Mint=#137
+Moscow Mule           Vodka                          5         82.0  Ginger Beer=#5, Lime Juice=#159
+Dark 'n' Stormy       Rum                           10         37.5  Ginger Beer=#10, Lime Juice=#65
+Gin & Tonic           Gin                            1         40.0  Tonic Water=#1, Lime Juice=#79
+Tom Collins           Gin                           55         71.0  Club Soda=#55, Lemon Juice=#57, Simple Syrup=#101
+Whiskey Sour          Whiskey                        8         48.0  Lemon Juice=#8, Simple Syrup=#88
+Cosmopolitan          Vodka                          1         39.7  Cranberry Juice=#1, Lime Juice=#42, Triple Sec=#76
+Negroni               Gin                            1          4.5  Campari=#1, Sweet Vermouth=#8
+Old Fashioned         Whiskey                       11         54.0  Angostura Bitters=#11, Simple Syrup=#97
+Paloma                Tequila                        1         26.7  Grapefruit Juice=#1, Lime Juice=#11, Club Soda=#68
+Pina Colada           Rum                            1          5.0  Pineapple Juice=#1, Coconut Cream=#9
+Tequila Sunrise       Tequila                        2         27.5  Orange Juice=#2, Grenadine=#53
+Gimlet                Gin                           29         37.5  Lime Juice=#29, Simple Syrup=#46
+Cuba Libre            Rum                            6         37.5  Cola=#6, Lime Juice=#69
+Long Island Iced Tea  Vodka                         17        115.8  Sour Mix=#17, Cola=#37, Rum=#115, Triple Sec=#151, Tequila=#160, Gin=#215
+
+1-Step Summary (17 drinks >= 3 ingredients): Best remaining in Top-5: 47.1% | Top-10: 70.6% | Median Best Rank: 6.0 | Median Avg Remaining Rank: 39.7
+2-Step Lookahead Summary (17 drinks): Best remaining in Top-5: 76.5% | Top-10: 88.2%
+
+========================================================================================
+  TEST 4: PREFERENCE SENSITIVITY & MONOTONICITY SWEEP
+========================================================================================
+Sweeping each preference from LOW to HIGH while holding others fixed.
+Checks whether Top-5 recommended additions shift toward the requested attribute:
+
+Dimension            Low Target High Target  Avg Attr @Low  Avg Attr @High     Shift  Status
+--------------------------------------------------------------------------------------------
+sweetness                     0           9           2.53            7.07     +4.53  OK
+sourness                      0           9           1.67            7.33     +5.67  OK
+spiciness                     0           9           0.97            5.17     +4.20  OK
+bitterness                    0           9           1.37            5.47     +4.10  OK
+fruitiness                    0           9           0.67            6.70     +6.03  OK
+herbalness                    0           9           0.70            2.73     +2.03  OK
+smokiness                     0           9           0.07            2.20     +2.13  OK
+fizziness                     0           9           0.80            7.50     +6.70  OK
+ABV (resulting %)          5.0%       35.0%           8.4%           31.7%    +23.2%  OK
+
+========================================================================================
+  TEST 5 & 6 (SPARSE REALISTIC): QUANTITY, HUB BIAS & COMPATIBILITY (10 QUERIES)
+========================================================================================
+Quantity Realism across Top-10 recommendations:
+  opt_ml / median_ml: p10=1.00x | median=1.50x | p90=2.25x
+  Floor-hugging (opt <= q_min): 2/100 (2.0%) | Ceiling-slamming (opt >= q_max): 0/100 (0.0%)
+
+Compatibility Integrity (evaluated directly from compatibility_matrix.csv):
+  Candidate Pair-Mean < 0.45: 0/100 (0.0%) | Worst-Pair < 0.30: 0/100 (0.0%)
+  Whole-Drink Compat < 0.45: 0/100 (0.0%) | Severe (< 0.30): 0/100 (0.0%)
+
+Most Frequently Recommended Ingredients in Top-5 (out of 10 queries):
+  - Fee Brothers Black Walnut Bitters   2 / 10 ( 20.0%)
+  - Chocolate Bitters              2 / 10 ( 20.0%)
+  - Lime Juice                     2 / 10 ( 20.0%)
+  - Lemon Juice                    2 / 10 ( 20.0%)
+  - Zucca                          2 / 10 ( 20.0%)
+  - Sambuca                        2 / 10 ( 20.0%)
+  - Creme De Menthe                2 / 10 ( 20.0%)
+  - Peppermint Schnapps            2 / 10 ( 20.0%)
+  - Salers Gentiane                1 / 10 ( 10.0%)
+  - Lemon Bitters                  1 / 10 ( 10.0%)
+
+========================================================================================
+  TEST 7: SCORE CONSISTENCY AUDIT (evaluate_drink vs find_best_additions)
+========================================================================================
+Checked 100 recommendations (top-5 + bottom-5) across 10 popular drinks.
+Max |evaluate_drink(base + rec) - find_best_additions.score|: 0.00000000  [OK] Exact match!
+
+Completed blackbox_test1 in 264.78s -> saved to C:\Users\saska\Documents\Szkoą\Sem 5\Mobile Applications for IOS\Drink-DJ\spec\algorithms\algorithm-makeing\Version_33\blackbox_test1_results_Version_33.txt
