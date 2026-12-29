@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost/replaced_by_testcontainers
+    username: test
+    password: test
+
+app:
+  jwt:
+    secret: ZHJpbmstZGotdGVzdC1zZWNyZXQtdXNlZC1vbmx5LWJ5LXRlc3Rz

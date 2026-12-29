@@ -55,11 +55,12 @@ public class Album {
     protected Album() {
     }
 
-    public static Album custom(User owner, String name, String icon) {
+    public static Album custom(User owner, String name, String icon, String photo) {
         Album album = new Album();
         album.owner = owner;
         album.name = name;
         album.icon = icon;
+        album.photo = photo;
         album.kind = AlbumKind.CUSTOM;
         album.publicStatus = PublicStatus.PRIVATE;
         return album;
@@ -75,6 +76,10 @@ public class Album {
 
     public void changeIcon(String icon) {
         this.icon = icon;
+    }
+
+    public void changePhoto(String photo) {
+        this.photo = photo;
     }
 
     public void changePublicStatus(PublicStatus publicStatus) {

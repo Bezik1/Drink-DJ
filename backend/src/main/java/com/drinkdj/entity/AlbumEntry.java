@@ -9,11 +9,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import lombok.Getter;
+
 import java.time.LocalDateTime;
 import org.hibernate.annotations.Generated;
 
 @Entity
 @Table(name = "album_entry")
+@Getter
 public class AlbumEntry {
 
     @Id

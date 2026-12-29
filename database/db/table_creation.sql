@@ -180,20 +180,23 @@ CREATE TABLE flavour_preferences (
 
 
 -- Table: 			Ingredient
--- Requirements: 	R17, R18, R19, R20
+-- Requirements: 	R17, R18, R19, R20, R55, R56
 CREATE TABLE ingredient (
-	name			varchar(100),
-	strength		decimal(4, 3)	NOT NULL,
-	sweetness		integer			NOT NULL,
-	sourness		integer			NOT NULL,
-	spiciness		integer			NOT NULL,
-	bitterness		integer			NOT NULL,
-	fruitiness		integer			NOT NULL,
-	herbalness		integer			NOT NULL,
-	smokiness		integer			NOT NULL,
-	fizziness		integer			NOT NULL,
-	intensity		integer			NOT NULL,
-	liquid_status	liquid_status	NOT NULL,
+	name					varchar(100),
+	strength				decimal(4, 3)	NOT NULL,
+	sweetness				integer			NOT NULL,
+	sourness				integer			NOT NULL,
+	spiciness				integer			NOT NULL,
+	bitterness				integer			NOT NULL,
+	fruitiness				integer			NOT NULL,
+	herbalness				integer			NOT NULL,
+	smokiness				integer			NOT NULL,
+	fizziness				integer			NOT NULL,
+	intensity				integer			NOT NULL,
+	liquid_status			liquid_status	NOT NULL,
+	lower_quartile_amount	decimal(5, 1)	NOT NULL,
+	median_amount			decimal(5, 1)	NOT NULL,
+	upper_quartile_amount	decimal(5, 1)	NOT NULL,
 
 	CONSTRAINT pk_ingredient PRIMARY KEY (name),
 
@@ -215,6 +218,10 @@ CREATE TABLE ingredient (
 	),
 	CONSTRAINT check_intensity CHECK (
 		intensity BETWEEN 1 AND 10
+	),
+	CONSTRAINT check_usual_amounts CHECK (
+		lower_quartile_amount > 0
+		AND median_amount BETWEEN lower_quartile_amount AND upper_quartile_amount
 	)
 );
 

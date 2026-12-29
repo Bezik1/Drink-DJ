@@ -1,10 +1,10 @@
 {
   "uml": {
-    "file": "/Users/mateuszadamowicz/Library/Mobile Documents/com~apple~CloudDocs/College/Semester 5/Mobile Applications for IOS/Labs/repository/spec/conceptual/artifacts/uml_class_diagram.json"
+    "file": "spec/conceptual/artifacts/uml_class_diagram.json"
   },
   "erd": {
     "file": "spec/conceptual/artifacts/erd.json",
-    "sha256": "d63347ef8b1a9bc283a378d202b57bc0ddff1f3cd6c568368bd42d0cf461ead0"
+    "sha256": "9082ceb244ebe520b6191e81507735a3dfaae1b0c02a72d1d837d413d9c993c9"
   },
   "constraints": [
     {
@@ -13,62 +13,57 @@
       "classes": [
         "user"
       ],
-      "text": "Email of a User is unique among all Users.",
+      "text": "Email and username of a User are unique, so a User can log in with either of them. Profile image is optional, and a new User has none.",
       "from": [
-        "R02"
+        "R02",
+        "R03"
       ]
     },
     {
       "id": "C02",
-      "kind": "rule",
+      "kind": "domain",
       "classes": [
         "user",
-        "drink_version",
-        "review",
-        "album"
+        "passkey"
       ],
-      "text": "profile_image of a User, message of a Drink Version, notes of a Review, and icon and photo of an Album can be empty.",
+      "text": "Password stores only a bcrypt hash: 60 characters, that start with $2a$, $2b$ or $2y$ and a cost from 04 to 31. A plain-text password is never stored. A Passkey stores only its public key.",
       "from": [
-        "R03",
-        "R13",
-        "R33",
-        "R40"
+        "R54"
       ]
     },
     {
       "id": "C03",
-      "kind": "derivation",
+      "kind": "uniqueness",
       "classes": [
-        "drink"
+        "passkey"
       ],
-      "text": "Popularity of a Drink is calculated from the number of Reviews of all its Drink Versions and the number of Albums, that include the Drink.",
+      "text": "Credential identifier of a Passkey is unique.",
       "from": [
-        "R35"
+        "R05"
       ]
     },
     {
       "id": "C04",
-      "kind": "derivation",
+      "kind": "identity",
       "classes": [
-        "drink",
         "drink_version",
-        "review"
+        "drink"
       ],
-      "text": "average_rating of a Drink is the average of number_of_stars of the Reviews of all its Drink Versions.",
+      "text": "Drink Version is identified by its Drink and its version number. Version numbers of a Drink are consecutive numbers starting from 1, so a new Drink Version gets the highest version number of its Drink plus one.",
       "from": [
-        "R34"
+        "R08",
+        "R10"
       ]
     },
     {
       "id": "C05",
       "kind": "rule",
       "classes": [
-        "drink",
         "drink_version"
       ],
-      "text": "Version numbers of the Drink Versions of a Drink are consecutive numbers starting from 1. add_version() gives the new Drink Version the highest version number of its Drink plus one.",
+      "text": "The base of a Drink Version (is based on) is a Drink Version of the same Drink with a lower version number. The first Drink Version of a Drink has no base.",
       "from": [
-        "R10"
+        "R11"
       ]
     },
     {
@@ -77,25 +72,28 @@
       "classes": [
         "drink_version"
       ],
-      "text": "A Drink Version is based on a Drink Version of the same Drink with a lower version_number. Only version 1 is based on no Drink Version.",
+      "text": "A new Drink Version continues a branch only from the latest Drink Version of that branch.",
       "from": [
-        "R11"
+        "R12"
       ]
     },
     {
       "id": "C07",
       "kind": "rule",
       "classes": [
-        "drink_version"
+        "drink_version",
+        "user"
       ],
-      "text": "Each Drink Version belongs to a branch of its Drink. A new Drink Version continues a branch only from the Drink Version of that branch with the highest version_number.",
+      "text": "A saved Drink Version never changes. A change of a Drink is saved as a new Drink Version, authored by the User, who made it, also when the Drink was authored by someone else. A Drink Version of a classic Drink has no author.",
       "from": [
-        "R12"
+        "R09",
+        "R15",
+        "R16"
       ]
     },
     {
       "id": "C08",
-      "kind": "rule",
+      "kind": "derivation",
       "classes": [
         "drink",
         "drink_version",
@@ -109,63 +107,66 @@
     },
     {
       "id": "C09",
-      "kind": "rule",
+      "kind": "domain",
       "classes": [
-        "drink",
-        "drink_version",
-        "user"
+        "ingredient"
       ],
-      "text": "add_version() can be called by any User, also for a Drink authored by someone else. The new Drink Version is authored by the calling User, and the Drink Version, on which it is based, is not changed.",
+      "text": "Name of an Ingredient is unique. Strength is a number from 0 to 1, and intensity is a whole number from 1 to 10.",
       "from": [
-        "R15",
-        "R16"
+        "R18",
+        "R20"
       ]
     },
     {
       "id": "C10",
       "kind": "domain",
       "classes": [
-        "ingredient"
+        "flavour_profile",
+        "ingredient",
+        "flavour_preferences"
       ],
-      "text": "alcohol_percentage of an Ingredient is a number from 0 to 100.",
+      "text": "Each value of a Flavour Profile is a number from 0 to 10. In the flavour_profile of an Ingredient and of Flavour Preferences each value is a whole number.",
       "from": [
-        "R18"
+        "R19"
       ]
     },
     {
       "id": "C11",
-      "kind": "derivation",
+      "kind": "domain",
       "classes": [
-        "drink_version",
-        "contains"
-      ],
-      "text": "total_volume of a Drink Version is the sum of the amounts of its Contains entries, converted to one unit.",
-      "from": [
-        "R21"
-      ]
-    },
-    {
-      "id": "C12",
-      "kind": "derivation",
-      "classes": [
-        "drink_version",
-        "contains",
+        "pairs_with",
         "ingredient"
       ],
-      "text": "total_alcohol_percentage of a Drink Version is the sum of amount times alcohol_percentage of its Ingredients, divided by total_volume.",
+      "text": "Compatibility is a number from 0 to 1. Two Ingredients are paired at most once, and their compatibility is the same in both directions. An Ingredient is not paired with itself, and two Ingredients, that are not paired, have compatibility 0.",
       "from": [
+        "R21",
         "R22"
       ]
     },
     {
+      "id": "C12",
+      "kind": "domain",
+      "classes": [
+        "contains",
+        "drink_version"
+      ],
+      "text": "A Drink Version contains an Ingredient at most once, and its amount is a whole number greater than 0.",
+      "from": [
+        "R23",
+        "R24"
+      ]
+    },
+    {
       "id": "C13",
-      "kind": "rule",
+      "kind": "derivation",
       "classes": [
         "drink_version"
       ],
-      "text": "A Drink Version is a mocktail exactly when its total_alcohol_percentage is 0. Every other Drink Version is alcoholic.",
+      "text": "/strength is the sum of strength × amount of the liquid Ingredients, divided by the total liquid amount, which is the sum of their amounts and is not stored. It is calculated only, when the total liquid amount is greater than 0.",
       "from": [
-        "R23"
+        "R26",
+        "R27",
+        "R29"
       ]
     },
     {
@@ -173,111 +174,110 @@
       "kind": "derivation",
       "classes": [
         "drink_version",
-        "contains",
-        "ingredient"
+        "flavour_profile"
       ],
-      "text": "flavour_distribution of a Drink Version is calculated from the amounts and the Ingredients it contains.",
+      "text": "Each value of /flavour_profile is the sum of the flavour × amount × intensity of the Ingredients, divided by the sum of amount × intensity.",
       "from": [
-        "R24"
+        "R28"
       ]
     },
     {
       "id": "C15",
       "kind": "derivation",
       "classes": [
-        "prefers",
         "drink_version",
-        "flavour_preferences"
+        "pairs_with"
       ],
-      "text": "estimated_match of a Drink Version is a percentage from 0 to 100, calculated from its Ingredients and the Flavour Preferences it prefers, when it is saved.",
+      "text": "/compatibility_score is the sum of the compatibilities of every pair of different Ingredients of the Drink Version, divided by the number of its Ingredients.",
       "from": [
-        "R25"
+        "R30"
       ]
     },
     {
       "id": "C16",
-      "kind": "domain",
+      "kind": "derivation",
       "classes": [
-        "flavour_preferences"
+        "drink_version"
       ],
-      "text": "sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness are whole numbers from 0 to 10, and intensity is a whole number from 1 to 10.",
+      "text": "A Drink Version, whose /strength is 0 or is not calculated, is a mocktail. Every other Drink Version is alcoholic.",
       "from": [
-        "R26"
+        "R31"
       ]
     },
     {
       "id": "C17",
-      "kind": "rule",
+      "kind": "domain",
       "classes": [
-        "flavour_preferences",
-        "user",
-        "drink_version"
+        "flavour_preferences"
       ],
-      "text": "Each Flavour Preferences belongs either to exactly one User or to exactly one Drink Version, never to both.",
+      "text": "Strength of Flavour Preferences is a number from 0 to 1. Each Flavour Preferences belongs either to one User or to one Drink Version, never to both.",
       "from": [
-        "R27",
-        "R28",
-        "R29"
+        "R32",
+        "R34"
       ]
     },
     {
       "id": "C18",
-      "kind": "domain",
+      "kind": "derivation",
       "classes": [
-        "review"
+        "drink_version",
+        "flavour_preferences"
       ],
-      "text": "number_of_stars of a Review is a whole number from 1 to 5.",
+      "text": "Score of a Drink Version for Flavour Preferences is /compatibility_score × (100 × (1 − (strength − /strength)²) + Σ (100 − (flavour − flavour of /flavour_profile)²)) over the eight flavours. A value, that is not calculated, counts as 0. /score is the score for the Flavour Preferences, that the Drink Version prefers.",
       "from": [
-        "R31"
+        "R35",
+        "R36",
+        "R37"
       ]
     },
     {
       "id": "C19",
       "kind": "rule",
       "classes": [
-        "album",
+        "drink_version",
         "user"
       ],
-      "text": "Each User has exactly one Album of the kinds favourites, to_check_out and your_drinks, and these Albums cannot be deleted.",
+      "text": "estimated_match(user) returns the score of the Drink Version for the Flavour Preferences of the user. suggest_ingredients(user, amount) returns the Ingredients, that the Drink Version does not contain, ordered by the score, that it would have for these Flavour Preferences after adding the Ingredient with the given amount.",
       "from": [
+        "R38",
         "R39"
       ]
     },
     {
       "id": "C20",
-      "kind": "rule",
+      "kind": "domain",
       "classes": [
-        "album"
+        "review"
       ],
-      "text": "An Album without an icon uses the default icon.",
+      "text": "Number of stars is a whole number from 1 to 5. Notes are optional, and a perception, that is not given, is not_rated.",
       "from": [
-        "R40"
+        "R41"
       ]
     },
     {
       "id": "C21",
       "kind": "derivation",
       "classes": [
-        "album",
-        "includes"
+        "drink",
+        "review",
+        "album"
       ],
-      "text": "number_of_drinks of an Album is the number of its Includes entries.",
+      "text": "/average_rating of a Drink is the average number of stars of the Reviews of its Drink Versions. /popularity is the number of these Reviews plus the number of Albums, that include the Drink. They are not stored.",
       "from": [
-        "R43"
+        "R43",
+        "R44"
       ]
     },
     {
       "id": "C22",
-      "kind": "rule",
+      "kind": "uniqueness",
       "classes": [
-        "album",
-        "drink",
-        "drink_version",
-        "user"
+        "user",
+        "ingredient"
       ],
-      "text": "The Album of the kind your_drinks includes exactly the Drinks, which have a Drink Version authored by the owner of the Album.",
+      "text": "A User likes an Ingredient at most once and can take the like back.",
       "from": [
-        "R44"
+        "R45"
       ]
     },
     {
@@ -287,46 +287,112 @@
         "album",
         "user"
       ],
-      "text": "share() and withdraw() can be called only by the owner of the Album. share() sets public_status to true and withdraw() sets it to false.",
+      "text": "Each User owns exactly one Album of the kinds favourites, to_check_out and your_drinks, and these Albums cannot be deleted. Every other Album is custom.",
       "from": [
-        "R45"
+        "R47",
+        "R48"
       ]
     },
     {
       "id": "C24",
+      "kind": "derivation",
+      "classes": [
+        "album"
+      ],
+      "text": "An Album without an icon shows the default icon. /number_of_drinks is the number of the Drinks, that the Album includes, and is not stored.",
+      "from": [
+        "R48",
+        "R50"
+      ]
+    },
+    {
+      "id": "C25",
+      "kind": "uniqueness",
+      "classes": [
+        "includes",
+        "album",
+        "drink"
+      ],
+      "text": "An Album includes a Drink at most once.",
+      "from": [
+        "R49"
+      ]
+    },
+    {
+      "id": "C26",
+      "kind": "rule",
+      "classes": [
+        "album",
+        "drink_version"
+      ],
+      "text": "The your_drinks Album of a User includes exactly the Drinks, that have a Drink Version authored by this User.",
+      "from": [
+        "R50"
+      ]
+    },
+    {
+      "id": "C27",
       "kind": "rule",
       "classes": [
         "album",
         "user"
       ],
-      "text": "A private Album is visible only to its owner. A public Album is visible to all Users and Guests.",
+      "text": "A new Album is private. Only its owner can call share() and withdraw(): share() sets its Public status to public, and withdraw() sets it back to private.",
       "from": [
-        "R46"
+        "R51"
       ]
     },
     {
-      "id": "C25",
+      "id": "C28",
       "kind": "rule",
       "classes": [
-        "user",
-        "passkey",
-        "flavour_preferences",
-        "review",
-        "album"
+        "album",
+        "user"
       ],
-      "text": "Deleting a User deletes its Passkeys, its Flavour Preferences, its Reviews, its liked Ingredients and its Albums.",
+      "text": "A private Album is visible only to its owner. A public Album is visible to every User and Guest and shows the username of its owner, never the email.",
       "from": [
-        "R47"
+        "R06",
+        "R52"
       ]
     },
     {
-      "id": "C26",
+      "id": "C29",
+      "kind": "rule",
+      "classes": [
+        "user"
+      ],
+      "text": "delete_account() deletes the Passkeys, Flavour Preferences, Reviews, likes and Albums of the User. Its Drink Versions remain without an author.",
+      "from": [
+        "R53"
+      ]
+    },
+    {
+      "id": "C30",
       "kind": "domain",
       "classes": [
-        "contains"
+        "ingredient"
       ],
-      "text": "amount of a Contains entry is greater than 0.",
-      "assumed": "An ingredient of a drink must have a positive amount, although the matrix does not say it."
+      "text": "Lower quartile amount, median amount and upper quartile amount of an Ingredient are numbers of millilitres greater than 0. Median amount is not less than the lower quartile amount and not greater than the upper quartile amount.",
+      "from": [
+        "R55",
+        "R56"
+      ]
+    },
+    {
+      "id": "C31",
+      "kind": "rule",
+      "classes": [
+        "drink_version",
+        "user",
+        "ingredient"
+      ],
+      "text": "recommend_ingredients(user) returns the Ingredients, that the Drink Version does not contain, ordered from the best to the worst, each with its recommended amount and recommendation score. It works also for a Drink Version, that is not saved yet. Recommended amount is a whole number greater than 0, from a quarter of the median amount of the Ingredient to three times this amount, for which the Drink Version fits the Flavour Preferences of the user best. Recommendation score describes this fit, is not stored and is not the score from C18. When the strength of these Flavour Preferences is 0, only Ingredients with strength 0 are returned.",
+      "from": [
+        "R57",
+        "R58",
+        "R59",
+        "R60"
+      ]
     }
   ]
 }

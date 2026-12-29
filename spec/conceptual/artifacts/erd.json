@@ -1,7 +1,7 @@
 {
   "matrix": {
     "file": "spec/requirements/documents/requirements_matrix.pdf",
-    "sha256": "71b1c2d1fa59532db69369a2cd250919e62b12a38f13f610917fe76942936d85"
+    "sha256": "b9fa3fedcac990a735ce62575611b35e33cbfa21c8b47af81df5486aaa8171a9"
   },
   "entities": {
     "drink": {
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "name": "Flavour distribution",
+          "name": "Flavour profile",
           "kind": "derived",
           "from": [
             "R25",
@@ -132,6 +132,16 @@
           "from": [
             "R25",
             "R30"
+          ]
+        },
+        {
+          "name": "Score",
+          "kind": "derived",
+          "from": [
+            "R25",
+            "R35",
+            "R36",
+            "R37"
           ]
         }
       ]
@@ -342,6 +352,27 @@
             "R17",
             "R20"
           ]
+        },
+        {
+          "name": "Lower quartile amount",
+          "from": [
+            "R55",
+            "R56"
+          ]
+        },
+        {
+          "name": "Median amount",
+          "from": [
+            "R55",
+            "R56"
+          ]
+        },
+        {
+          "name": "Upper quartile amount",
+          "from": [
+            "R55",
+            "R56"
+          ]
         }
       ]
     },
@@ -471,7 +502,7 @@
   },
   "relationships": [
     {
-      "name": "has version",
+      "name": "has",
       "identifying": true,
       "from": [
         "R08",
@@ -545,7 +576,7 @@
         "R22"
       ],
       "ends": {
-        "ingredient": "0..N",
+        "ingredient": "0..M",
         "ingredient:other": "0..N"
       },
       "attributes": [
@@ -574,19 +605,7 @@
         0.5,
         1.9
       ],
-      "free": true,
-      "attributes": [
-        {
-          "name": "Score",
-          "kind": "derived",
-          "from": [
-            "R25",
-            "R35",
-            "R36",
-            "R37"
-          ]
-        }
-      ]
+      "free": true
     },
     {
       "name": "prefers",
@@ -610,7 +629,7 @@
         "R45"
       ],
       "ends": {
-        "user": "0..N",
+        "user": "0..M",
         "ingredient": "0..N"
       },
       "cell": [
@@ -647,7 +666,7 @@
         "R50"
       ],
       "ends": {
-        "album": "0..N",
+        "album": "0..M",
         "drink": "0..N"
       },
       "attributes": [
@@ -681,7 +700,11 @@
     "R38": "Estimated match is the score of a Drink Version for the Flavour Preferences of the viewing User. It depends on the User, so it is calculated when it is viewed and stores no data.",
     "R39": "Suggested Ingredients are a search, that calculates scores of Drink Versions with one more Ingredient, and stores no data.",
     "R52": "Visibility of private and public Albums is a rule of access, which uses Public status and the owner, but stores no new data.",
-    "R53": "Deleting the data of a User with its account is a rule of deletion, which Chen notation cannot show."
+    "R53": "Deleting the data of a User with its account is a rule of deletion, which Chen notation cannot show.",
+    "R57": "Recommended Ingredients are a search over the Ingredients, their compatibilities and the Flavour Preferences of the User, which works also for a Drink Version, that is not saved, and stores no data.",
+    "R58": "Recommendation score is calculated, when the recommended Ingredients are viewed, and is not stored.",
+    "R59": "Recommended amount is calculated together with the Recommendation score from the Median amount of the Ingredient, and is not stored.",
+    "R60": "It is a rule of the search of the recommended Ingredients, which uses Strength of the Flavour Preferences and of the Ingredients, and stores no data."
   },
   "assumptions": [
     "R02: Email is the key of User. Username is also unique, which Chen notation cannot show with a second underline.",
@@ -698,19 +721,20 @@
     "R23: Amount of an Ingredient in a Drink Version is a whole number greater than 0, which Chen notation cannot show.",
     "R24: An Ingredient is contained in a Drink Version only once, which follows from the M:N relationship contains.",
     "R26, R27, R29: Strength of a Drink Version is the sum of the Strengths of its liquid Ingredients multiplied by their Amounts, divided by its total liquid amount, which is the sum of the Amounts of its liquid Ingredients, and it is empty when the total liquid amount is 0, which Chen notation cannot show.",
-    "R28: Each value of the Flavour distribution of a Drink Version is the sum of that value of the Flavour profiles of its Ingredients multiplied by their Amounts and Intensities, divided by the sum of their Amounts multiplied by their Intensities, which Chen notation cannot show.",
+    "R28: Each value of the Flavour profile of a Drink Version is the sum of that value of the Flavour profiles of its Ingredients multiplied by their Amounts and Intensities, divided by the sum of their Amounts multiplied by their Intensities, which Chen notation cannot show.",
     "R30: Compatibility score of a Drink Version is the sum of the Compatibility of every pair of its different Ingredients, divided by the number of its Ingredients, which Chen notation cannot show.",
-    "R35, R36, R37: Score of a Drink Version depends on the Drink Version and on the Flavour Preferences it prefers, so it is a derived attribute of prefers. It is the Compatibility score multiplied by the sum of the strength score 100 (1 - (s_P - s_D)^2) and the eight flavour scores 100 - (f_P - f_D)^2, which Chen notation cannot show.",
+    "R35, R36, R37: Score of a Drink Version is calculated for the Flavour Preferences, that it prefers. It is the Compatibility score multiplied by the sum of the strength score 100 (1 - (s_P - s_D)^2) and the eight flavour scores 100 - (f_P - f_D)^2, which Chen notation cannot show.",
     "R33, R34: Each Flavour Preferences belongs to exactly one User or exactly one Drink Version, never to both, which Chen notation cannot show.",
     "R42: A User can write many Reviews of one Drink Version, so Review is an entity with its own Identifier instead of an M:N relationship.",
     "R43: Average rating of a Drink is the average of the Numbers of stars of the Reviews of its Drink Versions, which Chen notation cannot show.",
     "R44: Popularity of a Drink is the number of Reviews of its Drink Versions plus the number of Albums, that include it, which Chen notation cannot show.",
     "R45: A User likes a given Ingredient only once, which follows from the M:N relationship likes.",
-    "R47: Each User has exactly one Album of the kinds favourites, to check out and your drinks, and these Albums cannot be deleted, which Chen notation cannot show.",
+    "R48: Each User has exactly one Album of the kinds favourites, to check out and your drinks, and these Albums cannot be deleted, which Chen notation cannot show.",
     "R48: An Album without an Icon uses the default icon.",
     "R50: Number of Drinks of an Album is the number of Drinks it includes, and the Album of the kind your drinks includes exactly the Drinks with a Drink Version authored by its owner, which Chen notation cannot show.",
     "R51: A new Album is private, and only its owner can share it and withdraw it, which Chen notation cannot show.",
     "R54: Password stores only a bcrypt hash, and Public key only the public key of a Passkey, which Chen notation cannot show.",
+    "R56: Lower quartile amount, Median amount and Upper quartile amount of an Ingredient are numbers of millilitres greater than 0, and Median amount is between the other two, which Chen notation cannot show.",
     "R07, R32, R40, R46: Identifier is the key of Drink, Flavour Preferences, Review and Album, because no other attribute of them is unique."
   ]
 }

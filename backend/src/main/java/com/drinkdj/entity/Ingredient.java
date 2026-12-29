@@ -34,6 +34,15 @@ public class Ingredient {
     @Column(name = "liquid_status", nullable = false, columnDefinition = "liquid_status")
     private LiquidStatus liquidStatus;
 
+    @Column(name = "lower_quartile_amount", nullable = false, precision = 5, scale = 1)
+    private BigDecimal lowerQuartileAmount;
+
+    @Column(name = "median_amount", nullable = false, precision = 5, scale = 1)
+    private BigDecimal medianAmount;
+
+    @Column(name = "upper_quartile_amount", nullable = false, precision = 5, scale = 1)
+    private BigDecimal upperQuartileAmount;
+
     protected Ingredient() {
     }
 }

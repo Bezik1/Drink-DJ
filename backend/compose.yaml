@@ -7,13 +7,14 @@ services:
       POSTGRES_PASSWORD:
       POSTGRES_HOST_AUTH_METHOD: trust
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - ../database/schemas/utils.sql:/docker-entrypoint-initdb.d/01_utils.sql:ro
       - ../database/db/table_creation.sql:/docker-entrypoint-initdb.d/02_table_creation.sql:ro
       - ../database/triggers/triggers.sql:/docker-entrypoint-initdb.d/03_triggers.sql:ro
       - ../database/schemas/tests.sql:/docker-entrypoint-initdb.d/04_tests.sql:ro
       - ./src/test/resources/db/load_test_data.sql:/docker-entrypoint-initdb.d/05_load_test_data.sql:ro
+      - ../database/data/ingredient_catalogue.sql:/docker-entrypoint-initdb.d/06_ingredient_catalogue.sql:ro
       - drinkdj-data:/var/lib/postgresql/data
 
 volumes:

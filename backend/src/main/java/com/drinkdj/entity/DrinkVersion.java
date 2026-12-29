@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.Generated;
+
 import com.drinkdj.entity.embeddable.FlavourProfile;
 
 import jakarta.persistence.CascadeType;
@@ -55,7 +57,7 @@ public class DrinkVersion {
     @Column(name = "message", updatable = false, length = 1000)
     private String message;
 
-    @GeneratedValue
+    @Generated
     @Column(name = "date_of_creation", insertable = false, updatable = false)
     private LocalDateTime dateOfCreation;
 
@@ -67,6 +69,24 @@ public class DrinkVersion {
     private FlavourPreferences wantedFlavour;
 
     protected DrinkVersion() {
+    }
+
+    public DrinkVersion(
+        Drink drink,
+        DrinkVersion baseDrinkVersion,
+        User author,
+        int versionNumber,
+        String name,
+        String branch,
+        String message
+    ) {
+        this.drink = drink;
+        this.baseDrinkVersion = baseDrinkVersion;
+        this.author = author;
+        this.versionNumber = versionNumber;
+        this.name = name;
+        this.branch = branch;
+        this.message = message;
     }
 
     public void addIngredient(Ingredient ingredient, int amount) {

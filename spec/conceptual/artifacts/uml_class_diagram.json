@@ -1,11 +1,11 @@
 {
   "erd": {
     "file": "spec/conceptual/artifacts/erd.json",
-    "sha256": "d63347ef8b1a9bc283a378d202b57bc0ddff1f3cd6c568368bd42d0cf461ead0"
+    "sha256": "9082ceb244ebe520b6191e81507735a3dfaae1b0c02a72d1d837d413d9c993c9"
   },
   "matrix": {
     "file": "spec/requirements/documents/requirements_matrix.pdf",
-    "sha256": "8fdb396bed4d6541b86cf6bcf996b2d3df5c89869a1ad4929a0098b2a4ec67ca"
+    "sha256": "b9fa3fedcac990a735ce62575611b35e33cbfa21c8b47af81df5486aaa8171a9"
   },
   "classes": {
     "drink": {
@@ -14,6 +14,9 @@
       "cell": [
         0,
         0
+      ],
+      "from": [
+        "R07"
       ],
       "attributes": [
         {
@@ -51,7 +54,7 @@
         },
         {
           "name": "date_of_creation",
-          "type": "Date",
+          "type": "DateTime",
           "erd": "Date of creation",
           "from": [
             "R07"
@@ -59,11 +62,11 @@
         },
         {
           "name": "popularity",
-          "type": "Decimal",
+          "type": "Integer",
           "erd": "Popularity",
           "kind": "derived",
           "from": [
-            "R35"
+            "R44"
           ]
         },
         {
@@ -72,17 +75,8 @@
           "erd": "Average rating",
           "kind": "derived",
           "from": [
-            "R34"
+            "R43"
           ]
-        }
-      ],
-      "from": [
-        "R07"
-      ],
-      "operations": [
-        {
-          "name": "add_version",
-          "assumed": "R10, R16: a User can make a new Drink Version, based on an earlier one, which gets the highest version number of the Drink plus one."
         }
       ]
     },
@@ -92,6 +86,10 @@
       "cell": [
         0,
         1
+      ],
+      "from": [
+        "R08",
+        "R09"
       ],
       "attributes": [
         {
@@ -132,45 +130,201 @@
         },
         {
           "name": "date_of_creation",
-          "type": "Date",
+          "type": "DateTime",
           "erd": "Date of creation",
           "from": [
             "R09"
           ]
         },
         {
-          "name": "total_volume",
+          "name": "strength",
           "type": "Decimal",
-          "erd": "Total volume",
+          "erd": "Strength",
           "kind": "derived",
           "from": [
-            "R09",
-            "R21"
+            "R25",
+            "R26",
+            "R27",
+            "R29"
           ]
         },
         {
-          "name": "total_alcohol_percentage",
-          "type": "Decimal",
-          "erd": "Total alcohol percentage",
+          "name": "flavour_profile",
+          "type": "Flavour Profile",
+          "erd": "Flavour profile",
           "kind": "derived",
           "from": [
-            "R09",
-            "R22"
+            "R25",
+            "R28",
+            "R29"
           ]
         },
         {
-          "name": "flavour_distribution",
-          "type": "String",
-          "erd": "Flavour distribution",
+          "name": "compatibility_score",
+          "type": "Decimal",
+          "erd": "Compatibility score",
           "kind": "derived",
           "from": [
-            "R24"
+            "R25",
+            "R30"
+          ]
+        },
+        {
+          "name": "score",
+          "type": "Decimal",
+          "erd": "Score",
+          "kind": "derived",
+          "from": [
+            "R25",
+            "R35",
+            "R36",
+            "R37"
           ]
         }
       ],
+      "operations": [
+        {
+          "name": "estimated_match",
+          "parameters": [
+            {
+              "name": "user",
+              "type": "User"
+            }
+          ],
+          "returns": "Decimal",
+          "from": [
+            "R38"
+          ]
+        },
+        {
+          "name": "suggest_ingredients",
+          "parameters": [
+            {
+              "name": "user",
+              "type": "User"
+            },
+            {
+              "name": "amount",
+              "type": "Integer"
+            }
+          ],
+          "from": [
+            "R39"
+          ]
+        },
+        {
+          "name": "recommend_ingredients",
+          "parameters": [
+            {
+              "name": "user",
+              "type": "User"
+            }
+          ],
+          "from": [
+            "R57",
+            "R58",
+            "R59",
+            "R60"
+          ]
+        }
+      ]
+    },
+    "album": {
+      "name": "Album",
+      "entity": "album",
+      "cell": [
+        2,
+        0
+      ],
       "from": [
-        "R08",
-        "R09"
+        "R46"
+      ],
+      "attributes": [
+        {
+          "name": "identifier",
+          "type": "Integer",
+          "erd": "Identifier",
+          "kind": "key",
+          "from": [
+            "R46"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "String",
+          "erd": "Name",
+          "from": [
+            "R46"
+          ]
+        },
+        {
+          "name": "icon",
+          "type": "String",
+          "erd": "Icon",
+          "from": [
+            "R46",
+            "R48"
+          ]
+        },
+        {
+          "name": "photo",
+          "type": "String",
+          "erd": "Photo",
+          "from": [
+            "R46",
+            "R48"
+          ]
+        },
+        {
+          "name": "kind",
+          "type": "Album Kind",
+          "erd": "Kind",
+          "from": [
+            "R46",
+            "R47"
+          ]
+        },
+        {
+          "name": "public_status",
+          "type": "Public Status",
+          "erd": "Public status",
+          "from": [
+            "R46",
+            "R51"
+          ]
+        },
+        {
+          "name": "date_of_creation",
+          "type": "DateTime",
+          "erd": "Date of creation",
+          "from": [
+            "R46"
+          ]
+        },
+        {
+          "name": "number_of_drinks",
+          "type": "Integer",
+          "erd": "Number of Drinks",
+          "kind": "derived",
+          "from": [
+            "R46",
+            "R50"
+          ]
+        }
+      ],
+      "operations": [
+        {
+          "name": "share",
+          "from": [
+            "R51"
+          ]
+        },
+        {
+          "name": "withdraw",
+          "from": [
+            "R51"
+          ]
+        }
       ]
     },
     "user": {
@@ -180,11 +334,14 @@
         2,
         1
       ],
+      "from": [
+        "R01"
+      ],
       "attributes": [
         {
-          "name": "username",
+          "name": "email",
           "type": "String",
-          "erd": "Username",
+          "erd": "Email",
           "kind": "key",
           "from": [
             "R01",
@@ -192,9 +349,9 @@
           ]
         },
         {
-          "name": "email",
+          "name": "username",
           "type": "String",
-          "erd": "Email",
+          "erd": "Username",
           "from": [
             "R01",
             "R02"
@@ -205,7 +362,8 @@
           "type": "String",
           "erd": "Password",
           "from": [
-            "R01"
+            "R01",
+            "R54"
           ]
         },
         {
@@ -219,15 +377,20 @@
         },
         {
           "name": "date_of_account_creation",
-          "type": "Date",
+          "type": "DateTime",
           "erd": "Date of account creation",
           "from": [
             "R01"
           ]
         }
       ],
-      "from": [
-        "R01"
+      "operations": [
+        {
+          "name": "delete_account",
+          "from": [
+            "R53"
+          ]
+        }
       ]
     },
     "passkey": {
@@ -236,6 +399,9 @@
       "cell": [
         3,
         1
+      ],
+      "from": [
+        "R04"
       ],
       "attributes": [
         {
@@ -253,154 +419,18 @@
           "type": "String",
           "erd": "Public key",
           "from": [
-            "R04"
+            "R04",
+            "R54"
           ]
         },
         {
           "name": "date_of_creation",
-          "type": "Date",
+          "type": "DateTime",
           "erd": "Date of creation",
           "from": [
             "R04"
           ]
         }
-      ],
-      "from": [
-        "R04"
-      ]
-    },
-    "album": {
-      "name": "Album",
-      "entity": "album",
-      "cell": [
-        2,
-        0
-      ],
-      "attributes": [
-        {
-          "name": "identifier",
-          "type": "Integer",
-          "erd": "Identifier",
-          "kind": "key",
-          "from": [
-            "R37"
-          ]
-        },
-        {
-          "name": "name",
-          "type": "String",
-          "erd": "Name",
-          "from": [
-            "R37"
-          ]
-        },
-        {
-          "name": "icon",
-          "type": "String",
-          "erd": "Icon",
-          "from": [
-            "R37",
-            "R40"
-          ]
-        },
-        {
-          "name": "photo",
-          "type": "String",
-          "erd": "Photo",
-          "from": [
-            "R37",
-            "R40"
-          ]
-        },
-        {
-          "name": "kind",
-          "type": "Kind",
-          "erd": "Kind",
-          "from": [
-            "R37",
-            "R39"
-          ]
-        },
-        {
-          "name": "public_status",
-          "type": "Boolean",
-          "erd": "Public status",
-          "from": [
-            "R37",
-            "R45"
-          ]
-        },
-        {
-          "name": "date_of_creation",
-          "type": "Date",
-          "erd": "Date of creation",
-          "from": [
-            "R37"
-          ]
-        },
-        {
-          "name": "number_of_drinks",
-          "type": "Integer",
-          "erd": "Number of Drinks",
-          "kind": "derived",
-          "from": [
-            "R37",
-            "R43"
-          ]
-        }
-      ],
-      "from": [
-        "R37"
-      ],
-      "operations": [
-        {
-          "name": "share",
-          "assumed": "R45: only the owner of an Album can share it, which sets its public status to true."
-        },
-        {
-          "name": "withdraw",
-          "assumed": "R45: only the owner of an Album can make it private, which sets its public status to false."
-        }
-      ]
-    },
-    "ingredient": {
-      "name": "Ingredient",
-      "entity": "ingredient",
-      "cell": [
-        1,
-        2
-      ],
-      "attributes": [
-        {
-          "name": "name",
-          "type": "String",
-          "erd": "Name",
-          "kind": "key",
-          "from": [
-            "R17",
-            "R18"
-          ]
-        },
-        {
-          "name": "category",
-          "type": "Category",
-          "erd": "Category",
-          "from": [
-            "R17"
-          ]
-        },
-        {
-          "name": "alcohol_percentage",
-          "type": "Decimal",
-          "erd": "Alcohol percentage",
-          "from": [
-            "R17",
-            "R18"
-          ]
-        }
-      ],
-      "from": [
-        "R17"
       ]
     },
     "flavour_preferences": {
@@ -408,7 +438,10 @@
       "entity": "flavour_preferences",
       "cell": [
         1,
-        1.5
+        0.5
+      ],
+      "from": [
+        "R32"
       ],
       "attributes": [
         {
@@ -417,84 +450,26 @@
           "erd": "Identifier",
           "kind": "key",
           "from": [
-            "R26"
+            "R32"
           ]
         },
         {
-          "name": "sweetness",
-          "type": "Integer",
-          "erd": "Sweetness",
+          "name": "strength",
+          "type": "Decimal",
+          "erd": "Strength",
           "from": [
-            "R26"
+            "R32"
           ]
         },
         {
-          "name": "sourness",
-          "type": "Integer",
-          "erd": "Sourness",
+          "name": "flavour_profile",
+          "type": "Flavour Profile",
+          "erd": "Flavour profile",
           "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "spiciness",
-          "type": "Integer",
-          "erd": "Spiciness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "bitterness",
-          "type": "Integer",
-          "erd": "Bitterness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "fruitiness",
-          "type": "Integer",
-          "erd": "Fruitiness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "herbalness",
-          "type": "Integer",
-          "erd": "Herbalness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "smokiness",
-          "type": "Integer",
-          "erd": "Smokiness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "fizziness",
-          "type": "Integer",
-          "erd": "Fizziness",
-          "from": [
-            "R26"
-          ]
-        },
-        {
-          "name": "intensity",
-          "type": "Integer",
-          "erd": "Intensity",
-          "from": [
-            "R26"
+            "R19",
+            "R32"
           ]
         }
-      ],
-      "from": [
-        "R26"
       ]
     },
     "review": {
@@ -502,7 +477,10 @@
       "entity": "review",
       "cell": [
         1,
-        0.5
+        1.5
+      ],
+      "from": [
+        "R40"
       ],
       "attributes": [
         {
@@ -511,7 +489,7 @@
           "erd": "Identifier",
           "kind": "key",
           "from": [
-            "R30"
+            "R40"
           ]
         },
         {
@@ -519,8 +497,8 @@
           "type": "Integer",
           "erd": "Number of stars",
           "from": [
-            "R30",
-            "R31"
+            "R40",
+            "R41"
           ]
         },
         {
@@ -528,16 +506,16 @@
           "type": "String",
           "erd": "Notes",
           "from": [
-            "R30",
-            "R33"
+            "R40",
+            "R41"
           ]
         },
         {
           "name": "date_of_creation",
-          "type": "Date",
+          "type": "DateTime",
           "erd": "Date of creation",
           "from": [
-            "R30"
+            "R40"
           ]
         },
         {
@@ -545,8 +523,8 @@
           "type": "Perception",
           "erd": "Sweetness perception",
           "from": [
-            "R30",
-            "R31"
+            "R40",
+            "R41"
           ]
         },
         {
@@ -554,8 +532,8 @@
           "type": "Perception",
           "erd": "Sourness perception",
           "from": [
-            "R30",
-            "R31"
+            "R40",
+            "R41"
           ]
         },
         {
@@ -563,8 +541,8 @@
           "type": "Perception",
           "erd": "Bitterness perception",
           "from": [
-            "R30",
-            "R31"
+            "R40",
+            "R41"
           ]
         },
         {
@@ -572,114 +550,242 @@
           "type": "Perception",
           "erd": "Strength perception",
           "from": [
-            "R30",
-            "R31"
+            "R40",
+            "R41"
           ]
         }
-      ],
-      "from": [
-        "R30"
       ]
     },
-    "kind": {
-      "name": "Kind",
-      "stereotype": "enumeration",
-      "values": [
-        "favourites",
-        "to_check_out",
-        "your_drinks",
-        "custom"
-      ],
-      "from": [
-        "R37",
-        "R39"
-      ]
-    },
-    "category": {
-      "name": "Category",
-      "stereotype": "enumeration",
-      "values": [
-        "alcohol",
-        "addition"
+    "ingredient": {
+      "name": "Ingredient",
+      "entity": "ingredient",
+      "cell": [
+        0,
+        2
       ],
       "from": [
         "R17"
+      ],
+      "attributes": [
+        {
+          "name": "name",
+          "type": "String",
+          "erd": "Name",
+          "kind": "key",
+          "from": [
+            "R17",
+            "R18"
+          ]
+        },
+        {
+          "name": "strength",
+          "type": "Decimal",
+          "erd": "Strength",
+          "from": [
+            "R17",
+            "R18"
+          ]
+        },
+        {
+          "name": "flavour_profile",
+          "type": "Flavour Profile",
+          "erd": "Flavour profile",
+          "from": [
+            "R17",
+            "R19"
+          ]
+        },
+        {
+          "name": "intensity",
+          "type": "Integer",
+          "erd": "Intensity",
+          "from": [
+            "R17",
+            "R20"
+          ]
+        },
+        {
+          "name": "liquid_status",
+          "type": "Liquid Status",
+          "erd": "Liquid status",
+          "from": [
+            "R17",
+            "R20"
+          ]
+        },
+        {
+          "name": "lower_quartile_amount",
+          "type": "Decimal",
+          "erd": "Lower quartile amount",
+          "from": [
+            "R55",
+            "R56"
+          ]
+        },
+        {
+          "name": "median_amount",
+          "type": "Decimal",
+          "erd": "Median amount",
+          "from": [
+            "R55",
+            "R56"
+          ]
+        },
+        {
+          "name": "upper_quartile_amount",
+          "type": "Decimal",
+          "erd": "Upper quartile amount",
+          "from": [
+            "R55",
+            "R56"
+          ]
+        }
       ]
     },
     "contains": {
-      "name": "Contains",
+      "name": "Version Ingredient",
       "relationship": "contains:drink_version/ingredient",
       "cell": [
         0.5,
-        2
+        1.5
+      ],
+      "from": [
+        "R23",
+        "R24"
       ],
       "attributes": [
         {
           "name": "amount",
-          "type": "Decimal",
+          "type": "Integer",
           "erd": "Amount",
+          "from": [
+            "R23"
+          ]
+        }
+      ]
+    },
+    "pairs_with": {
+      "name": "Ingredient Pair",
+      "relationship": "pairs with:ingredient/ingredient:other",
+      "cell": [
+        -1,
+        2
+      ],
+      "from": [
+        "R21",
+        "R22"
+      ],
+      "attributes": [
+        {
+          "name": "compatibility",
+          "type": "Decimal",
+          "erd": "Compatibility",
+          "from": [
+            "R21"
+          ]
+        }
+      ]
+    },
+    "includes": {
+      "name": "Album Entry",
+      "relationship": "includes:album/drink",
+      "cell": [
+        1,
+        -0.5
+      ],
+      "from": [
+        "R49",
+        "R50"
+      ],
+      "attributes": [
+        {
+          "name": "date_of_adding",
+          "type": "DateTime",
+          "erd": "Date of adding",
+          "from": [
+            "R49"
+          ]
+        }
+      ]
+    },
+    "flavour_profile": {
+      "name": "Flavour Profile",
+      "stereotype": "dataType",
+      "cell": [
+        4,
+        0
+      ],
+      "from": [
+        "R19"
+      ],
+      "attributes": [
+        {
+          "name": "sweetness",
+          "type": "Decimal",
           "from": [
             "R19"
           ]
         },
         {
-          "name": "unit",
-          "type": "String",
-          "erd": "Unit",
+          "name": "sourness",
+          "type": "Decimal",
+          "from": [
+            "R19"
+          ]
+        },
+        {
+          "name": "spiciness",
+          "type": "Decimal",
+          "from": [
+            "R19"
+          ]
+        },
+        {
+          "name": "bitterness",
+          "type": "Decimal",
+          "from": [
+            "R19"
+          ]
+        },
+        {
+          "name": "fruitiness",
+          "type": "Decimal",
+          "from": [
+            "R19"
+          ]
+        },
+        {
+          "name": "herbalness",
+          "type": "Decimal",
+          "from": [
+            "R19"
+          ]
+        },
+        {
+          "name": "smokiness",
+          "type": "Decimal",
+          "from": [
+            "R19"
+          ]
+        },
+        {
+          "name": "fizziness",
+          "type": "Decimal",
           "from": [
             "R19"
           ]
         }
+      ]
+    },
+    "liquid_status": {
+      "name": "Liquid Status",
+      "stereotype": "enumeration",
+      "values": [
+        "liquid",
+        "non_liquid"
       ],
       "from": [
-        "R19",
         "R20"
-      ]
-    },
-    "prefers": {
-      "name": "Prefers",
-      "relationship": "prefers:drink_version/flavour_preferences",
-      "cell": [
-        0.5,
-        1.25
-      ],
-      "attributes": [
-        {
-          "name": "estimated_match",
-          "type": "Integer",
-          "erd": "Estimated match",
-          "kind": "derived",
-          "from": [
-            "R25"
-          ]
-        }
-      ],
-      "from": [
-        "R28",
-        "R29"
-      ]
-    },
-    "includes": {
-      "name": "Includes",
-      "relationship": "includes:album/drink",
-      "cell": [
-        1,
-        0
-      ],
-      "attributes": [
-        {
-          "name": "date_of_adding",
-          "type": "Date",
-          "erd": "Date of adding",
-          "from": [
-            "R41"
-          ]
-        }
-      ],
-      "from": [
-        "R41",
-        "R42",
-        "R44"
       ]
     },
     "perception": {
@@ -691,13 +797,41 @@
         "just_right",
         "too_much"
       ],
-      "assumed": "R31 gives the same four values for every perception of a Review, so the four perceptions share one enumeration."
+      "from": [
+        "R41"
+      ]
+    },
+    "album_kind": {
+      "name": "Album Kind",
+      "stereotype": "enumeration",
+      "values": [
+        "favourites",
+        "to_check_out",
+        "your_drinks",
+        "custom"
+      ],
+      "from": [
+        "R46",
+        "R47"
+      ]
+    },
+    "public_status": {
+      "name": "Public Status",
+      "stereotype": "enumeration",
+      "values": [
+        "private",
+        "public"
+      ],
+      "from": [
+        "R46",
+        "R51"
+      ]
     }
   },
   "associations": [
     {
-      "name": "has version",
-      "erd": "has version:drink/drink_version",
+      "name": "has",
+      "erd": "has:drink/drink_version",
       "kind": "composition",
       "ends": {
         "drink": "1",
@@ -731,7 +865,7 @@
         "review": "0..*"
       },
       "from": [
-        "R32"
+        "R42"
       ]
     },
     {
@@ -743,8 +877,8 @@
         "review": "0..*"
       },
       "from": [
-        "R30",
-        "R32"
+        "R40",
+        "R42"
       ]
     },
     {
@@ -757,8 +891,22 @@
       },
       "class": "contains",
       "from": [
-        "R19",
-        "R20"
+        "R23",
+        "R24"
+      ]
+    },
+    {
+      "name": "pairs with",
+      "erd": "pairs with:ingredient/ingredient:other",
+      "kind": "association",
+      "ends": {
+        "ingredient": "0..*",
+        "ingredient:other": "0..*"
+      },
+      "class": "pairs_with",
+      "from": [
+        "R21",
+        "R22"
       ]
     },
     {
@@ -769,10 +917,8 @@
         "drink_version": "0..1",
         "flavour_preferences": "1"
       },
-      "class": "prefers",
       "from": [
-        "R28",
-        "R29"
+        "R34"
       ]
     },
     {
@@ -784,8 +930,8 @@
         "flavour_preferences": "1"
       },
       "from": [
-        "R27",
-        "R29"
+        "R33",
+        "R34"
       ]
     },
     {
@@ -797,7 +943,7 @@
         "ingredient": "0..*"
       },
       "from": [
-        "R36"
+        "R45"
       ]
     },
     {
@@ -822,8 +968,8 @@
         "album": "0..*"
       },
       "from": [
-        "R38",
-        "R39"
+        "R47",
+        "R48"
       ]
     },
     {
@@ -836,9 +982,8 @@
       },
       "class": "includes",
       "from": [
-        "R41",
-        "R42",
-        "R44"
+        "R49",
+        "R50"
       ]
     },
     {

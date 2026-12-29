@@ -2,11 +2,11 @@
   "sources": {
     "functional": {
       "file": "spec/requirements/documents/functional_requirements.pdf",
-      "sha256": "3378b593e954aa897fd5d97f35092a3fb5c3a2e9bc5957bfa8eaa99df67f34d2"
+      "sha256": "0e46de3eca30b13d22d5faa82f21e7c687cef7b814655c9b54581a0b46ece07b"
     },
     "non_functional": {
       "file": "spec/requirements/documents/non_functional_requirements.pdf",
-      "sha256": "dfd23e70f6a5a09dd664024cc90deadd40f4ed9fd1c815bcb6b30278e6ccd87c"
+      "sha256": "bc9568f4f0344e51ca8265a6cdc2b91571a65738f9789bb4bd64d1482221455a"
     }
   },
   "requirements": [
@@ -36,11 +36,13 @@
       "id": "FR03",
       "significance": "Must",
       "status": "covered",
-      "text": "The system shall allow a user to log in with its email and password.",
+      "text": "The system shall allow a user to log in with its email or username and its password.",
       "elements": [
         "user",
         "user.email",
-        "user.password"
+        "user.username",
+        "user.password",
+        "constraint:C01"
       ]
     },
     {
@@ -63,6 +65,7 @@
       "elements": [
         "user",
         "user.email",
+        "user.username",
         "user.password"
       ]
     },
@@ -76,7 +79,8 @@
         "album.public_status",
         "rel:owns:album/user",
         "drink",
-        "rel:authors:drink_version/user"
+        "rel:authors:drink_version/user",
+        "constraint:C28"
       ]
     },
     {
@@ -98,12 +102,13 @@
       "text": "The system shall allow a user to delete its account together with its passkeys, flavour preferences, reviews, liked ingredients and albums.",
       "elements": [
         "user",
+        "user.delete_account()",
         "rel:has:passkey/user",
         "rel:prefers:flavour_preferences/user",
         "rel:writes:review/user",
         "rel:likes:ingredient/user",
         "rel:owns:album/user",
-        "constraint:C25"
+        "constraint:C29"
       ]
     },
     {
@@ -116,7 +121,9 @@
         "drink.popularity",
         "flavour_preferences",
         "rel:prefers:flavour_preferences/user",
-        "drink_version.flavour_distribution"
+        "drink_version.score",
+        "constraint:C18",
+        "constraint:C21"
       ]
     },
     {
@@ -127,9 +134,13 @@
       "elements": [
         "drink",
         "drink.name",
-        "ingredient.strength",
+        "ingredient",
+        "ingredient.name",
         "rel:contains:drink_version/ingredient",
-        "ingredient.name"
+        "ingredient.strength",
+        "ingredient.liquid_status",
+        "contains.amount",
+        "constraint:C08"
       ]
     },
     {
@@ -138,10 +149,14 @@
       "status": "covered",
       "text": "The system shall allow filtering drinks by base spirit, by mocktail or alcoholic, and by included or excluded ingredients, and show the number of matching drinks before applying the filters.",
       "elements": [
-        "ingredient.strength",
-        "drink_version.total_alcohol_percentage",
+        "ingredient",
         "rel:contains:drink_version/ingredient",
-        "ingredient"
+        "ingredient.strength",
+        "ingredient.liquid_status",
+        "contains.amount",
+        "drink_version.strength",
+        "constraint:C08",
+        "constraint:C16"
       ]
     },
     {
@@ -152,8 +167,7 @@
       "elements": [
         "drink.popularity",
         "drink.average_rating",
-        "constraint:C03",
-        "constraint:C04"
+        "constraint:C21"
       ]
     },
     {
@@ -181,7 +195,7 @@
       "id": "FR15",
       "significance": "Must",
       "status": "covered",
-      "text": "The system shall allow a user to create a drink with its name, description, photo and ingredients with their amounts and units.",
+      "text": "The system shall allow a user to create a drink with its name, description, photo and ingredients with their amounts, and calculate its base spirit, which is its liquid alcoholic ingredient with the largest amount.",
       "elements": [
         "drink",
         "drink.name",
@@ -189,8 +203,11 @@
         "drink.photo",
         "drink.date_of_creation",
         "rel:contains:drink_version/ingredient",
+        "ingredient.strength",
+        "ingredient.liquid_status",
         "contains.amount",
-        "contains.unit"
+        "constraint:C08",
+        "constraint:C12"
       ]
     },
     {
@@ -206,7 +223,8 @@
         "drink_version.message",
         "drink_version.date_of_creation",
         "rel:is based on:drink_version/drink_version:base",
-        "rel:has version:drink/drink_version",
+        "rel:has:drink/drink_version",
+        "constraint:C04",
         "constraint:C05",
         "constraint:C06",
         "constraint:C07"
@@ -221,83 +239,74 @@
         "rel:authors:drink_version/user",
         "rel:is based on:drink_version/drink_version:base",
         "drink_version.version_number",
-        "constraint:C09"
+        "constraint:C05",
+        "constraint:C07"
       ]
     },
     {
       "id": "FR18",
       "significance": "Must",
       "status": "covered",
-      "text": "The system shall calculate the total volume, total alcohol percentage, mocktail status and flavour distribution of every drink version from its ingredients.",
+      "text": "The system shall calculate the strength, mocktail status, flavour profile and compatibility score of every drink version from its ingredients, their amounts, strengths, flavour profiles, intensities and compatibilities.",
       "elements": [
-        "drink_version.total_volume",
-        "drink_version.total_alcohol_percentage",
-        "drink_version.flavour_distribution",
+        "drink_version.strength",
+        "drink_version.flavour_profile",
+        "drink_version.compatibility_score",
         "contains.amount",
-        "ingredient.alcohol_percentage",
-        "constraint:C11",
-        "constraint:C12",
+        "ingredient.strength",
+        "ingredient.flavour_profile",
+        "ingredient.intensity",
+        "rel:pairs with:ingredient/ingredient:other",
+        "pairs_with.compatibility",
         "constraint:C13",
-        "constraint:C14"
+        "constraint:C14",
+        "constraint:C15",
+        "constraint:C16"
       ]
     },
     {
       "id": "FR19",
       "significance": "Must",
       "status": "covered",
-      "text": "The system shall allow the author of a drink version to set its wanted flavour levels and intensity.",
+      "text": "The system shall allow the author of a drink version to set its wanted strength and the eight wanted flavour levels.",
       "elements": [
         "rel:prefers:drink_version/flavour_preferences",
-        "flavour_preferences.sweetness",
-        "flavour_preferences.sourness",
-        "flavour_preferences.spiciness",
-        "flavour_preferences.bitterness",
-        "flavour_preferences.fruitiness",
-        "flavour_preferences.herbalness",
-        "flavour_preferences.smokiness",
-        "flavour_preferences.fizziness",
-        "flavour_preferences.intensity"
+        "flavour_preferences.strength",
+        "flavour_preferences.flavour_profile",
+        "constraint:C17"
       ]
     },
     {
       "id": "FR20",
       "significance": "Must",
       "status": "covered",
-      "text": "The system shall calculate a score of every ingredient from the flavour preferences of the user, the wanted flavour of the drink version and the reviews, suggest the ingredients with the highest score and show the score of every ingredient.",
+      "text": "The system shall calculate for every ingredient the score, that the drink version would have for the flavour preferences of the user after adding that ingredient, suggest the ingredients with the highest score and show the score of every ingredient.",
       "elements": [
         "ingredient",
         "rel:prefers:flavour_preferences/user",
-        "rel:prefers:drink_version/flavour_preferences",
-        "rel:is about:drink_version/review",
-        "review.number_of_stars",
-        "flavour_preferences.sweetness",
-        "flavour_preferences.sourness",
-        "flavour_preferences.spiciness",
-        "flavour_preferences.bitterness",
-        "flavour_preferences.fruitiness",
-        "flavour_preferences.herbalness",
-        "flavour_preferences.smokiness",
-        "flavour_preferences.fizziness",
-        "flavour_preferences.intensity"
+        "drink_version.score",
+        "drink_version.suggest_ingredients()",
+        "drink_version.recommend_ingredients()",
+        "ingredient.lower_quartile_amount",
+        "ingredient.upper_quartile_amount",
+        "ingredient.median_amount",
+        "constraint:C18",
+        "constraint:C19",
+        "constraint:C31"
       ]
     },
     {
       "id": "FR21",
       "significance": "Must",
       "status": "covered",
-      "text": "The system shall allow a user to set its flavour preferences and to like ingredients, also spirits.",
+      "text": "The system shall allow a user to set its flavour preferences, that is its wanted strength and eight flavour levels, and to like ingredients, also spirits.",
       "elements": [
         "rel:prefers:flavour_preferences/user",
         "rel:likes:ingredient/user",
-        "flavour_preferences.sweetness",
-        "flavour_preferences.sourness",
-        "flavour_preferences.spiciness",
-        "flavour_preferences.bitterness",
-        "flavour_preferences.fruitiness",
-        "flavour_preferences.herbalness",
-        "flavour_preferences.smokiness",
-        "flavour_preferences.fizziness",
-        "flavour_preferences.intensity"
+        "flavour_preferences.strength",
+        "flavour_preferences.flavour_profile",
+        "constraint:C17",
+        "constraint:C22"
       ]
     },
     {
@@ -316,7 +325,7 @@
         "review.strength_perception",
         "rel:writes:review/user",
         "rel:is about:drink_version/review",
-        "constraint:C18"
+        "constraint:C20"
       ]
     },
     {
@@ -332,8 +341,8 @@
         "album.name",
         "album.number_of_drinks",
         "rel:owns:album/user",
-        "constraint:C19",
-        "constraint:C21"
+        "constraint:C23",
+        "constraint:C24"
       ]
     },
     {
@@ -347,7 +356,8 @@
         "album.icon",
         "album.photo",
         "rel:includes:album/drink",
-        "includes.date_of_adding"
+        "includes.date_of_adding",
+        "constraint:C25"
       ]
     },
     {
@@ -357,19 +367,23 @@
       "text": "The system shall allow the owner of an album to make it public or private.",
       "elements": [
         "album.public_status",
+        "album.share()",
+        "album.withdraw()",
         "rel:owns:album/user",
-        "constraint:C23"
+        "constraint:C27"
       ]
     },
     {
       "id": "FR26",
       "significance": "Should",
       "status": "covered",
-      "text": "The system shall show the estimated match of a drink version with the flavour preferences of the user.",
+      "text": "The system shall show the estimated match of a drink version, which is its score for the flavour preferences of the user.",
       "elements": [
-        "prefers.estimated_match",
-        "rel:prefers:drink_version/flavour_preferences",
-        "constraint:C15"
+        "drink_version.score",
+        "drink_version.estimated_match()",
+        "rel:prefers:flavour_preferences/user",
+        "constraint:C18",
+        "constraint:C19"
       ]
     },
     {
@@ -384,15 +398,8 @@
         "review.bitterness_perception",
         "review.strength_perception",
         "rel:prefers:flavour_preferences/user",
-        "flavour_preferences.sweetness",
-        "flavour_preferences.sourness",
-        "flavour_preferences.spiciness",
-        "flavour_preferences.bitterness",
-        "flavour_preferences.fruitiness",
-        "flavour_preferences.herbalness",
-        "flavour_preferences.smokiness",
-        "flavour_preferences.fizziness",
-        "flavour_preferences.intensity"
+        "flavour_preferences.strength",
+        "flavour_preferences.flavour_profile"
       ]
     },
     {
@@ -404,7 +411,7 @@
         "drink_version.branch",
         "drink_version.version_number",
         "rel:is based on:drink_version/drink_version:base",
-        "constraint:C07"
+        "constraint:C06"
       ]
     },
     {
@@ -414,7 +421,7 @@
       "text": "The system shall show the history of the drink versions of a drink and allow opening any of them in the drink mixer.",
       "elements": [
         "drink_version",
-        "rel:has version:drink/drink_version",
+        "rel:has:drink/drink_version",
         "drink_version.date_of_creation"
       ]
     },
@@ -443,7 +450,8 @@
       "status": "covered",
       "text": "The system shall store passwords only as bcrypt hashes and never as plain text.",
       "elements": [
-        "user.password"
+        "user.password",
+        "constraint:C02"
       ],
       "lengths": {
         "User.password": 60
@@ -456,40 +464,41 @@
       "text": "The system shall store only the public key of a passkey. The private key never leaves the device of the user.",
       "elements": [
         "passkey.public_key",
-        "passkey.credential_identifier"
+        "passkey.credential_identifier",
+        "constraint:C02"
       ]
     },
     {
       "id": "NFR04",
       "significance": "Must",
       "status": "covered",
-      "text": "The system shall never show a private album to anyone except its owner.",
+      "text": "The system shall never show a private album to anyone except its owner, and never show the email of the owner of a public album.",
       "elements": [
         "album.public_status",
         "rel:owns:album/user",
-        "constraint:C24"
+        "user.email",
+        "user.username",
+        "constraint:C28"
       ]
     },
     {
       "id": "NFR05",
       "significance": "Must",
       "status": "covered",
-      "text": "The system shall reject flavour levels outside 0 to 20, numbers of stars outside 1 to 5 and alcohol percentages outside 0 to 100.",
+      "text": "The system shall reject flavour levels outside 0 to 10, intensities outside 1 to 10, strengths and compatibilities outside 0 to 1 and numbers of stars outside 1 to 5.",
       "elements": [
         "review.number_of_stars",
-        "ingredient.alcohol_percentage",
-        "flavour_preferences.sweetness",
-        "flavour_preferences.sourness",
-        "flavour_preferences.spiciness",
-        "flavour_preferences.bitterness",
-        "flavour_preferences.fruitiness",
-        "flavour_preferences.herbalness",
-        "flavour_preferences.smokiness",
-        "flavour_preferences.fizziness",
-        "flavour_preferences.intensity",
+        "ingredient.strength",
+        "ingredient.flavour_profile",
+        "ingredient.intensity",
+        "flavour_preferences.strength",
+        "flavour_preferences.flavour_profile",
+        "pairs_with.compatibility",
+        "constraint:C09",
         "constraint:C10",
-        "constraint:C16",
-        "constraint:C18"
+        "constraint:C11",
+        "constraint:C17",
+        "constraint:C20"
       ]
     },
     {
@@ -499,12 +508,13 @@
       "text": "The system shall delete all data of a user, that depends on it, in one step, when the user deletes its account.",
       "elements": [
         "user",
+        "user.delete_account()",
         "rel:has:passkey/user",
         "rel:prefers:flavour_preferences/user",
         "rel:writes:review/user",
         "rel:likes:ingredient/user",
         "rel:owns:album/user",
-        "constraint:C25"
+        "constraint:C29"
       ]
     },
     {

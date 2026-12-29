@@ -647,8 +647,8 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Insert a new Ingredient Cachaca, with strength 0.380, and a new Drink, whose first Drink_Version contains 40 of Cachaca and 40 of Gin, after which its base_spirit is Gin, because Gin has the greater strength.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Cachaca', 0.380, 3, 0, 1, 1, 2, 1, 0, 0, 6, 'liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Cachaca', 0.380, 3, 0, 1, 1, 2, 1, 0, 0, 6, 'liquid', 22.5, 30, 45);
 
 		INSERT INTO drink (drink_id, name, description, photo)
 		VALUES (99, 'Cachaca and Gin', 'Cachaca and gin in equal parts.', NULL);
@@ -685,8 +685,8 @@ CALL tests.prc_run_test(
 	'Acceptance Test',
 	'Insert a new Ingredient Rum Raisins, with strength 0.100 and the liquid_status non_liquid, and a new Drink_Version of Mojito, that contains 60 of Rum Raisins and 40 of White Rum, after which its base_spirit is White Rum.',
 	$test$
-		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status)
-		VALUES ('Rum Raisins', 0.100, 8, 1, 1, 0, 6, 0, 0, 0, 5, 'non_liquid');
+		INSERT INTO ingredient (name, strength, sweetness, sourness, spiciness, bitterness, fruitiness, herbalness, smokiness, fizziness, intensity, liquid_status, lower_quartile_amount, median_amount, upper_quartile_amount)
+		VALUES ('Rum Raisins', 0.100, 8, 1, 1, 0, 6, 0, 0, 0, 5, 'non_liquid', 22.5, 30, 45);
 
 		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
 		VALUES (99, 1, 3, 'Raisin Mojito', 'main', 'Rum raisins instead of syrup.', 'ania@example.com', 2);

@@ -24,7 +24,7 @@ class DatabaseAcceptanceTests {
 
     @Container
     private static final PostgreSQLContainer POSTGRES = 
-        new PostgreSQLContainer("postgres:16")
+        new PostgreSQLContainer("postgres:17-alpine")
                 .withDatabaseName("drink_dj");
 
     @BeforeAll
