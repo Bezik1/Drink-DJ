@@ -390,32 +390,6 @@ CREATE INDEX index_album_entry_drink_id ON album_entry (drink_id);
 CREATE INDEX index_passkey_user_email ON passkey (user_email);
 
 
--- View: 			Drink_Version_Details
--- Requirements: 	R25, R26, R27, R28, R29, R30, R31, R35, R36, R37
-CREATE VIEW drink_version_details AS
-SELECT
-	dv.drink_version_id,
-	ROUND(utils.calculate_strength(m.names, m.amounts), 3)							AS strength,
-	COALESCE(utils.calculate_strength(m.names, m.amounts), 0) = 0					AS is_mocktail,
-	ROUND(utils.calculate_flavour(m.names, m.amounts, 'sweetness'), 2)				AS sweetness,
-	ROUND(utils.calculate_flavour(m.names, m.amounts, 'sourness'), 2)				AS sourness,
-	ROUND(utils.calculate_flavour(m.names, m.amounts, 'spiciness'), 2)				AS spiciness,
-	ROUND(utils.calculate_flavour(m.names, m.amounts, 'bitterness'), 2)				AS bitterness,
-	ROUND(utils.calculate_flavour(m.names, m.amounts, 'fruitiness'), 2)				AS fruitiness,
-	ROUND(utils.calculate_flavour(m.names, m.amounts, 'herbalness'), 2)				AS herbalness,
-	ROUND(utils.calculate_flavour(m.names, m.amounts, 'smokiness'), 2)				AS smokiness,
-	ROUND(utils.calculate_flavour(m.names, m.amounts, 'fizziness'), 2)				AS fizziness,
-	ROUND(utils.calculate_compatibility_score(m.names), 2)							AS compatibility_score,
-	ROUND(utils.calculate_score(m.names, m.amounts, fp.flavour_preferences_id), 2)	AS score
-FROM drink_version dv
-CROSS JOIN LATERAL (
-	SELECT
-		utils.get_drink_version_ingredient_names(dv.drink_version_id)	AS names,
-		utils.get_drink_version_amounts(dv.drink_version_id)			AS amounts
-) m
-LEFT JOIN flavour_preferences fp ON fp.drink_version_id = dv.drink_version_id;
-
-
 -- View: 			Drink_Details
 -- Requirements: 	R14, R31, R43, R44
 CREATE VIEW drink_details AS

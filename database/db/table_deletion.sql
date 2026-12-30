@@ -5,7 +5,6 @@ DROP VIEW IF EXISTS public_album_entry;
 DROP VIEW IF EXISTS public_album;
 DROP VIEW IF EXISTS album_details;
 DROP VIEW IF EXISTS drink_details;
-DROP VIEW IF EXISTS drink_version_details;
 
 
 DROP TABLE IF EXISTS album_entry;
