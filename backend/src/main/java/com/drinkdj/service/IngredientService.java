@@ -8,7 +8,6 @@ import com.drinkdj.entity.DrinkVersion;
 import com.drinkdj.entity.FlavourPreferences;
 import com.drinkdj.exception.ApiException;
 import com.drinkdj.mapper.FlavourMapper;
-import com.drinkdj.optimiser.DrinkOptimiser;
 import com.drinkdj.optimiser.PreferenceProfile;
 import com.drinkdj.repository.DrinkVersionRepository;
 import com.drinkdj.repository.FlavourPreferencesRepository;
@@ -28,7 +27,7 @@ public class IngredientService {
     private final IngredientRepository ingredientRepository;
     private final DrinkVersionRepository drinkVersionRepository;
     private final FlavourPreferencesRepository flavourPreferencesRepository;
-    private final IngredientCatalogue ingredientCatalogue;
+    private final OptimiserService optimiserService;
     private final FlavourMapper flavourMapper;
 
     @Transactional(readOnly = true)
@@ -63,14 +62,9 @@ public class IngredientService {
     }
 
     private List<RecommendedIngredientResponse> recommend(
-        Map<String, Integer> amounts, PreferenceProfile preferences, int limit
+    Map<String, Integer> amounts, PreferenceProfile preferences, int limit
     ) {
-        for (String name : amounts.keySet()) {
-            if (!ingredientCatalogue.get().nameToIdx.containsKey(name)) {
-                throw ApiException.notFound("Ingredient", name);
-            }
-        }
-        return DrinkOptimiser.findBestAdditions(amounts, preferences, ingredientCatalogue.get(), limit).stream()
+        return optimiserService.recommend(amounts, preferences, limit).stream()
                 .map(found -> new RecommendedIngredientResponse(found.ingredient(), found.optimalAmountMl(),
                         Math.round(found.score() * 100) / 100.0))
                 .toList();
