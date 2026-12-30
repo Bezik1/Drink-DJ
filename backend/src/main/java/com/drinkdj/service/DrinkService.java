@@ -23,6 +23,15 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.drinkdj.entity.FlavourPreferences;
+import com.drinkdj.mapper.FlavourMapper;
+import com.drinkdj.optimiser.PreferenceProfile;
+import com.drinkdj.repository.FlavourPreferencesRepository;
+import java.math.BigDecimal;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +43,9 @@ public class DrinkService {
     private final UserRepository userRepository;
     private final DrinkVersionService drinkVersionService;
     private final DrinkMapper drinkMapper;
+    private final FlavourPreferencesRepository flavourPreferencesRepository;
+    private final OptimiserService optimiserService;
+    private final FlavourMapper flavourMapper;
 
     @Transactional(readOnly = true)
     public PageResponse<DrinkSummaryResponse> search(DrinkSearchCriteria criteria, int page, int size) {
@@ -61,7 +73,38 @@ public class DrinkService {
 
     @Transactional(readOnly = true)
     public List<SuggestedDrinkResponse> suggested(String email, int limit) {
-        return drinkRepository.findSuggestedFor(email, limit).stream().map(drinkMapper::toSuggested).toList();
+        if (limit <= 0) {
+            return List.of();
+        }
+        FlavourPreferences preferences = flavourPreferencesRepository.findByUserEmail(email)
+                .orElseThrow(() -> ApiException.notFound("Flavour preferences of user", email));
+        PreferenceProfile userProfile = flavourMapper.toOptimiser(
+                preferences.getStrength(), preferences.getFlavours());
+
+        List<Integer> latestIds = drinkVersionRepository.findAllLatestVersionIds().stream()
+                .filter(Objects::nonNull)
+                .toList();
+        if (latestIds.isEmpty()) {
+            return List.of();
+        }
+
+        return drinkVersionRepository.findAllWithIngredientsByIds(latestIds).stream()
+                .map(version -> {
+                    Map<String, Integer> amounts = new LinkedHashMap<>();
+                    version.getIngredients()
+                            .forEach(item -> amounts.put(item.getIngredient().getName(), item.getAmount()));
+                    BigDecimal estimatedMatch = flavourMapper.toScore(
+                            optimiserService.evaluate(amounts, userProfile));
+                    return new SuggestedDrinkResponse(
+                            version.getDrink().getDrinkId(),
+                            version.getDrink().getName(),
+                            estimatedMatch);
+                })
+                .sorted(Comparator.comparing(SuggestedDrinkResponse::estimatedMatch,
+                                Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(SuggestedDrinkResponse::drinkId))
+                .limit(limit)
+                .toList();
     }
 
     @Transactional(readOnly = true)

@@ -1,6 +1,5 @@
 package com.drinkdj.repository;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -27,9 +26,16 @@ public interface DrinkVersionRepository extends JpaRepository<DrinkVersion, Inte
 
     @Query(value = "SELECT utils.count_drink_versions(:drinkId)", nativeQuery = true)
     Integer countDrinkVersions(@Param("drinkId") Integer drinkId);
+    
+    @Query(value = "SELECT utils.get_latest_drink_version_id(d.drink_id) FROM drink d", nativeQuery = true)
+    List<Integer> findAllLatestVersionIds();
 
-    @Query(value = "SELECT utils.calculate_estimated_match(:drinkVersionId, CAST(:email AS varchar))", nativeQuery = true)
-    BigDecimal calculateEstimatedMatch(
-            @Param("drinkVersionId") Integer drinkVersionId,
-            @Param("email") String email);
+    @Query("""
+            SELECT DISTINCT v FROM DrinkVersion v
+            JOIN FETCH v.drink
+            LEFT JOIN FETCH v.ingredients vi
+            LEFT JOIN FETCH vi.ingredient
+            WHERE v.drinkVersionId IN :ids
+            """)
+    List<DrinkVersion> findAllWithIngredientsByIds(@Param("ids") List<Integer> ids);
 }

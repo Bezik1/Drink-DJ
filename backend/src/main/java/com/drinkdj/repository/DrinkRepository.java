@@ -9,7 +9,6 @@ import org.springframework.data.repository.query.Param;
 import com.drinkdj.entity.Drink;
 import com.drinkdj.repository.projection.DrinkReferenceRow;
 import com.drinkdj.repository.projection.DrinkSearchRow;
-import com.drinkdj.repository.projection.SuggestedDrinkRow;
 
 public interface DrinkRepository extends JpaRepository<Drink, Integer> {
 
@@ -60,17 +59,6 @@ public interface DrinkRepository extends JpaRepository<Drink, Integer> {
             """)
     List<DrinkReferenceRow> matchDrinks(@Param("ingredientNames") String[] ingredientNames);
 
-    @Query(nativeQuery = true, value = """
-            SELECT d.drink_id AS "drinkId",
-                   d.name     AS "name",
-                   utils.calculate_estimated_match(
-                       utils.get_latest_drink_version_id(d.drink_id), CAST(:email AS varchar)
-                   )          AS "estimatedMatch"
-            FROM drink d
-            ORDER BY 3 DESC NULLS LAST, d.drink_id
-            LIMIT :limit
-            """)
-    List<SuggestedDrinkRow> findSuggestedFor(@Param("email") String email, @Param("limit") int limit);
 
     @Query(nativeQuery = true, value = """
             SELECT d.* FROM drink d
