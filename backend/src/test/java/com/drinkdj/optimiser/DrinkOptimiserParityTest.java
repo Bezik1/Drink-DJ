@@ -14,6 +14,10 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Iterator;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -334,6 +338,105 @@ class DrinkOptimiserParityTest {
 
             System.out.printf("%-4d | %-10d | %10.3f | %11.3f | %10.3f%n",
                     n, candidateCount, minMs, medianMs, meanMs);
+        }
+    }
+
+    @Test
+    void goldenParityFixturesMatchVersion35() throws IOException {
+        Path ingCsv = Path.of("src/test/resources/optimiser/ingredients.csv");
+        Path matCsv = Path.of("src/test/resources/optimiser/compatibility_matrix.csv");
+        Path goldenJson = Path.of("src/test/resources/optimiser/golden_parity.json");
+
+        assertTrue(Files.exists(ingCsv), "Missing " + ingCsv);
+        assertTrue(Files.exists(matCsv), "Missing " + matCsv);
+        assertTrue(Files.exists(goldenJson), "Missing " + goldenJson);
+
+        CatalogCache fullCache = CatalogCache.fromCsv(ingCsv, matCsv);
+        JsonMapper mapper = JsonMapper.builder().build();
+        JsonNode scenarios = mapper.readTree(Files.readString(goldenJson));
+        assertEquals(5, scenarios.size(), "Expected 5 golden parity scenarios");
+
+        double tol = 1e-9;
+
+        for (JsonNode s : scenarios) {
+            String name = s.get("scenario").asString();
+
+            Map<String, Integer> recipe = new LinkedHashMap<>();
+            JsonNode recipeNode = s.get("recipe");
+            for (String ingName : recipeNode.propertyNames()) {
+                recipe.put(ingName, recipeNode.get(ingName).asInt());
+            }
+
+            JsonNode prefNode = s.get("preference");
+            PreferenceProfile pref = PreferenceProfile.of(
+                    prefNode.get("alcoholic_strength").asDouble(),
+                    prefNode.get("sweetness").asInt(),
+                    prefNode.get("sourness").asInt(),
+                    prefNode.get("spiciness").asInt(),
+                    prefNode.get("bitterness").asInt(),
+                    prefNode.get("fruitiness").asInt(),
+                    prefNode.get("herbalness").asInt(),
+                    prefNode.get("smokiness").asInt(),
+                    prefNode.get("fizziness").asInt()
+            );
+
+            // 1. DrinkEvaluator.evaluateDrink(...)
+            JsonNode expEval = s.get("evaluation");
+            DrinkEvaluation actualEval = DrinkEvaluator.evaluateDrink(recipe, pref, fullCache);
+
+            assertEquals(expEval.get("score").asDouble(), actualEval.score(), tol, name + " eval.score");
+            assertEquals(expEval.get("compatibility").asDouble(), actualEval.compatibility(), tol, name + " eval.compatibility");
+            assertEquals(expEval.get("min_compatibility").asDouble(), actualEval.minCompatibility(), tol, name + " eval.minCompatibility");
+            assertEquals(expEval.get("effective_compatibility").asDouble(), actualEval.effectiveCompatibility(), tol, name + " eval.effectiveCompatibility");
+            assertEquals(expEval.get("compat_utility").asDouble(), actualEval.compatUtility(), tol, name + " eval.compatUtility");
+            assertEquals(expEval.get("oversize_factor").asDouble(), actualEval.oversizeFactor(), tol, name + " eval.oversizeFactor");
+            assertEquals(expEval.get("strength").asDouble(), actualEval.strength(), tol, name + " eval.strength");
+            assertEquals(expEval.get("volume_ml").asInt(), actualEval.volumeMl(), name + " eval.volumeMl");
+
+            JsonNode expFlavors = expEval.get("flavors");
+            double[] actualFlavors = actualEval.flavors();
+            assertEquals(expFlavors.size(), actualFlavors.length, name + " eval.flavors length");
+            for (int i = 0; i < expFlavors.size(); i++) {
+                assertEquals(expFlavors.get(i).asDouble(), actualFlavors[i], tol,
+                        name + " eval.flavors[" + i + "]");
+            }
+
+            // 2. DrinkOptimiser.findBestAdditions(...)
+            JsonNode expRecs = s.get("recommendations");
+            List<AdditionRecommendation> actualRecs =
+                    DrinkOptimiser.findBestAdditions(recipe, pref, fullCache, expRecs.size());
+            assertEquals(expRecs.size(), actualRecs.size(), name + " recommendations size");
+
+            for (int i = 0; i < expRecs.size(); i++) {
+                JsonNode exp = expRecs.get(i);
+                AdditionRecommendation act = actualRecs.get(i);
+                String ctx = name + " rec[" + i + "] (" + exp.get("ingredient").asString() + ")";
+
+                assertEquals(exp.get("ingredient").asString(), act.ingredient(), ctx + " ingredient");
+                assertEquals(exp.get("optimal_amount_ml").asInt(), act.optimalAmountMl(), ctx + " optimalAmountMl");
+                assertEquals(exp.get("q_min_ml").asInt(), act.qMinMl(), ctx + " qMinMl");
+                assertEquals(exp.get("q_max_ml").asInt(), act.qMaxMl(), ctx + " qMaxMl");
+                assertEquals(exp.get("score").asDouble(), act.score(), tol, ctx + " score");
+                assertEquals(exp.get("compatibility").asDouble(), act.compatibility(), tol, ctx + " compatibility");
+                assertEquals(exp.get("marginal_compatibility").asDouble(), act.marginalCompatibility(), tol, ctx + " marginalCompatibility");
+                assertEquals(exp.get("min_compatibility").asDouble(), act.minCompatibility(), tol, ctx + " minCompatibility");
+                assertEquals(exp.get("effective_compatibility").asDouble(), act.effectiveCompatibility(), tol, ctx + " effectiveCompatibility");
+                assertEquals(exp.get("compat_utility").asDouble(), act.compatUtility(), tol, ctx + " compatUtility");
+                assertEquals(exp.get("oversize_factor").asDouble(), act.oversizeFactor(), tol, ctx + " oversizeFactor");
+                assertEquals(exp.get("resulting_strength").asDouble(), act.resultingStrength(), tol, ctx + " resultingStrength");
+
+                if (exp.has("lookahead_score") && !exp.get("lookahead_score").isNull()) {
+                    assertEquals(exp.get("step2_best_ingredient").asString(), act.step2BestIngredient(), ctx + " step2BestIngredient");
+                    assertNotNull(act.step2Score(), ctx + " step2Score");
+                    assertEquals(exp.get("step2_score").asDouble(), act.step2Score(), tol, ctx + " step2Score");
+                    assertNotNull(act.lookaheadScore(), ctx + " lookaheadScore");
+                    assertEquals(exp.get("lookahead_score").asDouble(), act.lookaheadScore(), tol, ctx + " lookaheadScore");
+                } else {
+                    assertNull(act.step2BestIngredient(), ctx + " step2BestIngredient");
+                    assertNull(act.step2Score(), ctx + " step2Score");
+                    assertNull(act.lookaheadScore(), ctx + " lookaheadScore");
+                }
+            }
         }
     }
 }

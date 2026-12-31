@@ -1,14 +1,16 @@
 package com.drinkdj.service;
 
+import com.drinkdj.dto.request.EvaluateDrinkRequest;
+import com.drinkdj.dto.request.FlavourPreferencesRequest;
 import com.drinkdj.dto.request.IngredientAmountRequest;
 import com.drinkdj.dto.request.RecommendationRequest;
+import com.drinkdj.dto.response.CalculatedValuesResponse;
 import com.drinkdj.dto.response.IngredientResponse;
 import com.drinkdj.dto.response.RecommendedIngredientResponse;
 import com.drinkdj.entity.DrinkVersion;
 import com.drinkdj.entity.FlavourPreferences;
 import com.drinkdj.exception.ApiException;
 import com.drinkdj.mapper.FlavourMapper;
-import com.drinkdj.optimiser.DrinkOptimiser;
 import com.drinkdj.optimiser.PreferenceProfile;
 import com.drinkdj.repository.DrinkVersionRepository;
 import com.drinkdj.repository.FlavourPreferencesRepository;
@@ -28,7 +30,7 @@ public class IngredientService {
     private final IngredientRepository ingredientRepository;
     private final DrinkVersionRepository drinkVersionRepository;
     private final FlavourPreferencesRepository flavourPreferencesRepository;
-    private final IngredientCatalogue ingredientCatalogue;
+    private final OptimiserService optimiserService;
     private final FlavourMapper flavourMapper;
 
     @Transactional(readOnly = true)
@@ -49,28 +51,38 @@ public class IngredientService {
 
     @Transactional(readOnly = true)
     public List<RecommendedIngredientResponse> recommend(RecommendationRequest request, String email) {
+        Map<String, Integer> amounts = toAmountsMap(request.ingredients());
+        PreferenceProfile preferences = resolvePreferences(request.preferences(), email);
+        return recommend(amounts, preferences, request.limit());
+    }
+
+    @Transactional(readOnly = true)
+    public CalculatedValuesResponse evaluate(EvaluateDrinkRequest request, String email) {
+        Map<String, Integer> amounts = toAmountsMap(request.ingredients());
+        PreferenceProfile preferences = resolvePreferences(request.preferences(), email);
+        return flavourMapper.toCalculated(optimiserService.evaluate(amounts, preferences));
+    }
+
+    private Map<String, Integer> toAmountsMap(List<IngredientAmountRequest> ingredients) {
         Map<String, Integer> amounts = new LinkedHashMap<>();
-        for (IngredientAmountRequest item : request.ingredients()) {
+        for (IngredientAmountRequest item : ingredients) {
             if (amounts.put(item.ingredientName(), item.amount()) != null) {
                 throw ApiException.invalidRequest("Every ingredient can be added to a drink version only once.");
             }
         }
-        PreferenceProfile preferences = request.preferences() == null
+        return amounts;
+    }
+
+    private PreferenceProfile resolvePreferences(FlavourPreferencesRequest override, String email) {
+        return override == null
                 ? preferencesOf(email)
-                : flavourMapper.toOptimiser(request.preferences().strength(),
-                        flavourMapper.toProfile(request.preferences()));
-        return recommend(amounts, preferences, request.limit());
+                : flavourMapper.toOptimiser(override.strength(), flavourMapper.toProfile(override));
     }
 
     private List<RecommendedIngredientResponse> recommend(
-        Map<String, Integer> amounts, PreferenceProfile preferences, int limit
+    Map<String, Integer> amounts, PreferenceProfile preferences, int limit
     ) {
-        for (String name : amounts.keySet()) {
-            if (!ingredientCatalogue.get().nameToIdx.containsKey(name)) {
-                throw ApiException.notFound("Ingredient", name);
-            }
-        }
-        return DrinkOptimiser.findBestAdditions(amounts, preferences, ingredientCatalogue.get(), limit).stream()
+        return optimiserService.recommend(amounts, preferences, limit).stream()
                 .map(found -> new RecommendedIngredientResponse(found.ingredient(), found.optimalAmountMl(),
                         Math.round(found.score() * 100) / 100.0))
                 .toList();

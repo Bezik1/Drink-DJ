@@ -7,6 +7,9 @@ import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -16,8 +19,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.jayway.jsonpath.JsonPath;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +36,15 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import com.drinkdj.optimiser.AdditionRecommendation;
+import com.drinkdj.optimiser.CatalogCache;
+import com.drinkdj.optimiser.DrinkEvaluation;
+import com.drinkdj.optimiser.DrinkEvaluator;
+import com.drinkdj.optimiser.DrinkOptimiser;
+import com.drinkdj.optimiser.PreferenceProfile;
+import com.drinkdj.service.IngredientCatalogue;
+import com.jayway.jsonpath.JsonPath;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -44,6 +60,9 @@ class ApiTests {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private IngredientCatalogue ingredientCatalogue;
 
     private String username;
     private String email;
@@ -230,6 +249,192 @@ class ApiTests {
         mvc.perform(asUser(get("/api/albums/1/drinks"))).andExpect(status().isNotFound());
     }
 
+    @Test
+    void drinkVersionCalculatedValuesAndEstimatedMatchMatchOptimiser() throws Exception {
+        // Set user prefs to FLAVOUR so we don't depend on unknown default axis values
+        send(asUser(put("/api/me/flavour-preferences")), FLAVOUR).andExpect(status().isOk());
+        PreferenceProfile pref = PreferenceProfile.of(0.15, 6, 5, 0, 1, 4, 3, 0, 5);
+        CatalogCache cache = ingredientCatalogue.get();
+
+        // Alcoholic drink: Gimlet (Gin 40 ml, Lime Juice 20 ml)
+        int versionId = createDrink();
+        DrinkEvaluation expected = DrinkEvaluator.evaluateDrink(
+                Map.of("Gin", 40, "Lime Juice", 20), pref, cache);
+        double[] expFlavors = expected.flavors();
+
+        ResultActions res = mvc.perform(asUser(get("/api/drink-versions/{id}", versionId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.calculated.mocktail", is(false)));
+
+        // Verify field names in CalculatedValuesResponse.java if any differ
+        assertEquals(round(expected.strength(), 3), readDouble(res, "$.calculated.strength"), 1e-9);
+        assertEquals(round(expected.compatibility(), 2), readDouble(res, "$.calculated.compatibilityScore"), 1e-9);
+        assertEquals(round(expected.score(), 2), readDouble(res, "$.calculated.score"), 1e-9);
+        assertEquals(round(expected.score(), 2), readDouble(res, "$.estimatedMatch"), 1e-9);
+
+        assertEquals(round(expFlavors[0], 2), readDouble(res, "$.calculated.flavours.sweetness"), 1e-9);
+        assertEquals(round(expFlavors[1], 2), readDouble(res, "$.calculated.flavours.sourness"), 1e-9);
+        assertEquals(round(expFlavors[2], 2), readDouble(res, "$.calculated.flavours.spiciness"), 1e-9);
+        assertEquals(round(expFlavors[3], 2), readDouble(res, "$.calculated.flavours.bitterness"), 1e-9);
+        assertEquals(round(expFlavors[4], 2), readDouble(res, "$.calculated.flavours.fruitiness"), 1e-9);
+        assertEquals(round(expFlavors[5], 2), readDouble(res, "$.calculated.flavours.herbalness"), 1e-9);
+        assertEquals(round(expFlavors[6], 2), readDouble(res, "$.calculated.flavours.smokiness"), 1e-9);
+        assertEquals(round(expFlavors[7], 2), readDouble(res, "$.calculated.flavours.fizziness"), 1e-9);
+
+// Zero-ABV mocktail
+        String mocktailBody = """
+                {"name": "Limeade Base",
+                "ingredients": [{"ingredientName": "Lime Juice", "amount": 20},
+                                {"ingredientName": "Simple Syrup", "amount": 15}],
+                "wantedFlavour": %s}""".formatted(FLAVOUR);
+        int mocktailVersionId = read(send(asUser(post("/api/drinks")), mocktailBody)
+                .andExpect(status().isCreated()), "$.latestVersion.drinkVersionId");
+
+        mvc.perform(asUser(get("/api/drink-versions/{id}", mocktailVersionId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.calculated.mocktail", is(true)))
+                .andExpect(jsonPath("$.calculated.strength", is(0.0)));
+    }
+
+    @Test
+    void recommendationsMatchOptimiserAndRespectMocktailFilter() throws Exception {
+        send(asUser(put("/api/me/flavour-preferences")), FLAVOUR).andExpect(status().isOk());
+        PreferenceProfile pref = PreferenceProfile.of(0.15, 6, 5, 0, 1, 4, 3, 0, 5);
+        CatalogCache cache = ingredientCatalogue.get();
+
+        List<AdditionRecommendation> expected = DrinkOptimiser.findBestAdditions(
+                Map.of("Gin", 40, "Lime Juice", 20), pref, cache, 3);
+
+        ResultActions res = send(asUser(post("/api/ingredients/recommendations")),
+                "{\"ingredients\": %s, \"limit\": 3}".formatted(INGREDIENTS))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(3)));
+
+        for (int i = 0; i < expected.size(); i++) {
+            AdditionRecommendation exp = expected.get(i);
+            assertEquals(exp.ingredient(), read(res, "$[%d].ingredientName".formatted(i)));
+            assertEquals(exp.optimalAmountMl(), (int) read(res, "$[%d].recommendedAmount".formatted(i)));
+            assertEquals(round(exp.score(), 2), readDouble(res, "$[%d].recommendationScore".formatted(i)), 1e-9);
+        }
+
+        // Zero-ABV preference must exclude all alcoholic ingredients
+        String zeroAbv = """
+                {"strength": 0.000, "sweetness": 5, "sourness": 6, "spiciness": 1, "bitterness": 1,
+                "fruitiness": 6, "herbalness": 4, "smokiness": 0, "fizziness": 5}""";
+        send(asUser(put("/api/me/flavour-preferences")), zeroAbv).andExpect(status().isOk());
+
+        ResultActions mocktailRecs = send(asUser(post("/api/ingredients/recommendations")),
+                "{\"ingredients\": [{\"ingredientName\": \"Lime Juice\", \"amount\": 20}], \"limit\": 10}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(10)));
+
+        List<String> names = read(mocktailRecs, "$[*].ingredientName");
+        for (String name : names) {
+            int idx = cache.nameToIdx.get(name);
+            assertEquals(0.0, cache.sigma[idx], 1e-12, "Alcoholic ingredient leaked in mocktail mode: " + name);
+        }
+    }
+
+    @Test
+    void evaluateEndpointMatchesOptimiserAndValidatesRequest() throws Exception {
+        send(asUser(put("/api/me/flavour-preferences")), FLAVOUR).andExpect(status().isOk());
+        PreferenceProfile savedPref = PreferenceProfile.of(0.15, 6, 5, 0, 1, 4, 3, 0, 5);
+        CatalogCache cache = ingredientCatalogue.get();
+
+        // Uses saved user preferences when omitted
+        DrinkEvaluation expectedSaved = DrinkEvaluator.evaluateDrink(
+                Map.of("Gin", 40, "Lime Juice", 20), savedPref, cache);
+        ResultActions savedRes = send(asUser(post("/api/ingredients/evaluate")),
+                "{\"ingredients\": %s}".formatted(INGREDIENTS))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mocktail", is(false)));
+
+        assertEquals(round(expectedSaved.strength(), 3), readDouble(savedRes, "$.strength"), 1e-9);
+        assertEquals(round(expectedSaved.compatibility(), 2), readDouble(savedRes, "$.compatibilityScore"), 1e-9);
+        assertEquals(round(expectedSaved.score(), 2), readDouble(savedRes, "$.score"), 1e-9);
+
+        // Uses explicit preferences override when provided
+        String overrideJson = """
+                {"strength": 0.000, "sweetness": 8, "sourness": 6, "spiciness": 0, "bitterness": 0,
+                "fruitiness": 5, "herbalness": 2, "smokiness": 0, "fizziness": 4}""";
+        PreferenceProfile overridePref = PreferenceProfile.of(0.0, 8, 6, 0, 0, 5, 2, 0, 4);
+        DrinkEvaluation expectedOverride = DrinkEvaluator.evaluateDrink(
+                Map.of("Lime Juice", 20, "Simple Syrup", 15), overridePref, cache);
+
+        ResultActions overrideRes = send(asUser(post("/api/ingredients/evaluate")), """
+                {"ingredients": [{"ingredientName": "Lime Juice", "amount": 20},
+                                 {"ingredientName": "Simple Syrup", "amount": 15}],
+                 "preferences": %s}""".formatted(overrideJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mocktail", is(true)))
+                .andExpect(jsonPath("$.strength", is(0.0)));
+
+        assertEquals(round(expectedOverride.compatibility(), 2), readDouble(overrideRes, "$.compatibilityScore"), 1e-9);
+        assertEquals(round(expectedOverride.score(), 2), readDouble(overrideRes, "$.score"), 1e-9);
+
+        // Duplicate ingredient -> 400
+        send(asUser(post("/api/ingredients/evaluate")), """
+                {"ingredients": [{"ingredientName": "Gin", "amount": 20},
+                                 {"ingredientName": "Gin", "amount": 10}]}""")
+                .andExpect(status().isBadRequest());
+
+        // Unknown ingredient -> 404
+        send(asUser(post("/api/ingredients/evaluate")), """
+                {"ingredients": [{"ingredientName": "Not An Ingredient", "amount": 20}]}""")
+                .andExpect(status().isNotFound());
+
+        // Unauthenticated -> 401
+        send(post("/api/ingredients/evaluate"), "{\"ingredients\": %s}".formatted(INGREDIENTS))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void suggestedDrinksAreOrderedByVersion35Score() throws Exception {
+        send(asUser(put("/api/me/flavour-preferences")), FLAVOUR).andExpect(status().isOk());
+
+        ResultActions res = mvc.perform(asUser(get("/api/drinks/suggested")))
+                .andExpect(status().isOk());
+
+        // Verify field names in SuggestedDrinkResponse.java if they differ
+        List<Number> scores = read(res, "$[*].estimatedMatch");
+        assertFalse(scores.isEmpty());
+        for (int i = 0; i < scores.size() - 1; i++) {
+            assertTrue(scores.get(i).doubleValue() >= scores.get(i + 1).doubleValue(),
+                    "Suggested drinks out of order at index " + i);
+        }
+    }
+
+    @Test
+    void reviewLearningReadsVersion35Profile() throws Exception {
+        String baseline = """
+                {"strength": 0.300, "sweetness": 6, "sourness": 8, "spiciness": 0, "bitterness": 1,
+                "fruitiness": 4, "herbalness": 3, "smokiness": 0, "fizziness": 5}""";
+        send(asUser(put("/api/me/flavour-preferences")), baseline).andExpect(status().isOk());
+
+        int versionId = createDrink();
+        PreferenceProfile userProfile = PreferenceProfile.of(0.300, 6, 8, 0, 1, 4, 3, 0, 5);
+        DrinkEvaluation eval = DrinkEvaluator.evaluateDrink(
+                Map.of("Gin", 40, "Lime Juice", 20), userProfile, ingredientCatalogue.get());
+        BigDecimal tastedStrength = BigDecimal.valueOf(eval.strength()).setScale(3, RoundingMode.HALF_UP);
+        BigDecimal tastedSourness = BigDecimal.valueOf(eval.flavors()[1]).setScale(2, RoundingMode.HALF_UP);
+
+        // Ensure baseline sits at or above Gimlet's v35 tasted values so TOO_MUCH steps down
+        assertTrue(new BigDecimal("0.300").compareTo(tastedStrength) >= 0);
+        assertTrue(BigDecimal.valueOf(8).compareTo(tastedSourness) >= 0);
+
+        send(asUser(post("/api/drink-versions/{id}/reviews", versionId)), """
+                {"tasted": true, "numberOfStars": 4,
+                "strengthPerception": "TOO_MUCH",
+                "sournessPerception": "TOO_MUCH",
+                "learnFromReview": true}""")
+                .andExpect(status().isCreated());
+
+        ResultActions prefs = mvc.perform(asUser(get("/api/me/flavour-preferences")))
+                .andExpect(status().isOk());
+        assertEquals(0.25, readDouble(prefs, "$.strength"), 1e-9);
+        assertEquals(7, (int) read(prefs, "$.sourness"));
+    }
+
     private int createDrink() throws Exception {
         return read(send(asUser(post("/api/drinks")), """
                 {"name": "Gimlet", "ingredients": %s, "wantedFlavour": %s}""".formatted(INGREDIENTS, FLAVOUR))
@@ -250,5 +455,14 @@ class ApiTests {
 
     private static <T> T read(ResultActions result, String path) throws Exception {
         return JsonPath.read(result.andReturn().getResponse().getContentAsString(), path);
+    }
+
+    private static double readDouble(ResultActions result, String path) throws Exception {
+        Number value = read(result, path);
+        return value.doubleValue();
+    }
+
+    private static double round(double value, int scale) {
+        return BigDecimal.valueOf(value).setScale(scale, RoundingMode.HALF_UP).doubleValue();
     }
 }

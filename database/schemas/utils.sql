@@ -17,183 +17,6 @@ END;
 $calculate_strength$ LANGUAGE plpgsql;
 
 
-CREATE FUNCTION utils.calculate_flavour (
-	given_ingredient_names	varchar[],
-	given_amounts			integer[],
-	given_flavour			varchar
-)
-RETURNS decimal AS $calculate_flavour$
-BEGIN
-	RETURN (
-		SELECT SUM(
-			CASE given_flavour
-				WHEN 'sweetness'	THEN i.sweetness
-				WHEN 'sourness'		THEN i.sourness
-				WHEN 'spiciness'	THEN i.spiciness
-				WHEN 'bitterness'	THEN i.bitterness
-				WHEN 'fruitiness'	THEN i.fruitiness
-				WHEN 'herbalness'	THEN i.herbalness
-				WHEN 'smokiness'	THEN i.smokiness
-				WHEN 'fizziness'	THEN i.fizziness
-			END * m.amount * i.intensity
-		)::decimal / NULLIF(SUM(m.amount * i.intensity), 0)
-		FROM unnest(given_ingredient_names, given_amounts) AS m (ingredient_name, amount)
-		JOIN ingredient i ON i.name = m.ingredient_name
-	);
-END;
-$calculate_flavour$ LANGUAGE plpgsql;
-
-
-CREATE FUNCTION utils.calculate_compatibility_score (
-	given_ingredient_names	varchar[]
-)
-RETURNS decimal AS $calculate_compatibility_score$
-DECLARE
-	ingredients_count integer := COALESCE(cardinality(given_ingredient_names), 0);
-	compatibility_sum decimal := COALESCE((
-		SELECT SUM(ip.compatibility) FROM ingredient_pair ip
-		WHERE ip.first_ingredient_name = ANY (given_ingredient_names)
-		AND ip.second_ingredient_name = ANY (given_ingredient_names)
-	), 0);
-BEGIN
-	IF ingredients_count = 0 THEN
-		RETURN 0;
-	END IF;
-
-	RETURN compatibility_sum / ingredients_count;
-END;
-$calculate_compatibility_score$ LANGUAGE plpgsql;
-
-
-CREATE FUNCTION utils.calculate_score (
-	given_ingredient_names			varchar[],
-	given_amounts					integer[],
-	given_flavour_preferences_id	integer
-)
-RETURNS decimal AS $calculate_score$
-DECLARE
-	preferences record;
-	mix_strength decimal := COALESCE(
-		utils.calculate_strength(given_ingredient_names, given_amounts), 0);
-	flavour_scores_sum decimal := 0;
-	flavour varchar;
-	wanted_level integer;
-BEGIN
-	SELECT * INTO preferences FROM flavour_preferences fp
-	WHERE fp.flavour_preferences_id = given_flavour_preferences_id;
-
-	IF NOT FOUND THEN
-		RETURN NULL;
-	END IF;
-
-	FOREACH flavour IN ARRAY ARRAY['sweetness', 'sourness', 'spiciness', 'bitterness',
-		'fruitiness', 'herbalness', 'smokiness', 'fizziness']
-	LOOP
-		wanted_level := CASE flavour
-			WHEN 'sweetness'	THEN preferences.sweetness
-			WHEN 'sourness'		THEN preferences.sourness
-			WHEN 'spiciness'	THEN preferences.spiciness
-			WHEN 'bitterness'	THEN preferences.bitterness
-			WHEN 'fruitiness'	THEN preferences.fruitiness
-			WHEN 'herbalness'	THEN preferences.herbalness
-			WHEN 'smokiness'	THEN preferences.smokiness
-			WHEN 'fizziness'	THEN preferences.fizziness
-		END;
-		flavour_scores_sum := flavour_scores_sum + 100 - power(wanted_level - COALESCE(
-			utils.calculate_flavour(given_ingredient_names, given_amounts, flavour), 0), 2);
-	END LOOP;
-
-	RETURN utils.calculate_compatibility_score(given_ingredient_names)
-		* (100 * (1 - power(preferences.strength - mix_strength, 2)) + flavour_scores_sum);
-END;
-$calculate_score$ LANGUAGE plpgsql;
-
-
-CREATE FUNCTION utils.get_drink_version_ingredient_names (
-	given_drink_version_id	integer
-)
-RETURNS varchar[] AS $get_drink_version_ingredient_names$
-BEGIN
-	RETURN (
-		SELECT array_agg(vi.ingredient_name ORDER BY vi.ingredient_name) FROM version_ingredient vi
-		WHERE vi.drink_version_id = given_drink_version_id
-	);
-END;
-$get_drink_version_ingredient_names$ LANGUAGE plpgsql;
-
-
-CREATE FUNCTION utils.get_drink_version_amounts (
-	given_drink_version_id	integer
-)
-RETURNS integer[] AS $get_drink_version_amounts$
-BEGIN
-	RETURN (
-		SELECT array_agg(vi.amount ORDER BY vi.ingredient_name) FROM version_ingredient vi
-		WHERE vi.drink_version_id = given_drink_version_id
-	);
-END;
-$get_drink_version_amounts$ LANGUAGE plpgsql;
-
-
-CREATE FUNCTION utils.get_user_flavour_preferences_id (
-	given_user_email	varchar
-)
-RETURNS integer AS $get_user_flavour_preferences_id$
-BEGIN
-	RETURN (
-		SELECT fp.flavour_preferences_id FROM flavour_preferences fp
-		WHERE fp.user_email = given_user_email
-	);
-END;
-$get_user_flavour_preferences_id$ LANGUAGE plpgsql;
-
-
-CREATE FUNCTION utils.calculate_estimated_match (
-	given_drink_version_id	integer,
-	given_user_email		varchar
-)
-RETURNS decimal AS $calculate_estimated_match$
-BEGIN
-	RETURN ROUND(utils.calculate_score(
-		utils.get_drink_version_ingredient_names(given_drink_version_id),
-		utils.get_drink_version_amounts(given_drink_version_id),
-		utils.get_user_flavour_preferences_id(given_user_email)
-	), 2);
-END;
-$calculate_estimated_match$ LANGUAGE plpgsql;
-
-
-CREATE FUNCTION utils.suggest_ingredients (
-	given_drink_version_id	integer,
-	given_user_email		varchar,
-	given_amount			integer
-)
-RETURNS TABLE (
-	ingredient_name	varchar,
-	score			decimal
-) AS $suggest_ingredients$
-DECLARE
-	version_ingredient_names varchar[] := COALESCE(
-		utils.get_drink_version_ingredient_names(given_drink_version_id), '{}');
-	version_amounts integer[] := COALESCE(
-		utils.get_drink_version_amounts(given_drink_version_id), '{}');
-	preferences_id integer := utils.get_user_flavour_preferences_id(given_user_email);
-BEGIN
-	RETURN QUERY
-	SELECT
-		i.name,
-		ROUND(utils.calculate_score(
-			version_ingredient_names || i.name,
-			version_amounts || given_amount,
-			preferences_id
-		), 2)	AS score
-	FROM ingredient i
-	WHERE NOT i.name = ANY (version_ingredient_names)
-	ORDER BY 2 DESC, 1;
-END;
-$suggest_ingredients$ LANGUAGE plpgsql;
-
-
 CREATE FUNCTION utils.count_drink_versions (
 	given_drink_id	integer
 )
@@ -316,76 +139,142 @@ RETURNS TABLE (
 	popularity		bigint,
 	average_rating	decimal
 ) AS $search_drinks$
+DECLARE
+	v_sql				text;
+	v_required_included	integer := 0;
 BEGIN
 	IF given_sort NOT IN ('popularity', 'average_rating') THEN
 		RAISE EXCEPTION 'Drinks can be sorted only by popularity or average_rating, not by %!',
 			given_sort;
 	END IF;
 
-	RETURN QUERY
-	WITH latest AS (
-		SELECT
-			lv.drink_id,
-			lv.drink_version_id,
-			utils.get_drink_version_base_spirit(lv.drink_version_id)	AS base_spirit
-		FROM (
+	v_sql := '
+		WITH latest AS MATERIALIZED (
 			SELECT DISTINCT ON (dv.drink_id) dv.drink_id, dv.drink_version_id
 			FROM drink_version dv
 			ORDER BY dv.drink_id, dv.version_number DESC
-		) lv
-	)
-	SELECT
-		d.drink_id,
-		d.name,
-		l.base_spirit,
-		dd.popularity,
-		dd.average_rating
-	FROM drink d
-	JOIN latest l ON l.drink_id = d.drink_id
-	JOIN drink_details dd ON dd.drink_id = d.drink_id
-	WHERE (
-		given_text IS NULL
-		OR d.name ILIKE '%' || given_text || '%'
-		OR l.base_spirit ILIKE '%' || given_text || '%'
-		OR EXISTS (
-			SELECT 1 FROM version_ingredient vi
-			WHERE vi.drink_version_id = l.drink_version_id
-			AND vi.ingredient_name ILIKE '%' || given_text || '%'
-		)
-	)
-	AND (
-		given_base_spirits IS NULL
-		OR l.base_spirit = ANY (given_base_spirits)
-	)
-	AND (
-		given_is_mocktail IS NULL
-		OR NOT EXISTS (
-			SELECT 1 FROM version_ingredient vi
+		),
+		base_spirits AS (
+			SELECT DISTINCT ON (l.drink_id)
+				l.drink_id,
+				i.name AS base_spirit
+			FROM latest l
+			JOIN version_ingredient vi ON vi.drink_version_id = l.drink_version_id
 			JOIN ingredient i ON i.name = vi.ingredient_name
-			WHERE vi.drink_version_id = l.drink_version_id
-			AND i.liquid_status = 'liquid'
+			WHERE i.liquid_status = ''liquid''
 			AND i.strength > 0
-		) = given_is_mocktail
-	)
-	AND NOT EXISTS (
-		SELECT 1 FROM unnest(COALESCE(given_included_ingredients, '{}')) AS g (ingredient_name)
-		WHERE NOT EXISTS (
-			SELECT 1 FROM version_ingredient vi
-			WHERE vi.drink_version_id = l.drink_version_id
-			AND vi.ingredient_name = g.ingredient_name
+			ORDER BY l.drink_id, vi.amount DESC, i.strength DESC, i.name
+		),
+		review_stats AS (
+			SELECT
+				dv.drink_id,
+				COUNT(*) AS review_count,
+				ROUND(AVG(r.number_of_stars), 2) AS average_rating
+			FROM review r
+			JOIN drink_version dv ON dv.drink_version_id = r.drink_version_id
+			GROUP BY dv.drink_id
+		),
+		album_stats AS (
+			SELECT
+				ae.drink_id,
+				COUNT(*) AS album_count
+			FROM album_entry ae
+			GROUP BY ae.drink_id
+		),
+		drink_rows AS MATERIALIZED (
+			SELECT
+				d.drink_id,
+				d.name,
+				l.drink_version_id,
+				bs.base_spirit,
+				COALESCE(rs.review_count, 0) + COALESCE(alb.album_count, 0) AS popularity,
+				rs.average_rating
+			FROM drink d
+			JOIN latest l ON l.drink_id = d.drink_id
+			LEFT JOIN base_spirits bs ON bs.drink_id = d.drink_id
+			LEFT JOIN review_stats rs ON rs.drink_id = d.drink_id
+			LEFT JOIN album_stats alb ON alb.drink_id = d.drink_id
 		)
-	)
-	AND NOT EXISTS (
-		SELECT 1 FROM version_ingredient vi
-		WHERE vi.drink_version_id = l.drink_version_id
-		AND vi.ingredient_name = ANY (COALESCE(given_excluded_ingredients, '{}'))
-	)
-	ORDER BY
-		CASE WHEN given_sort = 'average_rating' THEN dd.average_rating END DESC NULLS LAST,
-		dd.popularity DESC,
-		dd.average_rating DESC NULLS LAST,
-		d.name,
-		d.drink_id;
+		SELECT
+			dr.drink_id,
+			dr.name,
+			dr.base_spirit,
+			dr.popularity,
+			dr.average_rating
+		FROM drink_rows dr
+		WHERE TRUE';
+
+	IF given_text IS NOT NULL THEN
+		v_sql := v_sql || '
+		AND (
+			dr.name ILIKE ''%'' || $1 || ''%''
+			OR EXISTS (
+				SELECT 1
+				FROM version_ingredient vi
+				WHERE vi.drink_version_id = dr.drink_version_id
+				AND vi.ingredient_name ILIKE ''%'' || $1 || ''%''
+			)
+		)';
+	END IF;
+
+	IF given_base_spirits IS NOT NULL THEN
+		v_sql := v_sql || '
+		AND dr.base_spirit = ANY ($2)';
+	END IF;
+
+	IF given_is_mocktail IS TRUE THEN
+		v_sql := v_sql || '
+		AND dr.base_spirit IS NULL';
+	ELSIF given_is_mocktail IS FALSE THEN
+		v_sql := v_sql || '
+		AND dr.base_spirit IS NOT NULL';
+	END IF;
+
+	IF COALESCE(cardinality(given_included_ingredients), 0) > 0 THEN
+		SELECT COUNT(*) INTO v_required_included
+		FROM (
+			SELECT DISTINCT g.ingredient_name
+			FROM unnest(given_included_ingredients) AS g (ingredient_name)
+		) AS req;
+
+		v_sql := v_sql || '
+		AND (
+			SELECT COUNT(*)
+			FROM version_ingredient vi
+			WHERE vi.drink_version_id = dr.drink_version_id
+			AND vi.ingredient_name = ANY ($3)
+		) = $5';
+	END IF;
+
+	IF COALESCE(cardinality(given_excluded_ingredients), 0) > 0 THEN
+		v_sql := v_sql || '
+		AND NOT EXISTS (
+			SELECT 1
+			FROM version_ingredient vi
+			WHERE vi.drink_version_id = dr.drink_version_id
+			AND vi.ingredient_name = ANY ($4)
+		)';
+	END IF;
+
+	IF given_sort = 'average_rating' THEN
+		v_sql := v_sql || '
+		ORDER BY
+			dr.average_rating DESC NULLS LAST,
+			dr.popularity DESC,
+			dr.name,
+			dr.drink_id';
+	ELSE
+		v_sql := v_sql || '
+		ORDER BY
+			dr.popularity DESC,
+			dr.average_rating DESC NULLS LAST,
+			dr.name,
+			dr.drink_id';
+	END IF;
+
+	RETURN QUERY EXECUTE v_sql
+		USING given_text, given_base_spirits, given_included_ingredients,
+			given_excluded_ingredients, v_required_included;
 END;
 $search_drinks$ LANGUAGE plpgsql;
 

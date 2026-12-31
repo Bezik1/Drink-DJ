@@ -5,11 +5,12 @@ import com.drinkdj.dto.request.DrinkVersionContent;
 import com.drinkdj.dto.request.FlavourPreferencesRequest;
 import com.drinkdj.dto.request.IngredientAmountRequest;
 import com.drinkdj.dto.response.DrinkVersionResponse;
+import com.drinkdj.dto.response.CalculatedValuesResponse;
 import com.drinkdj.entity.Drink;
 import com.drinkdj.entity.DrinkVersion;
 import com.drinkdj.entity.Ingredient;
 import com.drinkdj.entity.User;
-import com.drinkdj.entity.view.DrinkVersionDetails;
+import com.drinkdj.entity.FlavourPreferences;
 import com.drinkdj.exception.ApiException;
 import com.drinkdj.mapper.DrinkMapper;
 import com.drinkdj.mapper.FlavourMapper;
@@ -17,9 +18,11 @@ import com.drinkdj.repository.DrinkRepository;
 import com.drinkdj.repository.DrinkVersionRepository;
 import com.drinkdj.repository.IngredientRepository;
 import com.drinkdj.repository.UserRepository;
-import com.drinkdj.repository.view.DrinkVersionDetailsRepository;
+import com.drinkdj.repository.FlavourPreferencesRepository;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +32,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class DrinkVersionService {
 
     private final DrinkVersionRepository drinkVersionRepository;
-    private final DrinkVersionDetailsRepository drinkVersionDetailsRepository;
+    private final FlavourPreferencesRepository flavourPreferencesRepository;
+    private final OptimiserService optimiserService;
     private final DrinkRepository drinkRepository;
     private final IngredientRepository ingredientRepository;
     private final UserRepository userRepository;
@@ -82,11 +86,21 @@ public class DrinkVersionService {
     }
 
     private DrinkVersionResponse toResponse(DrinkVersion version, String email) {
-        Integer id = version.getDrinkVersionId();
-        DrinkVersionDetails details = drinkVersionDetailsRepository.findById(id)
-                .orElseThrow(() -> ApiException.notFound("Drink version", id));
-        BigDecimal estimatedMatch = email == null ? null : drinkVersionRepository.calculateEstimatedMatch(id, email);
-        return drinkMapper.toVersionResponse(version, details, estimatedMatch);
+        Map<String, Integer> amounts = new LinkedHashMap<>();
+        version.getIngredients()
+                .forEach(item -> amounts.put(item.getIngredient().getName(), item.getAmount()));
+
+        FlavourPreferences wanted = version.getWantedFlavour();
+        CalculatedValuesResponse calculated = flavourMapper.toCalculated(
+                optimiserService.evaluate(amounts,
+                        flavourMapper.toOptimiser(wanted.getStrength(), wanted.getFlavours())));
+
+        BigDecimal estimatedMatch = email == null ? null : flavourPreferencesRepository.findByUserEmail(email)
+                .map(prefs -> flavourMapper.toScore(optimiserService.evaluate(
+                        amounts, flavourMapper.toOptimiser(prefs.getStrength(), prefs.getFlavours()))))
+                .orElse(null);
+
+        return drinkMapper.toVersionResponse(version, calculated, estimatedMatch);
     }
 
     private DrinkVersion requireVersion(Integer drinkVersionId) {

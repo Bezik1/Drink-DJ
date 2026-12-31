@@ -1,5 +1,6 @@
 package com.drinkdj.service;
 
+import java.util.concurrent.atomic.AtomicReference;
 import com.drinkdj.entity.Ingredient;
 import com.drinkdj.entity.enums.LiquidStatus;
 import com.drinkdj.mapper.FlavourMapper;
@@ -18,13 +19,21 @@ public class IngredientCatalogue {
 
     private final IngredientRepository ingredientRepository;
     private final FlavourMapper flavourMapper;
-    private CatalogCache cache;
+    private final AtomicReference<CatalogCache> cache = new AtomicReference<>();
 
-    public synchronized CatalogCache get() {
-        if (cache == null) {
-            cache = load();
+    public CatalogCache get() {
+        CatalogCache current = cache.get();
+        if (current != null) {
+            return current;
         }
-        return cache;
+        synchronized (this) {
+            current = cache.get();
+            if (current == null) {
+                current = load();
+                cache.set(current);
+            }
+            return current;
+        }
     }
 
     private CatalogCache load() {

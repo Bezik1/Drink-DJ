@@ -1,6 +1,8 @@
 package com.drinkdj.controller;
 
+import com.drinkdj.dto.request.EvaluateDrinkRequest;
 import com.drinkdj.dto.request.RecommendationRequest;
+import com.drinkdj.dto.response.CalculatedValuesResponse;
 import com.drinkdj.dto.response.IngredientResponse;
 import com.drinkdj.dto.response.RecommendedIngredientResponse;
 import com.drinkdj.service.IngredientService;
@@ -32,5 +34,12 @@ public class IngredientController {
         @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody RecommendationRequest request
     ) {
         return ingredientService.recommend(request, jwt.getSubject());
+    }
+
+    @PostMapping("/evaluate")
+    public CalculatedValuesResponse evaluate(
+        @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody EvaluateDrinkRequest request
+    ) {
+        return ingredientService.evaluate(request, jwt.getSubject());
     }
 }

@@ -773,51 +773,53 @@ CALL tests.prc_run_test(
 );
 
 
--- Purpose: 	 Acceptance Test of Drink_Version_Details.strength,
---				 Drink_Version_Details.is_mocktail,
---				 utils.calculate_strength.
--- Description:  Read the strength of Drink_Versions, after which an alcoholic
---				 one has strength 0.121 and a mocktail has strength 0. The test
---				 passes, when the database accepts it and its assertions hold.
+-- Purpose: 	 Acceptance Test of utils.calculate_strength.
+-- Description:  Calculate the strength of Drink_Versions, after which an
+--				 alcoholic one has strength 0.121 and a mocktail has strength
+--				 0. The test passes, when the database accepts it and its
+--				 assertions hold.
 -- Requirements: R25, R26, R27, R29, R31
 CALL tests.prc_run_test(
 	'R25, R26, R27, R29, R31',
 	'Acceptance Test',
-	'Read the strength of Drink_Versions, after which an alcoholic one has strength 0.121 and a mocktail has strength 0.',
+	'Calculate the strength of Drink_Versions, after which an alcoholic one has strength 0.121 and a mocktail has strength 0.',
 	$test$
 		SELECT tests.assert(
 				(
-					SELECT dvd.strength = 0.121 AND NOT dvd.is_mocktail
-					FROM drink_version_details dvd
-					WHERE dvd.drink_version_id = 1
+					SELECT ROUND(utils.calculate_strength(
+						array_agg(vi.ingredient_name ORDER BY vi.ingredient_name),
+						array_agg(vi.amount ORDER BY vi.ingredient_name)
+					), 3) = 0.121
+					FROM version_ingredient vi
+					WHERE vi.drink_version_id = 1
 				),
 			'the strength of the Drink_Version is 0.121'
 		);
 
 		SELECT tests.assert(
 				(
-					SELECT dvd.strength = 0 AND dvd.is_mocktail
-					FROM drink_version_details dvd
-					WHERE dvd.drink_version_id = 4
+					SELECT ROUND(utils.calculate_strength(
+						array_agg(vi.ingredient_name ORDER BY vi.ingredient_name),
+						array_agg(vi.amount ORDER BY vi.ingredient_name)
+					), 3) = 0
+					FROM version_ingredient vi
+					WHERE vi.drink_version_id = 4
 				),
-			'the Drink_Version is a mocktail'
+			'the strength of the mocktail is 0'
 		);
 	$test$
 );
 
 
--- Purpose: 	 Acceptance Test of Drink_Version_Details.strength,
---				 Drink_Version_Details.is_mocktail,
---				 utils.calculate_strength.
+-- Purpose: 	 Acceptance Test of utils.calculate_strength.
 -- Description:  Insert a new Drink_Version, that contains only Mint, after
---				 which its strength is not calculated and it is a mocktail. The
---				 test passes, when the database accepts it and its assertions
---				 hold.
+--				 which its strength is not calculated. The test passes, when
+--				 the database accepts it and its assertions hold.
 -- Requirements: R25, R26, R27, R29, R31
 CALL tests.prc_run_test(
 	'R25, R26, R27, R29, R31',
 	'Acceptance Test',
-	'Insert a new Drink_Version, that contains only Mint, after which its strength is not calculated and it is a mocktail.',
+	'Insert a new Drink_Version, that contains only Mint, after which its strength is not calculated.',
 	$test$
 		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
 		VALUES (99, 3, 2, 'Mint Water', 'main', 'More mint.', 'celina@example.com', 4);
@@ -826,338 +828,14 @@ CALL tests.prc_run_test(
 
 		SELECT tests.assert(
 				(
-					SELECT dvd.strength IS NULL AND dvd.is_mocktail
-					FROM drink_version_details dvd
-					WHERE dvd.drink_version_id = 99
+					SELECT utils.calculate_strength(
+						array_agg(vi.ingredient_name ORDER BY vi.ingredient_name),
+						array_agg(vi.amount ORDER BY vi.ingredient_name)
+					) IS NULL
+					FROM version_ingredient vi
+					WHERE vi.drink_version_id = 99
 				),
 			'the strength is not calculated'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Rejection Test of Drink_Version_Details.strength,
---				 Drink_Version_Details.is_mocktail,
---				 utils.calculate_strength.
--- Description:  Update the strength of a Drink_Version in
---				 Drink_Version_Details. The test passes, when the database
---				 refuses it with an error, that contains cannot update view
---				 "drink_version_details".
--- Requirements: R25, R26, R27, R29, R31
-CALL tests.prc_run_test(
-	'R25, R26, R27, R29, R31',
-	'Rejection Test',
-	'Update the strength of a Drink_Version in Drink_Version_Details.',
-	$test$
-		UPDATE drink_version_details
-		SET strength = 0.500
-		WHERE drink_version_id = 1;
-	$test$,
-	'cannot update view "drink_version_details"'
-);
-
-
--- Purpose: 	 Acceptance Test of Drink_Version_Details.sweetness ...
---				 fizziness, utils.calculate_flavour.
--- Description:  Read the flavour profile of a Drink_Version, after which it is
---				 2.92, 2.18, 0.37, 0.24, 1.76, 0.59, 0 and 2.18. The test
---				 passes, when the database accepts it and its assertions hold.
--- Requirements: R25, R28
-CALL tests.prc_run_test(
-	'R25, R28',
-	'Acceptance Test',
-	'Read the flavour profile of a Drink_Version, after which it is 2.92, 2.18, 0.37, 0.24, 1.76, 0.59, 0 and 2.18.',
-	$test$
-		SELECT tests.assert(
-				(
-					SELECT dvd.sweetness = 2.92 AND dvd.sourness = 2.18 AND dvd.spiciness = 0.37
-						AND dvd.bitterness = 0.24 AND dvd.fruitiness = 1.76 AND dvd.herbalness = 0.59
-						AND dvd.smokiness = 0 AND dvd.fizziness = 2.18
-					FROM drink_version_details dvd
-					WHERE dvd.drink_version_id = 1
-				),
-			'the flavour profile is calculated'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Acceptance Test of Drink_Version_Details.sweetness ...
---				 fizziness, utils.calculate_flavour.
--- Description:  Insert a new Drink_Version, that contains only Mint, after
---				 which its flavour profile is the flavour profile of Mint. The
---				 test passes, when the database accepts it and its assertions
---				 hold.
--- Requirements: R25, R28
-CALL tests.prc_run_test(
-	'R25, R28',
-	'Acceptance Test',
-	'Insert a new Drink_Version, that contains only Mint, after which its flavour profile is the flavour profile of Mint.',
-	$test$
-		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
-		VALUES (99, 3, 2, 'Mint Leaves', 'main', 'More mint.', 'celina@example.com', 4);
-
-		CALL tests.prc_complete_drink_version(99, 'Mint', 6);
-
-		SELECT tests.assert(
-				(
-					SELECT (dvd.sweetness, dvd.sourness, dvd.spiciness, dvd.bitterness, dvd.fruitiness, dvd.herbalness, dvd.smokiness, dvd.fizziness)
-						= (1.00, 0.00, 1.00, 0.00, 0.00, 9.00, 0.00, 0.00)
-					FROM drink_version_details dvd
-					WHERE dvd.drink_version_id = 99
-				),
-			'the flavour profile is the one of Mint'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Rejection Test of Drink_Version_Details.sweetness ...
---				 fizziness, utils.calculate_flavour.
--- Description:  Update the sweetness of a Drink_Version in
---				 Drink_Version_Details. The test passes, when the database
---				 refuses it with an error, that contains cannot update view
---				 "drink_version_details".
--- Requirements: R25, R28
-CALL tests.prc_run_test(
-	'R25, R28',
-	'Rejection Test',
-	'Update the sweetness of a Drink_Version in Drink_Version_Details.',
-	$test$
-		UPDATE drink_version_details
-		SET sweetness = 5
-		WHERE drink_version_id = 1;
-	$test$,
-	'cannot update view "drink_version_details"'
-);
-
-
--- Purpose: 	 Acceptance Test of Drink_Version_Details.compatibility_score,
---				 utils.calculate_compatibility_score.
--- Description:  Read the compatibility_score of a Drink_Version, after which
---				 it is 1.32. The test passes, when the database accepts it and
---				 its assertions hold.
--- Requirements: R21, R22, R25, R30
-CALL tests.prc_run_test(
-	'R21, R22, R25, R30',
-	'Acceptance Test',
-	'Read the compatibility_score of a Drink_Version, after which it is 1.32.',
-	$test$
-		SELECT tests.assert(
-				(
-					SELECT dvd.compatibility_score = 1.32
-					FROM drink_version_details dvd
-					WHERE dvd.drink_version_id = 1
-				),
-			'the compatibility_score is 1.32'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Acceptance Test of Drink_Version_Details.compatibility_score,
---				 utils.calculate_compatibility_score.
--- Description:  Insert a new Drink_Version, whose two Ingredients have no
---				 compatibility, after which its compatibility_score is 0. The
---				 test passes, when the database accepts it and its assertions
---				 hold.
--- Requirements: R21, R22, R25, R30
-CALL tests.prc_run_test(
-	'R21, R22, R25, R30',
-	'Acceptance Test',
-	'Insert a new Drink_Version, whose two Ingredients have no compatibility, after which its compatibility_score is 0.',
-	$test$
-		INSERT INTO drink_version (drink_version_id, drink_id, version_number, name, branch, message, author_email, base_drink_version_id)
-		VALUES (99, 2, 2, 'Gin and Mint', 'main', 'More mint.', 'ania@example.com', 3);
-
-		CALL tests.prc_complete_drink_version(99, 'Gin');
-
-		INSERT INTO version_ingredient (version_ingredient_id, drink_version_id, ingredient_name, amount)
-		VALUES (99, 99, 'Mint', 6);
-
-		SELECT tests.assert(
-				(
-					SELECT dvd.compatibility_score = 0
-					FROM drink_version_details dvd
-					WHERE dvd.drink_version_id = 99
-				),
-			'the compatibility_score is 0'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Rejection Test of Drink_Version_Details.compatibility_score,
---				 utils.calculate_compatibility_score.
--- Description:  Update the compatibility_score of a Drink_Version in
---				 Drink_Version_Details. The test passes, when the database
---				 refuses it with an error, that contains cannot update view
---				 "drink_version_details".
--- Requirements: R21, R22, R25, R30
-CALL tests.prc_run_test(
-	'R21, R22, R25, R30',
-	'Rejection Test',
-	'Update the compatibility_score of a Drink_Version in Drink_Version_Details.',
-	$test$
-		UPDATE drink_version_details
-		SET compatibility_score = 1
-		WHERE drink_version_id = 1;
-	$test$,
-	'cannot update view "drink_version_details"'
-);
-
-
--- Purpose: 	 Acceptance Test of Drink_Version_Details.score,
---				 utils.calculate_score.
--- Description:  Read the score of every Drink_Version, after which they are
---				 1105.20, 1113.90, 609.09 and 723.52. The test passes, when the
---				 database accepts it and its assertions hold.
--- Requirements: R25, R35, R36, R37
-CALL tests.prc_run_test(
-	'R25, R35, R36, R37',
-	'Acceptance Test',
-	'Read the score of every Drink_Version, after which they are 1105.20, 1113.90, 609.09 and 723.52.',
-	$test$
-		SELECT tests.assert(
-				(
-					SELECT array_agg(dvd.score ORDER BY dvd.drink_version_id)
-					FROM drink_version_details dvd
-				) = ARRAY[1105.20, 1113.90, 609.09, 723.52],
-			'the scores are calculated'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Acceptance Test of Drink_Version_Details.score,
---				 utils.calculate_score.
--- Description:  Update the Flavour_Preferences of a Drink_Version, after which
---				 its score changes. The test passes, when the database accepts
---				 it and its assertions hold.
--- Requirements: R25, R35, R36, R37
-CALL tests.prc_run_test(
-	'R25, R35, R36, R37',
-	'Acceptance Test',
-	'Update the Flavour_Preferences of a Drink_Version, after which its score changes.',
-	$test$
-		UPDATE flavour_preferences
-		SET strength = 0.400, sweetness = 0
-		WHERE drink_version_id = 1;
-
-		SELECT tests.assert(
-				(
-					SELECT dvd.score <> 1105.20
-					FROM drink_version_details dvd
-					WHERE dvd.drink_version_id = 1
-				),
-			'the score changes'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Rejection Test of Drink_Version_Details.score,
---				 utils.calculate_score.
--- Description:  Update the score of a Drink_Version in Drink_Version_Details.
---				 The test passes, when the database refuses it with an error,
---				 that contains cannot update view "drink_version_details".
--- Requirements: R25, R35, R36, R37
-CALL tests.prc_run_test(
-	'R25, R35, R36, R37',
-	'Rejection Test',
-	'Update the score of a Drink_Version in Drink_Version_Details.',
-	$test$
-		UPDATE drink_version_details
-		SET score = 1000
-		WHERE drink_version_id = 1;
-	$test$,
-	'cannot update view "drink_version_details"'
-);
-
-
--- Purpose: 	 Acceptance Test of utils.calculate_estimated_match.
--- Description:  View the estimated match of a Drink_Version for a User, after
---				 which it is 1098.47. The test passes, when the database
---				 accepts it and its assertions hold.
--- Requirements: R38
-CALL tests.prc_run_test(
-	'R38',
-	'Acceptance Test',
-	'View the estimated match of a Drink_Version for a User, after which it is 1098.47.',
-	$test$
-		SELECT tests.assert(
-				utils.calculate_estimated_match(1, 'ania@example.com') = 1098.47,
-			'the estimated match is 1098.47'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Acceptance Test of utils.calculate_estimated_match.
--- Description:  Update the Flavour_Preferences of a User, after which the
---				 estimated match changes. The test passes, when the database
---				 accepts it and its assertions hold.
--- Requirements: R38
-CALL tests.prc_run_test(
-	'R38',
-	'Acceptance Test',
-	'Update the Flavour_Preferences of a User, after which the estimated match changes.',
-	$test$
-		UPDATE flavour_preferences
-		SET strength = 0.000
-		WHERE user_email = 'ania@example.com';
-
-		SELECT tests.assert(
-				utils.calculate_estimated_match(1, 'ania@example.com') <> 1098.47,
-			'the estimated match changes'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Acceptance Test of utils.calculate_estimated_match.
--- Description:  View the estimated match for a user_email, that is not in the
---				 database, after which it is empty. The test passes, when the
---				 database accepts it and its assertions hold.
--- Requirements: R38
-CALL tests.prc_run_test(
-	'R38',
-	'Acceptance Test',
-	'View the estimated match for a user_email, that is not in the database, after which it is empty.',
-	$test$
-		SELECT tests.assert(
-				utils.calculate_estimated_match(1, 'nobody@example.com') IS NULL,
-			'the estimated match is empty'
-		);
-	$test$
-);
-
-
--- Purpose: 	 Acceptance Test of utils.suggest_ingredients.
--- Description:  View the suggested Ingredients of a Drink_Version for a User
---				 with amount 20, after which they are White Rum, Gin, Vodka and
---				 Tonic Water. The test passes, when the database accepts it and
---				 its assertions hold.
--- Requirements: R39
-CALL tests.prc_run_test(
-	'R39',
-	'Acceptance Test',
-	'View the suggested Ingredients of a Drink_Version for a User with amount 20, after which they are White Rum, Gin, Vodka and Tonic Water.',
-	$test$
-		SELECT tests.assert(
-				(
-					SELECT array_agg(s.ingredient_name::text)
-					FROM utils.suggest_ingredients(4, 'celina@example.com', 20) s
-				) = ARRAY['White Rum', 'Gin', 'Vodka', 'Tonic Water'],
-			'the Ingredients are ordered by the score'
-		);
-
-		SELECT tests.assert(
-				(
-					SELECT s.score FROM utils.suggest_ingredients(4, 'celina@example.com', 20) s
-					LIMIT 1
-				) = 1087.14,
-			'the best score is 1087.14'
 		);
 	$test$
 );
