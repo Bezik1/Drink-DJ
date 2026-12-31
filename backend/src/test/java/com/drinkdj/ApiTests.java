@@ -336,6 +336,59 @@ class ApiTests {
     }
 
     @Test
+    void evaluateEndpointMatchesOptimiserAndValidatesRequest() throws Exception {
+        send(asUser(put("/api/me/flavour-preferences")), FLAVOUR).andExpect(status().isOk());
+        PreferenceProfile savedPref = PreferenceProfile.of(0.15, 6, 5, 0, 1, 4, 3, 0, 5);
+        CatalogCache cache = ingredientCatalogue.get();
+
+        // Uses saved user preferences when omitted
+        DrinkEvaluation expectedSaved = DrinkEvaluator.evaluateDrink(
+                Map.of("Gin", 40, "Lime Juice", 20), savedPref, cache);
+        ResultActions savedRes = send(asUser(post("/api/ingredients/evaluate")),
+                "{\"ingredients\": %s}".formatted(INGREDIENTS))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mocktail", is(false)));
+
+        assertEquals(round(expectedSaved.strength(), 3), readDouble(savedRes, "$.strength"), 1e-9);
+        assertEquals(round(expectedSaved.compatibility(), 2), readDouble(savedRes, "$.compatibilityScore"), 1e-9);
+        assertEquals(round(expectedSaved.score(), 2), readDouble(savedRes, "$.score"), 1e-9);
+
+        // Uses explicit preferences override when provided
+        String overrideJson = """
+                {"strength": 0.000, "sweetness": 8, "sourness": 6, "spiciness": 0, "bitterness": 0,
+                "fruitiness": 5, "herbalness": 2, "smokiness": 0, "fizziness": 4}""";
+        PreferenceProfile overridePref = PreferenceProfile.of(0.0, 8, 6, 0, 0, 5, 2, 0, 4);
+        DrinkEvaluation expectedOverride = DrinkEvaluator.evaluateDrink(
+                Map.of("Lime Juice", 20, "Simple Syrup", 15), overridePref, cache);
+
+        ResultActions overrideRes = send(asUser(post("/api/ingredients/evaluate")), """
+                {"ingredients": [{"ingredientName": "Lime Juice", "amount": 20},
+                                 {"ingredientName": "Simple Syrup", "amount": 15}],
+                 "preferences": %s}""".formatted(overrideJson))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.mocktail", is(true)))
+                .andExpect(jsonPath("$.strength", is(0.0)));
+
+        assertEquals(round(expectedOverride.compatibility(), 2), readDouble(overrideRes, "$.compatibilityScore"), 1e-9);
+        assertEquals(round(expectedOverride.score(), 2), readDouble(overrideRes, "$.score"), 1e-9);
+
+        // Duplicate ingredient -> 400
+        send(asUser(post("/api/ingredients/evaluate")), """
+                {"ingredients": [{"ingredientName": "Gin", "amount": 20},
+                                 {"ingredientName": "Gin", "amount": 10}]}""")
+                .andExpect(status().isBadRequest());
+
+        // Unknown ingredient -> 404
+        send(asUser(post("/api/ingredients/evaluate")), """
+                {"ingredients": [{"ingredientName": "Not An Ingredient", "amount": 20}]}""")
+                .andExpect(status().isNotFound());
+
+        // Unauthenticated -> 401
+        send(post("/api/ingredients/evaluate"), "{\"ingredients\": %s}".formatted(INGREDIENTS))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void suggestedDrinksAreOrderedByVersion35Score() throws Exception {
         send(asUser(put("/api/me/flavour-preferences")), FLAVOUR).andExpect(status().isOk());
 

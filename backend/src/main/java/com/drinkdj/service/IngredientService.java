@@ -1,7 +1,10 @@
 package com.drinkdj.service;
 
+import com.drinkdj.dto.request.EvaluateDrinkRequest;
+import com.drinkdj.dto.request.FlavourPreferencesRequest;
 import com.drinkdj.dto.request.IngredientAmountRequest;
 import com.drinkdj.dto.request.RecommendationRequest;
+import com.drinkdj.dto.response.CalculatedValuesResponse;
 import com.drinkdj.dto.response.IngredientResponse;
 import com.drinkdj.dto.response.RecommendedIngredientResponse;
 import com.drinkdj.entity.DrinkVersion;
@@ -48,17 +51,32 @@ public class IngredientService {
 
     @Transactional(readOnly = true)
     public List<RecommendedIngredientResponse> recommend(RecommendationRequest request, String email) {
+        Map<String, Integer> amounts = toAmountsMap(request.ingredients());
+        PreferenceProfile preferences = resolvePreferences(request.preferences(), email);
+        return recommend(amounts, preferences, request.limit());
+    }
+
+    @Transactional(readOnly = true)
+    public CalculatedValuesResponse evaluate(EvaluateDrinkRequest request, String email) {
+        Map<String, Integer> amounts = toAmountsMap(request.ingredients());
+        PreferenceProfile preferences = resolvePreferences(request.preferences(), email);
+        return flavourMapper.toCalculated(optimiserService.evaluate(amounts, preferences));
+    }
+
+    private Map<String, Integer> toAmountsMap(List<IngredientAmountRequest> ingredients) {
         Map<String, Integer> amounts = new LinkedHashMap<>();
-        for (IngredientAmountRequest item : request.ingredients()) {
+        for (IngredientAmountRequest item : ingredients) {
             if (amounts.put(item.ingredientName(), item.amount()) != null) {
                 throw ApiException.invalidRequest("Every ingredient can be added to a drink version only once.");
             }
         }
-        PreferenceProfile preferences = request.preferences() == null
+        return amounts;
+    }
+
+    private PreferenceProfile resolvePreferences(FlavourPreferencesRequest override, String email) {
+        return override == null
                 ? preferencesOf(email)
-                : flavourMapper.toOptimiser(request.preferences().strength(),
-                        flavourMapper.toProfile(request.preferences()));
-        return recommend(amounts, preferences, request.limit());
+                : flavourMapper.toOptimiser(override.strength(), flavourMapper.toProfile(override));
     }
 
     private List<RecommendedIngredientResponse> recommend(
